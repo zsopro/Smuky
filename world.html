@@ -65,6 +65,105 @@ const flowerMats=[makeMat('#ffd66e','petal','#fff1ad'),makeMat('#f5a1aa','petal'
 for(let i=0;i<56;i++){const x=Math.sin(i*7.1)*34,z=Math.cos(i*5.7)*32,y=groundAt(x,z);cylinder(x,y+.12,z,.045,.045,.24,flowerMats[i%3],6);}
 function hut(x,z,s=1){const y=groundAt(x,z);box(x,y+.85*s,z,2.6*s,1.7*s,2.2*s,cream);const r=new THREE.Mesh(new THREE.ConeGeometry(2.05*s,1.45*s,4),roof);r.rotation.y=Math.PI/4;add(r,x,y+2.42*s,z);box(x,y+.6*s,z+1.12*s,.68*s,1.15*s,.12*s,wood);box(x-.62*s,y+1.15*s,z+1.13*s,.42*s,.42*s,.08*s,water);box(x+.62*s,y+1.15*s,z+1.13*s,.42*s,.42*s,.08*s,water);}
 hut(17,11,1);hut(21,14,.78);hut(13,15,.72);hut(25,10,.65);
+const wallColliders=[];
+function addWall(x,y,z,sx,sy,sz,material){
+ const mesh=box(x,y,z,sx,sy,sz,material);
+ wallColliders.push({x,z,halfX:sx/2+.12,halfZ:sz/2+.12,minY:y-sy/2,maxY:y+sy/2});
+ return mesh;
+}
+function buildHouse(x,z,scale=1,style='cottage'){
+ const base=groundAt(x,z),w=8*scale,d=7*scale,h=2.8*scale,t=.28*scale;
+ const floorMat=makeMat('#9b7656','bark','#d7b18b'),wallMat=style==='inn'?makeMat('#f2d5a0','plaster','#fff0c8'):cream;
+ const roofMat=style==='inn'?makeMat('#7652a0','roof','#b79bd0'):roof;
+ const floorTop=base+.22*scale;
+ const floor=box(x,base+.1*scale,z,w-.45*scale,.2*scale,d-.45*scale,wood2);
+ platforms.push({x,z,shape:'box',halfWidth:(w-.45*scale)/2,halfDepth:(d-.45*scale)/2,top:floorTop,mesh:floor});
+ const wallY=base+h/2;
+ // Front wall: a real doorway and two open windows, with no invisible wall across them.
+ addWall(x-w*.37,wallY,z+d/2,w*.26,h,d===0?0:t,wallMat);
+ addWall(x+w*.37,wallY,z+d/2,w*.26,h,t,wallMat);
+ addWall(x,base+h-.18*scale,z+d/2,w*.22,.36*scale,t,wallMat);
+ for(const side of [-1,1]){
+  const wx=x+side*w*.29;
+  addWall(wx,base+.42*scale,z+d/2,w*.2,.84*scale,t,wallMat);
+  addWall(wx,base+2.42*scale,z+d/2,w*.2,.76*scale,t,wallMat);
+  // Window frames and blue glass are visual only; the opening remains traversable.
+  box(wx,base+1.62*scale,z+d/2+.035*scale,1.22*scale,1.3*scale,.045*scale,water);
+  box(wx,base+1.62*scale,z+d/2+.07*scale,1.34*scale,.09*scale,.1*scale,wood);
+  box(wx,base+1.62*scale,z+d/2+.07*scale,1.34*scale,.09*scale,.1*scale,wood);
+  box(wx,base+1.62*scale,z+d/2+.07*scale,.09*scale,1.42*scale,.1*scale,wood);
+  box(wx,base+1.62*scale,z+d/2+.07*scale,.09*scale,1.42*scale,.1*scale,wood);
+ }
+ // Rear wall windows are also open, with lower sill and upper lintel.
+ for(const side of [-1,1]){
+  addWall(x+side*w*.36,wallY,z-d/2,w*.28,h,t,wallMat);
+ }
+ addWall(x,base+.38*scale,z-d/2,w*.22,.76*scale,t,wallMat);
+ addWall(x,base+2.55*scale,z-d/2,w*.22,.5*scale,t,wallMat);
+ box(x,base+1.55*scale,z-d/2-.04*scale,1.55*scale,1.5*scale,.05*scale,water);
+ // Side walls with a central window opening.
+ for(const side of [-1,1]){
+  addWall(x+side*w/2,wallY,z-d*.36,w===0?0:t,h,d*.28,wallMat);
+  addWall(x+side*w/2,wallY,z+d*.36,t,h,d*.28,wallMat);
+  addWall(x+side*w/2,base+.4*scale,z,t,.8*scale,d*.22,wallMat);
+  addWall(x+side*w/2,base+2.48*scale,z,t,.64*scale,d*.22,wallMat);
+  box(x+side*(w/2+.035*scale),base+1.62*scale,z, .05*scale,1.25*scale,1.35*scale,water);
+ }
+ // Upper floor, with a stairwell kept open at the back-left corner.
+ const upperY=base+3.18*scale;
+ const upper=box(x,upperY-.1*scale,z,w-.5*scale,.2*scale,d-.5*scale,wood);
+ platforms.push({x,z,shape:'box',halfWidth:(w-.5*scale)/2,halfDepth:(d-.5*scale)/2,top:upperY,mesh:upper});
+ // Stair treads climb from the entrance-side floor toward the upper landing.
+ for(let i=0;i<7;i++){
+  const stepX=x-w*.29+i*.28*scale,stepZ=z-d*.28+i*.38*scale;
+  const stepTop=base+.38*scale+i*.42*scale;
+  const tread=box(stepX,stepTop-.11*scale,stepZ,.92*scale,.22*scale,.66*scale,wood2);
+  platforms.push({x:stepX,z:stepZ,shape:'box',halfWidth:.46*scale,halfDepth:.33*scale,top:stepTop,mesh:tread});
+ }
+ // Second-storey outer walls repeat the door/window pattern; window gaps allow a jump outside.
+ const upperWallY=base+3.18*scale+h/2;
+ addWall(x-w*.37,upperWallY,z+d/2,w*.26,h,t,wallMat);
+ addWall(x+w*.37,upperWallY,z+d/2,w*.26,h,t,wallMat);
+ addWall(x,base+3.18*scale+h-.18*scale,z+d/2,w*.22,.36*scale,t,wallMat);
+ for(const side of [-1,1]){
+  const wx=x+side*w*.29;
+  addWall(wx,base+3.6*scale,z+d/2,w*.2,.84*scale,t,wallMat);
+  addWall(wx,base+5.6*scale,z+d/2,w*.2,.76*scale,t,wallMat);
+  box(wx,base+4.8*scale,z+d/2+.035*scale,1.22*scale,1.3*scale,.045*scale,water);
+ }
+ // Side upper walls; the open central window is a deliberate escape route.
+ for(const side of [-1,1]){
+  addWall(x+side*w/2,upperWallY,z-d*.36,t,h,d*.28,wallMat);
+  addWall(x+side*w/2,upperWallY,z+d*.36,t,h,d*.28,wallMat);
+  addWall(x+side*w/2,base+3.58*scale,z,t,.8*scale,d*.22,wallMat);
+  addWall(x+side*w/2,base+5.55*scale,z,t,.7*scale,d*.22,wallMat);
+  box(x+side*(w/2+.04*scale),base+4.75*scale,z,.05*scale,1.3*scale,1.3*scale,water);
+ }
+ const roofMesh=new THREE.Mesh(new THREE.ConeGeometry(w*.77,2.2*scale,4),roofMat);roofMesh.rotation.y=Math.PI/4;add(roofMesh,x,base+6.15*scale,z);
+ // Porch, door leaf and lanterns make the entrance readable.
+ box(x,base+.95*scale,z+d/2+.2*scale,1.15*scale,1.8*scale,.12*scale,wood);
+ box(x-.43*scale,base+2.1*scale,z+d/2+.25*scale,.12*scale,.12*scale,.12*scale,makeMat('#ffd66e','metal','#fff1ad'));
+ for(const side of [-1,1]){cylinder(x+side*2.7*scale,base+.7*scale,z+d/2+.55*scale,.08*scale,.08*scale,1.4*scale,wood,8);}
+ return {x,z,base,scale,style};
+}
+buildHouse(15,0,1.05,'inn');
+buildHouse(29,8,.78,'cottage');
+buildHouse(-5,-27,.72,'cottage');
+// A broad, winding river ribbon with animated surface vertices.
+const riverCurve=new THREE.CatmullRomCurve3([[-38,-4],[-28,-7],[-18,-13],[-8,-15],[2,-12],[12,-15],[22,-22],[34,-25]].map(([x,z])=>new THREE.Vector3(x,0,z)));
+const riverSegments=180,riverWidth=2.35,riverPositions=[],riverBase=[],riverIndices=[];
+for(let i=0;i<=riverSegments;i++){
+ const u=i/riverSegments,p=riverCurve.getPoint(u),tan=riverCurve.getTangent(u),nx=-tan.z,nz=tan.x,len=Math.hypot(nx,nz)||1;
+ const cx=p.x,cz=p.z,bank=groundAt(cx,cz)-.18;
+ for(const side of [-1,1]){const x=cx+nx/len*riverWidth*side,z=cz+nz/len*riverWidth*side,y=groundAt(x,z)-.48;riverPositions.push(x,y,z);riverBase.push(x,y,z);}
+ if(i<riverSegments){const a=i*2;riverIndices.push(a,a+1,a+2,a+1,a+3,a+2);}
+}
+const riverGeo=new THREE.BufferGeometry();riverGeo.setAttribute('position',new THREE.Float32BufferAttribute(riverPositions,3));riverGeo.setIndex(riverIndices);riverGeo.computeVertexNormals();
+const riverMat=new THREE.MeshStandardMaterial({color:0x39b8cf,roughness:.19,metalness:.08,transparent:true,opacity:.94,side:THREE.DoubleSide});
+const riverMesh=new THREE.Mesh(riverGeo,riverMat);riverMesh.receiveShadow=true;scene.add(riverMesh);
+const riverBanks=[];
+for(let i=0;i<34;i++){const u=(i+.5)/34,p=riverCurve.getPoint(u),tan=riverCurve.getTangent(u),nx=-tan.z,nz=tan.x,len=Math.hypot(nx,nz)||1,side=i%2?1:-1,x=p.x+nx/len*2.7*side,z=p.z+nz/len*2.7*side,y=groundAt(x,z);const r=sphere(x,y+.22,z,.42+(i%3)*.1,stone,1);r.scale.set(1,.55,.8);riverBanks.push(r);}
+
 function platform(x,z,shape,dimensions,height,material,rotation=0){
  const y=groundAt(x,z),{radius=1,halfWidth=1,halfDepth=1,halfLength=1}=dimensions;let mesh;
  if(shape==='box')mesh=new THREE.Mesh(new THREE.BoxGeometry(halfWidth*2,height,halfDepth*2),material);
@@ -112,12 +211,12 @@ renderer.domElement.addEventListener('wheel',e=>{zoom=THREE.MathUtils.clamp(zoom
 document.querySelector('#lookLeft').addEventListener('pointerdown',()=>yaw+=.28);document.querySelector('#lookRight').addEventListener('pointerdown',()=>yaw-=.28);
 const orbPositions=[[-8,-3],[-14,-8],[-20,2],[-7,-14],[5,-9],[12,-21],[23,4],[28,-14],[-30,15],[22,-30]];
 const orbs=orbPositions.map(([x,z],i)=>{const y=groundAt(x,z)+1.55+(i===8?1.2:0);const orb=new THREE.Mesh(new THREE.IcosahedronGeometry(.3,1),new THREE.MeshStandardMaterial({color:0xffe88a,emissive:0xffb52b,emissiveIntensity:1.25,roughness:.25}));add(orb,x,y,z);const light=new THREE.PointLight(0xffd66b,.65,3);light.position.set(x,y,z);scene.add(light);return {mesh:orb,light};});
-function blocked(x,z){return treeColliders.some(t=>Math.hypot(x-t.x,z-t.z)<t.r+.34);}
+function blocked(x,z,y=avatar.position.y){return treeColliders.some(t=>Math.hypot(x-t.x,z-t.z)<t.r+.34)||wallColliders.some(w=>Math.abs(x-w.x)<w.halfX&&Math.abs(z-w.z)<w.halfZ&&y+2.15>w.minY&&y<w.maxY);}
 function respawn(){avatar.position.set(spawn.x,groundAt(spawn.x,spawn.z),spawn.z);vy=0;onGround=true;yaw=0;fallLock=1.2;message.textContent='Visszataláltál a kezdőrétre. Próbáld meg másik ösvényen!';}
 function move(dt){
  const forward=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown')),side=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),len=Math.hypot(forward,side)||1,speed=keys.has('shift')?8.3:5.1;
  const dx=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed*dt/len,dz=(Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed*dt/len;
- const bounded=clampWorldPosition(avatar.position.x+dx,avatar.position.z+dz);if(!blocked(bounded.x,bounded.z)){avatar.position.x=bounded.x;avatar.position.z=bounded.z;}
+ const bounded=clampWorldPosition(avatar.position.x+dx,avatar.position.z+dz);if(!blocked(bounded.x,bounded.z,avatar.position.y)){avatar.position.x=bounded.x;avatar.position.z=bounded.z;}
  const x=avatar.position.x,z=avatar.position.z,ground=groundAt(x,z);
  if((keys.has('space')||keys.has(' '))&&onGround){vy=8.5;onGround=false;}
  const previous=avatar.position.y;vy-=19*dt;const next=previous+vy*dt;
@@ -128,7 +227,7 @@ function move(dt){
  fallLock=Math.max(0,fallLock-dt);
 }
 function updateCamera(){const target=avatar.position.clone().add(new THREE.Vector3(0,1.35,0));const offset=new THREE.Vector3(Math.sin(yaw)*zoom,zoom*.5,Math.cos(yaw)*zoom);camera.position.lerp(target.clone().add(offset),.13);camera.lookAt(target);}
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);move(dt);updateCamera();const time=clock.elapsedTime;spirit.userData.update(time);orbs.forEach(({mesh,light},i)=>{mesh.rotation.y+=dt*1.6;mesh.position.y+=Math.sin(time*2+i)*.0018;light.intensity=.55+Math.sin(time*3+i)*.16;if(!collected.has(i)&&avatar.position.distanceTo(mesh.position)<1.35){collected.add(i);scene.remove(mesh);scene.remove(light);score++;scoreEl.textContent='✦ '+score+' / '+orbs.length;message.textContent=score===orbs.length?'Megtaláltad mind a tíz fénygömböt! A Zöldsziget minden titkát felfedezted.':'Szép találat! Még '+(orbs.length-score)+' fénygömb vár rád.';}});renderer.render(scene,camera);}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);move(dt);updateCamera();const time=clock.elapsedTime;spirit.userData.update(time);const rp=riverGeo.attributes.position;for(let i=0;i<rp.count;i++){rp.setY(i,riverBase[i*3+1]+Math.sin(time*1.7+riverBase[i*3]*.23+riverBase[i*3+2]*.17)*.055);}rp.needsUpdate=true;riverGeo.computeVertexNormals();orbs.forEach(({mesh,light},i)=>{mesh.rotation.y+=dt*1.6;mesh.position.y+=Math.sin(time*2+i)*.0018;light.intensity=.55+Math.sin(time*3+i)*.16;if(!collected.has(i)&&avatar.position.distanceTo(mesh.position)<1.35){collected.add(i);scene.remove(mesh);scene.remove(light);score++;scoreEl.textContent='✦ '+score+' / '+orbs.length;message.textContent=score===orbs.length?'Megtaláltad mind a tíz fénygömböt! A Zöldsziget minden titkát felfedezted.':'Szép találat! Még '+(orbs.length-score)+' fénygömb vár rád.';}});renderer.render(scene,camera);}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 document.querySelector('#loading').style.display='none';animate();
 </script></body></html>
