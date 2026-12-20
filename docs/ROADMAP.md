@@ -1,46 +1,54 @@
 # Fejlesztési terv
 
-## S00 – Alapozás és prototípus
+A Smuky elsődleges célja a felismerhető, stilizált karaktergenerálás. A játékvilág fejlesztése csak a karaktergenerátor elfogadható működése után indul.
+
+## C00 – Alapozás és korábbi demo
 - [x] Repository és alapdokumentáció.
-- [x] Fotófeltöltő demo és procedurális 3D előnézet.
-- [ ] Böngészős kézi teszt több eszközön.
-- [ ] GitHub Pages publikálás ellenőrzése.
+- [x] Korai fotófeltöltő és procedurális 3D bemutató.
+- [ ] Régi textúra-demo leváltása az új geometriai karakterlaborral.
 
-## S01 – Projektváz és minőségi kapuk
-- [ ] TypeScript/Vite projektváz.
-- [ ] Modulhatárok és publikus interfészek.
-- [ ] Lint, típusellenőrzés, automatikus tesztek CI-ben.
-- [ ] Determinisztikus tesztkörnyezet.
+## C01 – Karakter Core és mérési alapok
+- [x] Normalizált arclandmark-adatmodell és validáció.
+- [x] Arcparaméterek származtatása arcpontokból.
+- [x] Determinisztikus négyváltozatos jelöltgenerálás.
+- [x] Helyi képminőség-elemzés első változata.
+- [x] Első unit tesztek.
+- [ ] Valós tesztképekkel kalibrált landmark- és paramétertartományok.
+- [ ] Arcparaméterek teljes körű leképezése a 3D mesh arcvonásaira.
 
-## S02 – Karakteradat-modell
-- [ ] Verziózott Character DTO.
-- [ ] Validáció és migráció.
-- [ ] Karakterprofil, ruházat és színvariánsok.
+## C02 – Vezetett fényképezés
+- [ ] Kameraengedély és élő előnézet.
+- [ ] Gyors, frontális felvétel.
+- [ ] Pontos, többnézetes felvétel ugyanazon adatfolyamon.
+- [ ] Fény, kontraszt, élesség és képkivágás visszajelzése.
+- [ ] Helyi képtárolás és törlés.
 
-## S03 – Fotó-előkészítés
-- [ ] Helyi képbetöltés és orientációkezelés.
-- [ ] Arc kivágása/pozicionálása.
-- [ ] Adatvédelmi és hibakezelési tesztek.
+## C03 – Arcpontok és geometriai rekonstrukció
+- [ ] Saját, nem ML-alapú arcpont-javasló algoritmus.
+- [ ] Kézi korrekciós felület és bizonytalansági jelzések.
+- [ ] Szimmetria- és többnézetes illesztés.
+- [ ] Négy geometriai változat 3D előnézete.
+- [ ] Felhasználói kiválasztás, finomhangolás és újragenerálás.
 
-## S04 – Arcazonosságot őrző generálás
-- [ ] AI/3D rekonstrukciós megoldások összehasonlítása.
-- [ ] Szolgáltatófüggetlen adapter.
-- [ ] Arc-hasonlósági és vizuális minőségértékelés.
-- [ ] Felhasználói jóváhagyás és újragenerálás.
+## C04 – Teljes karakter
+- [ ] Egységes mesefilmes test és fej illesztése.
+- [ ] Karok, kezek, lábak és alapmozgás.
+- [ ] Bőr/haj/szemöldök/ruha/kiegészítő színcsoportok.
+- [ ] Helyi mentés és karakteradat-verziózás.
+- [ ] GLB export és visszaimport teszt.
 
-## S05 – 3D modell és export
-- [ ] Egységes test és cserélhető ruházat.
-- [ ] Anyagok és alapanimációk.
-- [ ] GLB/glTF export és visszaimport teszt.
+## C05 – Karaktergenerátor elfogadása
+- [ ] Különböző korú és arcformájú önkéntes tesztalanyokkal ellenőrzés.
+- [ ] Hasonlósági felhasználói értékelés és torzulási hibák javítása.
+- [ ] Mobil és asztali teljesítményteszt.
+- [ ] Adatvédelmi és regressziós tesztek.
+- [ ] Újrahasznosítható, dokumentált publikus API.
 
-## S06 – Újrahasznosítható csomag
-- [ ] Rendererfüggetlen Core.
-- [ ] Verziózott publikus API.
-- [ ] Integráció egy másik tesztalkalmazásban.
-
-## S07 – Mobil és Smuky játék
-- [ ] Mobilcsomagolási próba.
-- [ ] Helyi profil- és karaktertárolás.
-- [ ] Játékbeli integráció külön alkalmazásrétegként.
+## C06 – Smuky játék
+- [ ] Játékos irányítása és animáció.
+- [ ] Első kis bejárható tesztterület.
+- [ ] Karakterek elhelyezése és megtalálása.
+- [ ] Profil, gyűjtemény és mentés.
+- [ ] Nagyobb világ és további játékrendszerek.
 
 Szakasz csak sikeres ellenőrzés és dokumentált elfogadási kritériumok után zárható le.
