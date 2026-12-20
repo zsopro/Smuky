@@ -5,7 +5,7 @@
 - Mesh csúcspontok, indexek és normálok.
 - Arcvonásokat tartalmazó 3D csoport felépítése.
 - Ötnézetes capture session: kezdeti narancssárga állapot, megerősített nézetek zöldre váltása, hibás és meg nem erősített bemenet elutasítása.
-- Képminőség-elemzés érvényes és hibás képadaton.
+- Képminőség-elemzés érvényes és hibás képadaton.\n- Klasszikus arcterület-elemzés hibás bemeneten, üres háttéren és mesterséges portré tesztképen.
 
 Futtatás: `npm test`.
 
@@ -15,15 +15,15 @@ Futtatás: `npm test`.
 3. Engedélyezés után előlapi kamera és tükrözött szelfikép jelenjen meg.
 4. Kamera váltása kapcsoljon a másik elérhető kamerára.
 5. Ellenőrizd az öt lépés sorrendjét: front, bal, jobb, fel, le.
-6. Minden lépésnél a hozzá tartozó arcrészek narancssárgák legyenek, rögzítés után zöldüljenek.
-7. Az öt nézet után a kamera álljon le, a frontfotó és a 16 húzható mérési pont jelenjen meg.
-8. Mozgasd a pontokat, majd generáld le a négy karaktert.
-9. Mind a négy 3D előnézet jelenjen meg, forgatható legyen, és a választás látható státuszt adjon.
-10. Lapfrissítés vagy lapelhagyás után a kamera ne maradjon aktív.
+6. Ellenőrizd az élő, helyi arcterület-javaslatot és a szem-/szájkörnyéki kontrasztjelzéseket. Ezek heurisztikusak, ezért ne tekintsd őket anatómiai felismerésnek.\n7. Minden lépésnél a hozzá tartozó arcrészek narancssárgák legyenek, rögzítés után zöldüljenek.
+8. Az öt nézet után a kamera álljon le, a frontfotó és a 16 húzható mérési pont jelenjen meg.
+9. Mozgasd a pontokat, majd generáld le a négy karaktert.
+10. Mind a négy 3D előnézet jelenjen meg, forgatható legyen, és a választás látható státuszt adjon.
+11. Lapfrissítés vagy lapelhagyás után a kamera ne maradjon aktív.
 
 ## Korlátok
 - A zöld jelzés jelenleg kézi rögzítést és megerősítést jelent; a rendszer nem állít automatikus szem-/orr-/száj-felismerést.
-- A landmarkok első helyzete csak kiinduló sablon, ezért generálás előtt kézi pontosítás szükséges.
+- A klasszikus szegmentálás bőrszín- és fényérzékeny, ezért a felhasználó által megerősített kézi landmark-korrekció továbbra is szükséges.\n- A landmarkok első helyzete csak kiinduló sablon, ezért generálás előtt kézi pontosítás szükséges.
 - A jelenlegi öt nézet még nem olvad össze egy teljes, többnézetes 3D rekonstrukcióvá.
 - Valódi eszközös kamera-, böngésző- és vizuális tesztet a fejlesztői környezet nem tud helyettesíteni.
 - A fotó nem kerül hálózatra; a Three.js könyvtár CDN-ről töltődik be.
