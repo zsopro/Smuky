@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#11182c">
+<title>Smuky · Karakterstúdió</title>
+<style>
+:root{color-scheme:dark;--bg:#101629;--panel:#1a2540;--line:#354667;--muted:#aab8d2;--mint:#8be8d0;--gold:#ffd58b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#394775 0,transparent 55%),var(--bg);color:#f7f8ff;font:15px/1.5 Inter,system-ui,sans-serif}
+header{max-width:1320px;margin:auto;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff16}.brand{font-weight:950;font-size:23px;letter-spacing:.08em}.brand span{color:var(--mint)}header small{color:var(--muted)}
+main{max-width:1320px;margin:26px auto;padding:0 24px}.intro{margin-bottom:20px}.eyebrow{font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:var(--mint);font-weight:850}h1{font-size:clamp(28px,4vw,42px);line-height:1.08;margin:7px 0}p{color:var(--muted);margin:7px 0}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}.viewer-panel,.side-panel{background:linear-gradient(145deg,#1d2947,#151e34);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 18px 55px #0003}
+.viewer-head{padding:15px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #ffffff12}.viewer-head strong{font-size:18px}.viewer-head small{color:var(--muted)}
+#viewport{height:min(64vh,620px);min-height:390px;position:relative;background:radial-gradient(ellipse at 50% 35%,#52638a 0,#263553 48%,#111a30 100%);touch-action:none}#viewport canvas{display:block;width:100%;height:100%}.hint{position:absolute;left:14px;bottom:12px;padding:7px 10px;border-radius:9px;background:#0d1528b8;color:#dce7fa;font-size:11px;pointer-events:none}
+.controls{padding:15px 18px;border-top:1px solid #ffffff12}.control-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}.btn{border:1px solid #506184;background:#263451;color:#fff;border-radius:10px;padding:9px 13px;font-weight:750;cursor:pointer}.btn:hover{border-color:var(--mint)}.btn.active,.btn.primary{background:linear-gradient(100deg,var(--mint),#b6f2dd);color:#10202a;border-color:transparent}.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.side-panel{padding:16px}.side-panel h2{font-size:16px;margin:0 0 10px}.character-list{display:grid;gap:8px}.character{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border-radius:12px;border:1px solid #3b4b6c;background:#111b31;color:white;text-align:left;cursor:pointer}.character.active{border-color:var(--mint);background:#1b3c45}.swatch{width:37px;height:37px;border-radius:50%;flex:none;box-shadow:inset -5px -7px 10px #0003,0 0 15px #ffffff18}.character b{display:block}.character small{color:var(--muted);font-size:11px}.info{margin-top:14px;padding:12px;border-radius:12px;background:#111b31;border:1px solid #ffffff12}.info p{font-size:12px}.tag{display:inline-block;font-size:10px;color:var(--gold);border:1px solid #806c48;border-radius:99px;padding:2px 7px;margin-top:5px}
+.footer-note{font-size:11px;color:#8e9db9;margin:15px 2px}
+@media(max-width:850px){main{padding:0 14px}.layout{grid-template-columns:1fr}.side-panel{order:2}.character-list{grid-template-columns:repeat(2,minmax(0,1fr))}#viewport{height:52vh;min-height:330px}.viewer-head{padding:12px}.controls{padding:12px}}
+@media(max-width:470px){header{padding:15px 14px}.character-list{grid-template-columns:1fr 1fr}.character{padding:8px;gap:7px}.swatch{width:29px;height:29px}.character small{font-size:10px}.btn{padding:8px 10px;font-size:12px}#viewport{min-height:300px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header><div class="brand">SMU<span>KY</span> <small>/ KARAKTERSTÚDIÓ</small></div><small>5 MINTAKARAKTER · C01</small></header>
+<main>
+<section class="intro"><div class="eyebrow">Első karakterprototípusok</div><h1>Ismerd meg a Smukikat!</h1><p>Válassz karaktert, forgasd körbe, és próbáld ki a különböző hangulatokat. A füstfarok minden mozdulatnál életre kel.</p></section>
+<div class="layout">
+<section class="viewer-panel">
+ <div class="viewer-head"><div><strong id="selectedName">Bubi</strong><br><small id="selectedRole">A kíváncsi · Alapkarakter</small></div><button class="btn" id="resetView" type="button">Kamera visszaállítása</button></div>
+ <div id="viewport" aria-label="Forgatható 3D Smuki karakter nézet"><div class="hint">Húzd az egeret vagy az ujjad a forgatáshoz · Görgess a nagyításhoz</div></div>
+ <div class="controls"><strong>Mozgás és hangulat</strong><div class="control-row" id="moodControls">
+  <button class="btn active" data-mood="idle">Lebegés</button><button class="btn" data-mood="happy">Öröm</button><button class="btn" data-mood="sad">Szomorúság</button><button class="btn" data-mood="surprised">Meglepetés</button><button class="btn" data-mood="angry">Harag</button>
+ </div><div class="control-row"><button class="btn" id="autoRotate" type="button">Automatikus forgatás: ki</button></div></div>
+</section>
+<aside class="side-panel"><h2>Az öt mintakarakter</h2><div class="character-list" id="characterList"></div><div class="info"><strong id="characterDescription">Bubi kerek, barátságos, csillaggal a mellkasán.</strong><p id="motionDescription">Egyedi füstmozgás: ruganyos, kíváncsi hullámzás.</p><span class="tag" id="rarityTag">ALAPKARAKTER</span></div><p class="footer-note">Prototípus: a modellek procedurális 3D geometriából készülnek. Nincs fotófeltöltés vagy külső karakterkép.</p></aside>
+</div>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { SMUKI_CAST, createSmuki } from './src/character/smuki-cast.js';
+
+const mount=document.querySelector('#viewport');
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(36,1,.1,100);
+camera.position.set(0,.15,7.6);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+mount.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=.065;controls.enablePan=false;
+controls.minDistance=4.2;controls.maxDistance=11;controls.target.set(0,-.28,0);
+scene.add(new THREE.HemisphereLight(0xe8f5ff,0x59617e,2.1));
+const key=new THREE.DirectionalLight(0xffe6c6,3.0);key.position.set(-4,6,5);scene.add(key);
+const rim=new THREE.DirectionalLight(0x82e9df,2.0);rim.position.set(4,2,-4);scene.add(rim);
+const fill=new THREE.PointLight(0x9a8bff,20,12);fill.position.set(0,1,3);scene.add(fill);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(2.2,64),new THREE.MeshStandardMaterial({color:0x9bb7cb,roughness:.92,transparent:true,opacity:.18}));
+floor.rotation.x=-Math.PI/2;floor.position.y=-2.28;scene.add(floor);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(1.65,.012,8,96),new THREE.MeshBasicMaterial({color:0x8be8d0,transparent:true,opacity:.3}));
+ring.rotation.x=Math.PI/2;ring.position.y=-2.25;scene.add(ring);
+
+let current=null,currentMood='idle',autoRotate=false,last=0;
+function resize(){const w=mount.clientWidth,h=mount.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
+new ResizeObserver(resize).observe(mount);resize();
+function showCharacter(spec){
+ if(current){scene.remove(current);current.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>m.dispose());}});}
+ current=createSmuki(THREE,spec);current.position.y=-.12;scene.add(current);
+ currentMood='idle';document.querySelectorAll('[data-mood]').forEach(b=>b.classList.toggle('active',b.dataset.mood==='idle'));
+ document.querySelector('#selectedName').textContent=spec.name;
+ document.querySelector('#selectedRole').textContent=spec.role+' · '+spec.group+' karakter';
+ document.querySelector('#characterDescription').textContent=currentDescription(spec);
+ document.querySelector('#motionDescription').textContent=motionDescription(spec);
+ document.querySelector('#rarityTag').textContent=spec.group.toUpperCase();
+}
+function currentDescription(spec){return spec.description;}
+function motionDescription(spec){
+ const descriptions={bubi:'Ruganyos, kíváncsi hullámzás; a farok vége gyorsan visszakunkorodik.',lili:'Lassú, sziromszerű ringás, finom lebegéssel.',ferko:'Élénk, előrecsapó lángpamacsok és gyors visszapattanás.',zola:'Nyugodt, spirális füst és apró varázslatos lebegés.',galaxis:'Lassú, mély hullámzás, mintha saját kis galaxis keringene körülötte.'};
+ return descriptions[spec.id]||'Egyedi, személyiséghez igazított füstmozgás.';
+}
+const list=document.querySelector('#characterList');
+for(const spec of SMUKI_CAST){
+ const button=document.createElement('button');button.type='button';button.className='character';button.dataset.id=spec.id;
+ const swatch=document.createElement('span');swatch.className='swatch';swatch.style.background='#'+spec.skin.toString(16).padStart(6,'0');
+ const label=document.createElement('span');label.innerHTML='<b>'+spec.name+'</b><small>'+spec.role+'</small>';
+ button.append(swatch,label);button.addEventListener('click',()=>select(spec.id));list.append(button);
+}
+function select(id){const spec=SMUKI_CAST.find(x=>x.id===id);if(!spec)return;showCharacter(spec);document.querySelectorAll('.character').forEach(b=>b.classList.toggle('active',b.dataset.id===id));}
+document.querySelectorAll('[data-mood]').forEach(button=>button.addEventListener('click',()=>{currentMood=button.dataset.mood;document.querySelectorAll('[data-mood]').forEach(b=>b.classList.toggle('active',b===button));}));
+document.querySelector('#autoRotate').addEventListener('click',e=>{autoRotate=!autoRotate;e.currentTarget.textContent='Automatikus forgatás: '+(autoRotate?'be':'ki');controls.autoRotate=autoRotate;controls.autoRotateSpeed=1.15;});
+document.querySelector('#resetView').addEventListener('click',()=>{camera.position.set(0,.15,7.6);controls.target.set(0,-.28,0);controls.update();});
+function animate(ms){requestAnimationFrame(animate);const t=ms/1000,dt=Math.min(.05,(ms-last)/1000||0);last=ms;if(current)current.userData.update(t,currentMood);controls.update();renderer.render(scene,camera);}
+select('bubi');animate(0);
+</script>
+</body>
+</html>
