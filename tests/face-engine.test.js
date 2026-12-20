@@ -70,7 +70,7 @@ test("creates finite indexed head geometry with computed normals", () => {
 test("builds a complete stylized face with separate eyes, brows, nose, mouth and ears", () => {
   const THREE = mockThree();
   const model = createFaceModel(THREE, deriveFaceParameters(sample));
-  assert.equal(model.children.length, 21);
+  assert.equal(model.children.length, 23);
   assert.equal(model.userData.faceStyle, "smuky-smooth-cartoon");
   assert.ok(model.children.some(part => part.material.options?.color === 0x493326));
   assert.ok(model.children.every(part => part.geometry && part.material));
