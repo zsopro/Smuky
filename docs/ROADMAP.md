@@ -93,3 +93,16 @@ A javaslatok továbbra is kézzel ellenőrizendő kezdőpontok; a modul nem áll
 
 - [x] Landmark-alapú szemszélesség, szemvonal-dőlés és szemöldök-aszimmetria.
 - [x] Landmark-alapú orrnyereg-/orrcsúcs-geometria és görbített szájvonal első változata (automata anatómiai felismerés nélkül).
+
+
+## C02.3 – Valós idejű 3D fejpozíció-követés
+- [x] Böngészőben futó MediaPipe Face Landmarker adapter: 478 darab 3D arcpont és arctranszformációs mátrix.
+- [x] Semleges frontális referencia felvétele és ahhoz viszonyított yaw/pitch/roll becslés.
+- [x] Öt irányhoz külön fejpozíció-tartomány és négy képkockás stabilitási kapu.
+- [x] Élő arcpont-overlay a kameraképen; a pontok nem kerülnek a mentett fotóra.
+- [x] Automatikus rögzítés mind az öt nézetnél csak érvényes 3D pózbecslés esetén.
+- [ ] Valós Android/iOS eszközökön a yaw/pitch előjelének és küszöbeinek kalibrálása.
+- [ ] Különböző arcformák, szemüveg, szakáll, fényviszonyok és kameraállások elfogadási tesztje.
+- [ ] Többnézetes arcpontok geometriai összeillesztése a 3D karaktergenerátorba.
+
+A MediaPipe betöltése vagy modellletöltése sikertelensége esetén az automatikus rögzítés kikapcsol; a kézi felvétel továbbra is használható. A képek és a videó képkockái helyben, a böngészőben kerülnek feldolgozásra.
