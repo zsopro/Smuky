@@ -5,51 +5,53 @@ A Smuky elsődleges célja a felismerhető, simított, stilizált 3D karaktergen
 ## C00 – Alapozás és korábbi demo
 - [x] Repository és alapdokumentáció.
 - [x] Korai fotófeltöltő és procedurális 3D bemutató.
-- [ ] Régi textúra-demo leváltása az új geometriai karakterlaborral.
+- [x] A régi fotótextúrás demo leváltása vezetett karakterlabor felülettel.
 
 ## C01 – Karakter Core és mérési alapok
 - [x] Normalizált arclandmark-adatmodell és validáció.
 - [x] Arcparaméterek származtatása arcpontokból.
 - [x] Determinisztikus négyváltozatos jelöltgenerálás.
 - [x] Helyi képminőség-elemzés első változata.
-- [x] Első unit tesztek.
-- [x] Paraméterezett fejfelület és különálló alap arcvonások (szem, írisz, pupilla, szemöldök, orr, száj, fül).
-- [ ] Valós tesztképekkel kalibrált landmark- és paramétertartományok.
-- [ ] Arcparaméterek teljes körű, vizuálisan kalibrált leképezése a 3D mesh arcvonásaira.
+- [x] Paraméterezett fejfelület és különálló alap arcvonások.
+- [x] Négy renderelhető geometriai jelölt előállítása.
 
 ## C02 – Vezetett fényképezés
-- [ ] Kameraengedély és élő előnézet.
-- [ ] Gyors, frontális felvétel.
-- [ ] Pontos, többnézetes felvétel ugyanazon adatfolyamon.
-- [ ] Fény, kontraszt, élesség és képkivágás visszajelzése.
-- [ ] Helyi képtárolás és törlés.
+- [x] Kameraengedély kérése explicit gombnyomásra.
+- [x] Előlapi szelfikamera és előlapi/hátlapi kamera váltása.
+- [x] Öt irányított felvételi pozíció: szemből, balra, jobbra, enyhén felfelé és lefelé.
+- [x] Narancssárga/zöld állapotjelzés a felvételi lépésekhez és az általuk lefedett arcrészekhez.
+- [x] Kézi felvétel és felvétel megerősítése.
+- [x] Kamera leállítása a felvételi folyamat végén és lapelhagyáskor.
+- [x] Előlapi fotó kézi, húzható 16 pontos landmark-korrekciója.
+- [x] Négy különálló simított 3D arcjelölt előnézete és választása.
+- [ ] Automatikus, saját klasszikus CV-alapú arcpont- és fejpozíció-felismerés.
+- [ ] Valós idejű, automatikusan mérhető arc-rész láthatósági állapotok.
+- [ ] Többnézetes fotók geometriai összeillesztése és a rejtett oldalak becslése.
+- [ ] Képminőség-mérő bekötése az élő felvételi döntésbe.
 
-## C03 – Arcpontok és geometriai rekonstrukció
+## C03 – Geometriai rekonstrukció és finomhangolás
 - [ ] Saját, nem ML-alapú arcpont-javasló algoritmus.
-- [ ] Kézi korrekciós felület és bizonytalansági jelzések.
+- [x] Kézi korrekciós felület és 16 pont mozgatása.
 - [ ] Szimmetria- és többnézetes illesztés.
-- [ ] Négy geometriai változat 3D előnézete.
-- [ ] Felhasználói kiválasztás, finomhangolás és újragenerálás.
+- [ ] Négy geometriai változat részletes vizuális kalibrálása.
+- [ ] Kiválasztás utáni paraméteres finomhangolás és újragenerálás.
 
 ## C04 – Teljes karakter
-- [ ] Egységes mesefilmes test és fej illesztése.
+- [ ] Egységes mesefilmes test és fej végleges illesztése.
 - [ ] Karok, kezek, lábak és alapmozgás.
 - [ ] Bőr/haj/szemöldök/ruha/kiegészítő színcsoportok.
 - [ ] Helyi mentés és karakteradat-verziózás.
 - [ ] GLB export és visszaimport teszt.
 
 ## C05 – Karaktergenerátor elfogadása
-- [ ] Különböző korú és arcformájú önkéntes tesztalanyokkal ellenőrzés.
-- [ ] Hasonlósági felhasználói értékelés és torzulási hibák javítása.
+- [ ] Valós, hozzájárulással használt tesztfotókon hasonlósági ellenőrzés.
 - [ ] Mobil és asztali teljesítményteszt.
 - [ ] Adatvédelmi és regressziós tesztek.
 - [ ] Újrahasznosítható, dokumentált publikus API.
 
 ## C06 – Smuky játék
-- [ ] Játékos irányítása és animáció.
-- [ ] Első kis bejárható tesztterület.
+- [ ] Játékos irányítása, animáció és első bejárható tesztterület.
 - [ ] Karakterek elhelyezése és megtalálása.
-- [ ] Profil, gyűjtemény és mentés.
-- [ ] Nagyobb világ és további játékrendszerek.
+- [ ] Profil, gyűjtemény, mentés és nagyobb világ.
 
-Szakasz csak sikeres ellenőrzés és dokumentált elfogadási kritériumok után zárható le.
+A zöld felvételi státusz jelenleg a nézet kézi rögzítését és felhasználói megerősítését jelenti, nem automatikus arcfelismerést. A roadmap csak a ténylegesen implementált felületi és tesztfunkciókat jelöli késznek.
