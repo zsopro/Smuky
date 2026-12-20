@@ -76,3 +76,11 @@ A javaslatok továbbra is kézzel ellenőrizendő kezdőpontok; a modul nem áll
 - [x] A négy jelölt a jóváhagyott füstös alsótestű Smuky sziluettet használja a korábbi hagyományos láb helyett.
 - [ ] A többnézetes fotók mélységi/geometriai összeillesztése és a kamera-alapú arci aránybecslés további kalibrálása.
 - [ ] Valós mobilos vizuális elfogadás több bőrtónuson, frizurán és fényviszonyon.
+
+## Következő karaktergeneráló iteráció – képi pontjavaslatok
+- [x] A szemkörnyéki sötét képi jelöltek ténylegesen befolyásolják a két szem kezdőpontját.
+- [x] A szájkörnyéki kontrasztos jelölt korlátozott súllyal módosítja a szájvonalat.
+- [x] A szemöldök- és orrkörnyéki jelöltek csak érvényes arcterületi zónában használhatók.
+- [x] Diagnosztika jelzi, hogy mely képi jelöltek járultak hozzá a javaslathoz.
+- [ ] Valós fotókon külön ellenőrzés különböző bőrtónus, fény, szakáll, szemüveg és haj esetén.
+- [ ] A többnézetes képekből oldalirányú mélységbecslés és fejforma-illesztés.
