@@ -29,3 +29,10 @@ Futtatás: `npm test`.
 - A fotó nem kerül hálózatra; a Three.js könyvtár CDN-ről töltődik be.
 
 - Nézetenkénti capture guidance: frontális arc középre igazítás, méret, két szemkörnyék és szájkörnyék; oldalnézeti aszimmetria; fel/le automatikus jóváhagyás tiltása.
+
+## World prototípus tesztek
+- Terepmagasság determinisztikus és véges értékeket ad.
+- Pályahatár korlátozza a mozgást.
+- Csak ereszkedéskor lehet platform tetejére érkezni; felfelé haladáskor nincs platformra pattintás.
+- A platform csak a landing sugarán belül fogható meg.
+- Böngészős kézi teszt: WASD/nyilak, ugrás, egér- és érintéses kamera, mobil iránygombok, mind a nyolc fénygömb begyűjtése.
