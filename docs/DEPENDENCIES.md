@@ -43,3 +43,5 @@ Bemenet/kimenet, publikus interfész, közvetlen függőségek, függő modulok,
 
 - `src/character/smoke-body.js`: injektált Three.js segítségével kis felsőtestet, karokat/kezeket, áttetsző füstpuffokat és finoman animálható füstcsíkokat épít; a karaktergenerátor és a világ is felhasználhatja.
 - `src/character/face-symmetry.js`: rendererfüggetlen, enyhe kétoldali arcpont-korrekció; csak a felhasználó által meghívva módosít, nem írja felül automatikusan a mért arcvonásokat.
+
+- `src/image/landmark-suggestions.js`: a helyi `analyzeFaceRegion` eredményéből becsült landmarkokat ad; a felhasználó minden pontot kézzel korrigálhat, és nincs külső feldolgozás.
