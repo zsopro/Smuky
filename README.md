@@ -50,3 +50,5 @@ A karakterlabor mellett külön fejlesztési ágon elindult az első játékvil�
 
 ## Karakterstílus – füstlény
 A karakterlabor négy jelöltjének előnézete mostantól a Smuky saját lebegő szellemtest-koncepcióját használja: nagy személyes fej, kis felsőtest és kezek, hagyományos lábak nélkül, rétegzett és animálható füstfarokkal. A `src/character/smoke-body.js` újrahasznosítható Three.js adapter. Az arcpontokhoz enyhe, állítható kétoldali szimmetria-korrekció is elérhető.
+
+A frontfotó betöltésekor a helyi klasszikus képelemző megpróbál arcterületet javasolni, és ennek keretén belül automatikusan elhelyezi a 16 szerkeszthető kiinduló arcpontot. Sikertelen javaslat esetén a kézi sablon marad. A pontok minden esetben ellenőrizhetők és húzhatók.
