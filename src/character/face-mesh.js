@@ -28,7 +28,7 @@ export function createFaceGeometry(THREE,p,segments=56){
   }
  }
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
-  const a=y*(cols+1)+x,b=a+cols+1;indices.push(a,b,a+1,b,b+1,a+1);
+  const a=y*(cols+1)+x,b=a+cols+1;indices.push(a,a+1,b,a+1,b+1,b);
  }
  const geometry=new THREE.BufferGeometry();
  geometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
