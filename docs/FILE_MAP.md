@@ -45,3 +45,6 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 ## Arcpont-javaslatok
 - `src/image/landmark-suggestions.js` – az észlelt arcterülethez viszonyított, szerkeszthető 16 pontos kezdőbecslés; a szemkörnyéki kontrasztcue-k korlátozott felhasználása.
 - `tests/landmark-suggestions.test.js` – arcdobozhoz kötött pontok és arcterület nélküli bemenet regressziós tesztje.
+
+| `world.html` | Zöldsziget: többemeletes bejárható házak, lépcsők, ablaknyílások, animált folyó, híd, sűrűbb erdő és automatikus élővilág | Élővilág és épületbejárás prototípus |
+| `docs/GREEN_ISLE_WORLD.md` | A bejárható házak, folyó, híd, állatmozgás és elfogadási kritériumok dokumentációja | Frissítve |
