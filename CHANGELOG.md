@@ -72,3 +72,8 @@
 - Eltávolítottam az oldalprofil-képek 260 px-es maximális magasságát, amely a `contain` megjelenítéssel eltérő belső képfelületet és elcsúszó mérési pontokat okozhatott.
 - Az előlapi és oldalprofil mérési pontok egységes segédfüggvénnyel a ténylegesen kirajzolt kép téglalapjára képeződnek le.
 - A kamera előnézeti `cover` kivágása és a mentett kép ugyanazt a kivágási számítást használja; a koordináta-leképezéshez regressziós tesztek készültek.
+
+## Kamera előnézet és fotórögzítés egységesítése
+- A korábbi `object-fit: cover` és a külön számított középkivágás helyett a kamera teljes képkockája látható és rögzül (`object-fit: contain`).
+- Az élő képelemzés és a fotórögzítés közös teljes-képkocka rajzoló függvényt használ; a mentett fotó nem kaphat eltérő képkivágást.
+- A teljes képkockát megőrző méretezés külön modulba került, regressziós tesztekkel.
