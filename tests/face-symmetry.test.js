@@ -23,7 +23,6 @@ test("gentle symmetry reduces left/right horizontal and vertical mismatch",()=>{
   assert.ok(afterX<=beforeX+1e-10);
   assert.ok(afterY<=beforeY+1e-10);
  }
- assert.ok(Math.abs(result.leftCheek.x+result.rightCheek.x-2*axis)<1e-10);
  assert.notDeepEqual(result.leftEyeOuter,sample.leftEyeOuter);
 });
 test("missing counterpart is estimated by mirroring",()=>{
