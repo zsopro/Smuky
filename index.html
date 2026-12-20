@@ -68,9 +68,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { generateFaceVariants } from './src/character/face-variants.js';
 import { createFaceModel } from './src/character/face-mesh.js';
 import { createSmokeBody } from './src/character/smoke-body.js';
-import { analyzeFaceRegion } from './src/image/face-landmarks.js';
 import { suggestFaceLandmarks } from './src/image/landmark-suggestions.js';
-import { assessCaptureFrame } from './src/capture/capture-guidance.js';
 import { createLocalFaceLandmarker } from './src/capture/mediapipe-face-landmarker.js';
 import { createFaceMotionTracker } from './src/capture/face-motion-tracker.js';
 import { assessHeadPose, updatePoseStability } from './src/capture/head-pose-guidance.js';
@@ -85,7 +83,7 @@ const startButton=$('#startCamera'), switchButton=$('#switchCamera'), captureBut
 const cameraStatus=$('#cameraStatus'), stepTitle=$('#stepTitle'), instruction=$('#instruction'), stepList=$('#stepList'), parts=$('#parts');
 let stream=null, facingMode='user', session=createCaptureSession(), frontImage=null, activeStreamTrack=null;
 const landmarkOverlay=$('#landmarkOverlay');let faceLandmarker=null,poseTracker=createFaceMotionTracker(),poseStability={count:0,stepId:'front'},lastVideoTimestamp=-1,poseReady=false;
-let activeStepIndex=0, selectedVariant=null, renderers=[], visionTimer=null, liveCues=null, autoCaptureState={count:0,stepId:'front'}, autoCapturePending=false;
+let activeStepIndex=0, selectedVariant=null, renderers=[], visionTimer=null, autoCapturePending=false;
 
 function renderProgress(){
  const progress=getCaptureProgress(session);
@@ -175,12 +173,12 @@ function analyzeLiveFrame(){
   if(assessment.ready&&!poseStability.capture){badge.textContent+=' · Automatikus fotó '+(4-poseStability.count)+' stabil képkocka múlva';}
   else if(assessment.ready&&poseStability.capture&&!autoCapturePending){
    badge.textContent+=' · Stabil pozíció – fotó készül…';autoCapturePending=true;
-   requestAnimationFrame(()=>{captureCurrent();autoCapturePending=false;});
+   requestAnimationFrame(()=>{captureCurrent(true);autoCapturePending=false;});
   }
  }catch(error){$('#visionBadge').textContent='A fejpozíció elemzése most nem értékelhető. Próbáld újra vagy készíts kézi felvételt.';poseStability={count:0,stepId:CAPTURE_STEPS[activeStepIndex]?.id||'front'};}
 }
-function captureCurrent(){
- if(autoCapturePending&&getCaptureProgress(session).ready)return;
+function captureCurrent(fromAuto=false){
+ if(autoCapturePending&&!fromAuto)return;
  if(!stream||video.readyState<2||!canvas.width||!canvas.height)return;
  const step=CAPTURE_STEPS[activeStepIndex];
  const w=video.videoWidth,h=video.videoHeight;if(!w||!h)return;
