@@ -65,6 +65,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { generateFaceVariants } from './src/character/face-variants.js';
 import { createFaceModel } from './src/character/face-mesh.js';
+import { createSmokeBody } from './src/character/smoke-body.js';
 import { analyzeFaceRegion } from './src/image/face-landmarks.js';
 import { getCoverCrop } from './src/capture/cover-crop.js';
 import { assessCaptureFrame } from './src/capture/capture-guidance.js';
@@ -197,14 +198,6 @@ function makeMaterials(){
   mouth:new THREE.MeshStandardMaterial({color:0x9b5555,roughness:.8})
  };
 }
-function addBody(THREE,group,shirtColor){
- const shirt=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.55,5,12),new THREE.MeshStandardMaterial({color:shirtColor,roughness:.8}));shirt.position.y=-1.05;group.add(shirt);
- for(const side of [-1,1]){
-  const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.38,4,8),new THREE.MeshStandardMaterial({color:0x4c5265}));leg.position.set(side*.16,-1.62,0);group.add(leg);
-  const shoe=new THREE.Mesh(new THREE.BoxGeometry(.2,.11,.31),new THREE.MeshStandardMaterial({color:0x272b38}));shoe.position.set(side*.16,-1.88,.055);group.add(shoe);
-  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.42,4,8),new THREE.MeshStandardMaterial({color:shirtColor}));arm.position.set(side*.43,-1.02,0);arm.rotation.z=side*-.24;group.add(arm);
- }
-}
 function disposeCandidates(){renderers.forEach(item=>{item.controls.dispose();item.renderer.dispose();});renderers=[];$('#candidateGrid').innerHTML='';}
 function renderCandidates(variants){
  disposeCandidates();const host=$('#candidateGrid');
@@ -213,10 +206,10 @@ function renderCandidates(variants){
   const renderer=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0x0b1225,1);
   const scene=new THREE.Scene();scene.add(new THREE.HemisphereLight(0xffffff,0x596078,2));const light=new THREE.DirectionalLight(0xffffff,2.4);light.position.set(3,4,5);scene.add(light);
   const camera=new THREE.PerspectiveCamera(32,1,.1,30);camera.position.set(0,.15,5.2);
-  const group=new THREE.Group();const face=createFaceModel(THREE,variant.parameters,makeMaterials());face.scale.set(.9,.9,.9);group.add(face);addBody(THREE,group,0x4f9eae);scene.add(group);
+  const group=new THREE.Group();const face=createFaceModel(THREE,variant.parameters,makeMaterials());face.scale.set(.9,.9,.9);group.add(face);const smokeBody=createSmokeBody(THREE,{skin:makeMaterials().skin},{shirtColor:0x4f9eae,smokeColor:0x80d8d1});group.add(smokeBody);scene.add(group);
   const controls=new OrbitControls(camera,c);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=3.8;controls.maxDistance=7;controls.target.set(0,-.35,0);
   const resize=()=>{const rect=card.getBoundingClientRect();renderer.setSize(Math.max(120,rect.width-16),190,false);camera.aspect=(Math.max(120,rect.width-16))/190;camera.updateProjectionMatrix();renderer.render(scene,camera);};resize();
-  const animate=()=>{if(!card.isConnected)return;requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);};animate();
+  const animate=()=>{if(!card.isConnected)return;requestAnimationFrame(animate);controls.update();smokeBody.userData.update(performance.now()/1000);renderer.render(scene,camera);};animate();
   choose.addEventListener('click',()=>{selectedVariant=variant.id;$('#selectedStatus').textContent='Kiválasztott karakter: '+variant.id+'. A következő fejlesztés a finomhangolás és a teljes megjelenés szerkesztése.';document.querySelectorAll('.candidate').forEach(el=>el.style.borderColor='var(--line)');card.style.borderColor='var(--green)';});
   renderers.push({renderer,controls});
  });
