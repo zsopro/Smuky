@@ -50,3 +50,6 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 | `docs/GREEN_ISLE_WORLD.md` | A bejárható házak, folyó, híd, állatmozgás és elfogadási kritériumok dokumentációja | Frissítve |
 
 | `world.html` | Domborzatra simuló homokos és kavicsos ösvények, földszintes búvóházak, kidőlt fatörzsek, futás közbeni homokpor és finomított mozgásanimáció | Természetes világ iteráció |
+
+- `src/image/landmark-symmetry.js` – kétoldali arcvonás-jelöltek szimmetrikus kiegészítése az észlelt arcközép körül; nincs külső függőség.
+- `tests/landmark-symmetry.test.js` – egyoldali jelzés tükrözése, kétoldali átlagolás, sablonos visszaesés és hibás bemenet tesztje.
