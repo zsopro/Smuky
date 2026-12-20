@@ -27,3 +27,5 @@ Futtatás: `npm test`.
 - A jelenlegi öt nézet még nem olvad össze egy teljes, többnézetes 3D rekonstrukcióvá.
 - Valódi eszközös kamera-, böngésző- és vizuális tesztet a fejlesztői környezet nem tud helyettesíteni.
 - A fotó nem kerül hálózatra; a Three.js könyvtár CDN-ről töltődik be.
+
+- Nézetenkénti capture guidance: frontális arc középre igazítás, méret, két szemkörnyék és szájkörnyék; oldalnézeti aszimmetria; fel/le automatikus jóváhagyás tiltása.
