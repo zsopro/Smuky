@@ -38,3 +38,6 @@ Egyetlen 2D fotóból a rejtett oldalak és valódi mélységek nem mérhetők k
 
 ## Capture Guidance – C02 továbbfejlesztés
 A `face-landmarks.js` a bőrszín-szegmentált arcterületből a szem-, szemöldök-, orr- és szájkörnyéki kontrasztos régiók arányát és normalizált súlypontját is visszaadja. A `capture-guidance.js` ezt nézetenkénti, konzervatív visszajelzéssé alakítja: frontális nézetnél középre igazítást, méretet, két szemkörnyéket és szájkörnyéket ellenőriz; bal/jobb nézetnél a szemkörnyéki aszimmetriát csak tájékoztató jelként használja. A fel/le billentést ez a 2D heurisztika nem hagyja automatikusan jóvá, mert nem tudja megbízhatóan elválasztani a kamera dőlésétől és mimikától.
+
+## Game World – W01
+A Zöldsziget különálló világadapterként indul. A Three.js csak a world.html megjelenítési rétegében szerepel; a terrainHeight, clampWorldPosition és findLandingHeight tiszta JavaScript segédek a src/world/world-physics.js modulban vannak. A karakterlabor nem függ a világtól, a későbbi integráció iránya a karakter Core által exportált paraméterezett karaktermodell betöltése a világba.
