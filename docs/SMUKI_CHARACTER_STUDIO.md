@@ -76,3 +76,27 @@ A füst tehetetlensége a karakter lassú oldalirányú sodródásából és for
 - A renderkeret továbbra is konfigurálható, de a mobil GPU-terhelést valós készüléken kell mérni.
 
 A füst láthatóságának növelése szándékos vizuális irány, nem „láthatatlanná tétel”. A végleges értéket a karakterstúdióban, világos és sötét háttéren is ellenőrizni kell.
+
+
+## Karaktermozgás és alsó törzsből induló füst
+
+A karakter testének nagyjából felső kétharmada maradjon jól olvasható; a füst a törzs alsó harmadánál induljon. A folytonos füstgerinc kezdőpontja ezért lejjebb került, a test alsó részével átfedve.
+
+### Akcióvezérlés
+A karakter példány `userData.setAction(type, at)` metódussal vezérelhető:
+- `idle`: nyugodt lebegés.
+- `run`: gyorsabb testrezgés, előredőlés és hátranyúló, erősebb füstcsóva.
+- `jump`: egy lendületes ugrás, megnyúló füstgerinccel.
+- `doubleJump`: két egymást követő füstös emelkedési impulzus, a második csúcsa magasabb.
+
+Az `at` paraméter ugyanabban az időalapban értendő, mint az `update(time, mood)` hívás. A játékmenetnek az akció kezdetekor kell meghívnia a `setAction` metódust.
+
+### Mimika
+A szomorú és mérges hangulat külön szájat kapott:
+- szomorú: lefelé forduló száj, befelé/enyhén felfelé emelkedő belső szemöldökrész;
+- mérges: feszes, határozott száj és erősen befelé dőlő szemöldök.
+
+### Füstmozgás
+A futás és ugrás növeli a füst animációs sebességét és intenzitását. Ugráskor a füstgerinc megnyúlik és a gomolyok felfelé sodródnak; futáskor a csóvák hátrafelé húzódnak. A karakter sodródásából és fordulásából származtatott tehetetlenség megmarad.
+
+A jelenlegi mozgás akcióvezérelt prototípus; a játék tényleges input- és fizikai rendszerével való összekötés külön integrációs lépés. Böngészős vizuális és Androidos teljesítményteszt szükséges a végleges elfogadáshoz.
