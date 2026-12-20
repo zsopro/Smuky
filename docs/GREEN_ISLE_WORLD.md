@@ -90,3 +90,10 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - A nagy fogadóház korábbi duplikált példányosítása megszűnt; a két egymásra helyezett ház azonos felületei z-fightingot és hibásnak látszó homlokzatokat okozhattak.
 - Az ablaküvegek átlátszatlan, kétoldalas felületek lettek, méretük jobban kitölti a nyílásokat. Az épület alapvető külső anyagai kétoldalas renderelést kapnak.
 - A változásokat automatizált regressziós ellenőrzések fedik; valódi Android/iOS böngészős ellenőrzés továbbra is szükséges.
+
+
+## Mobil joystick – hibajavítás
+- A joystick külön, fix pozíciójú mobilvezérlő lett, így nem zsugorodik össze az alsó HUD üzenetsávjával.
+- A vezérlő a teljes ablakon figyeli a saját pointer-azonosítójának mozgását, így az érintéskövetés nem szakad meg, ha az ujj a joystick körén kívülre csúszik.
+- Az érintés felengedése, megszakítása és a pointer capture elvesztése minden esetben nullázza a mozgásvektort.
+- A kamera jobb oldali húzásának meglévő logikáját nem módosítottuk.
