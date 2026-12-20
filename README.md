@@ -72,3 +72,5 @@ A bal alsó képernyőnegyedből indítható lebegő, áttetsző joystick, jobb 
 A Zöldsziget lebegő joystickja a bal alsó képernyőnegyed bármely pontjáról indítható.
 
 A Zöldsziget ütközéskezelése részlépéses, tengelyenkénti mozgásfeloldást használ; a tóparti sziklák is blokkolják a karaktert.
+
+A Zöldsziget állatai önállóan barangolnak, Smuky közeledésére elmenekülnek, és időnként a folyópartra mennek inni.
