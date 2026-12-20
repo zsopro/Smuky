@@ -34,3 +34,10 @@
 - Nyolc gyűjthető fénygömb és HUD.
 - Rendererfüggetlen world-physics modul és unit tesztek.
 - Karakterlaborból elérhető belépőlink; a játékosmodell még placeholder, a Character Core integráció későbbi lépés.
+
+## Karakterirány – Smuky füstlény prototípus
+- Új `smoke-body.js`: újrahasznosítható kis felsőtest, kezek és láb nélküli, rétegzett füstfarok animáció.
+- A négy karakterjelölt előnézete már füstlény-testtel készül.
+- A Zöldsziget ideiglenes játékosfigurája is lebegő füstlény lett.
+- Új arcszimmetria-segéd és egykattintásos, enyhe szimmetria-korrekció az arcpont-szerkesztőben.
+- Új unit tesztek a füsttest és az arcszimmetria ellenőrzésére.
