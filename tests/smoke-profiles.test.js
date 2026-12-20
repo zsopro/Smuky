@@ -25,6 +25,8 @@ test("procedural smoke renderer keeps a bounded mobile-friendly geometry budget"
   assert.equal(SMOKE_RENDER_CONFIG.shader, "animated-fbm");
   assert.equal(SMOKE_RENDER_CONFIG.continuousSpine, true);
   assert.equal(SMOKE_RENDER_CONFIG.mobileFriendly, true);
-  assert.ok(SMOKE_RENDER_CONFIG.cloudCount >= 12 && SMOKE_RENDER_CONFIG.cloudCount <= 24);
-  assert.ok(SMOKE_RENDER_CONFIG.wispCount >= 3 && SMOKE_RENDER_CONFIG.wispCount <= 6);
+  assert.ok(SMOKE_RENDER_CONFIG.cloudCount >= 24 && SMOKE_RENDER_CONFIG.cloudCount <= 32);
+  assert.ok(SMOKE_RENDER_CONFIG.wispCount >= 8 && SMOKE_RENDER_CONFIG.wispCount <= 14);
+  assert.ok(SMOKE_RENDER_CONFIG.smokeVisibility > 1);
+  assert.ok(SMOKE_RENDER_CONFIG.inertia > 0 && SMOKE_RENDER_CONFIG.inertia <= 0.25);
 });

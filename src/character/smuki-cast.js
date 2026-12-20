@@ -6,7 +6,7 @@ export const SMUKI_CAST = Object.freeze([
 {id:"galaxis",name:"Galaxis",role:"A különleges",group:"Ritka",body:"orb",skin:0x5c5b91,accent:0x9de8ef,smoke:0x7774c9,hair:0x35345f,accessory:"stars",smokeStyle:"orbit",description:"Éjkék, csillagfényes lény."}
 ]);
 export const SMUKI_MOODS=Object.freeze([{id:"idle",label:"Lebegés"},{id:"happy",label:"Öröm"},{id:"sad",label:"Szomorúság"},{id:"surprised",label:"Meglepetés"},{id:"angry",label:"Harag"}]);
-export const SMOKE_RENDER_CONFIG=Object.freeze({cloudCount:19,wispCount:5,shader:"animated-fbm",continuousSpine:true,mobileFriendly:true});
+export const SMOKE_RENDER_CONFIG=Object.freeze({cloudCount:27,wispCount:11,shader:"animated-fbm",continuousSpine:true,smokeVisibility:1.28,inertia:.16,mobileFriendly:true});
 export const SMOKE_PROFILES=Object.freeze({
  curl:{speed:1.9,energy:1.05,spread:.7,style:"curl",description:"Játékos, kunkorodó gomolygás."},
  ribbon:{speed:1.05,energy:.72,spread:.58,style:"ribbon",description:"Lágy, szalagszerűen hullámzó füst."},
@@ -129,19 +129,28 @@ export function createSmuki(T,input){
  if(s.accessory==="stars"){for(let i=0;i<7;i++){const a=i*2.399,o=new T.Mesh(new T.IcosahedronGeometry(.05,0),m.accent);o.position.set(Math.cos(a)*.45,.2+Math.sin(a)*.45,.4);head.add(o);}}
  // Smoke is one continuous lower-body volume: its upper puffs overlap the torso.
  const smoke=new T.Group();smoke.name="signature-smoke-"+profile.style;root.add(smoke);const spine=createSmokeSpine(T,s.smoke,SMUKI_CAST.findIndex(v=>v.id===s.id)*1.91);smoke.add(spine.mesh);const clouds=[];
- for(let i=0;i<SMOKE_RENDER_CONFIG.cloudCount;i++){const u=i/18,r=.46*(1-u*.72),material=smokeMaterial(T,s.smoke,i%3===0?.34:.66,i*.731+SMUKI_CAST.findIndex(v=>v.id===s.id)*2.17),p=puff(T,smoke,material,0,-.43-u*1.52,0,r*(.86+(i%3)*.1),r*.78,r*.72);clouds.push({p,material,u,r,phase:i*1.43,base:-.43-u*1.52});}
- const wisps=[];for(let i=0;i<SMOKE_RENDER_CONFIG.wispCount;i++){const material=smokeMaterial(T,s.smoke,.3,13+i*2.31),p=puff(T,smoke,material,0,-1.15-i*.12,0,.13,.32,.12);wisps.push({p,material,phase:i*1.57});}
+ for(let i=0;i<SMOKE_RENDER_CONFIG.cloudCount;i++){const u=i/(SMOKE_RENDER_CONFIG.cloudCount-1),r=.46*(1-u*.72),material=smokeMaterial(T,s.smoke,i%3===0?.34:.66,i*.731+SMUKI_CAST.findIndex(v=>v.id===s.id)*2.17),p=puff(T,smoke,material,0,-.43-u*1.52,0,r*(.86+(i%3)*.1),r*.78,r*.72);clouds.push({p,material,u,r,phase:i*1.43,base:-.43-u*1.52});}
+ const wisps=[];for(let i=0;i<SMOKE_RENDER_CONFIG.wispCount;i++){const material=smokeMaterial(T,s.smoke,.36,13+i*2.31),p=puff(T,smoke,material,0,-1.08-(i%6)*.19,0,.105+(i%3)*.025,.29+(i%4)*.045,.095);wisps.push({p,material,phase:i*1.57,branch:i%3});}
  const torso=puff(T,root,m.accent,0,-.57,.01,.27,.3,.22);
  root.userData.update=(time,mood="idle")=>{
   const t=Number.isFinite(time)?time:0,happy=mood==="happy",sad=mood==="sad",surprised=mood==="surprised",angry=mood==="angry";
   const blink=Math.pow(Math.max(0,Math.cos(t*1.65+s.id.length*.3)),34);
+  const driftPhase=t*.72+s.id.length*.41;
+  const driftX=Math.sin(driftPhase)*.105,driftZ=Math.cos(driftPhase*.73)*.055,yaw=Math.sin(t*.61+s.id.length)*.13;
+  const driftVelocityX=Math.cos(driftPhase)*.72*.105,driftVelocityZ=-Math.sin(driftPhase*.73)*.73*.055;
+  root.position.x=driftX;root.position.z=driftZ;root.rotation.y=yaw;
   head.position.y=Math.sin(t*2.4)*.025+(happy?Math.max(0,Math.sin(t*5))*.03:0);
   eyes.forEach((e,i)=>{e.scale.y=(surprised?1.22:sad?.83:angry?.76:happy?.82:1)*(1-blink*.9);e.position.y=.07+(sad?-.05:surprised?.025:0);e.children[1].position.y=sad?-.045:surprised?.015:Math.sin(t*1.8)*.012;});
   brows.forEach(({brow,side})=>{brow.position.y=angry?.29:surprised?.43:sad?.31:happy?.36:.34;brow.rotation.z=angry?-side*.42:sad?side*.25:happy?-side*.12:side*-.08;brow.scale.y=angry?.055:surprised?.045:.035;});
   smile.visible=happy||mood==="idle";frown.visible=sad||angry;open.visible=surprised;tongue.visible=happy;
   open.scale.set(surprised?.09:.075,surprised?.11:.02,.025);
   const speed=profile.speed*(happy?1.18:angry?1.35:surprised?1.25:sad?.58:1);
-  const energy=profile.energy*(happy?1.18:angry?1.35:surprised?1.25:sad?.58:1);spine.material.uniforms.uTime.value=t*speed;spine.material.uniforms.uOpacity.value=.34*energy;
+  const energy=profile.energy*(happy?1.18:angry?1.35:surprised?1.25:sad?.58:1);
+  // The smoke trails behind the body: a small velocity-based offset creates visible inertia.
+  smoke.position.x=-driftVelocityX*SMOKE_RENDER_CONFIG.inertia;
+  smoke.position.z=-driftVelocityZ*SMOKE_RENDER_CONFIG.inertia;
+  smoke.rotation.y=-Math.cos(t*.61+s.id.length)*.61*.13*SMOKE_RENDER_CONFIG.inertia*3.2;
+  spine.material.uniforms.uTime.value=t*speed;spine.material.uniforms.uOpacity.value=.42*energy*SMOKE_RENDER_CONFIG.smokeVisibility;
   clouds.forEach(({p,material,u,r,phase,base},i)=>{
    const w=t*speed,spread=profile.spread,angle=w*1.35+phase+u*2.8;
    let x=0,z=0,y=base;
@@ -151,14 +160,14 @@ export function createSmuki(T,input){
    else if(profile.style==="spiral"){const radius=(.025+u*.2)*spread*energy;x=Math.cos(angle)*radius;z=Math.sin(angle)*radius;y+=Math.sin(angle*1.5)*.045;}
    else {const orbit=angle*.72+phase*.4,radius=(.04+u*.2)*spread*energy;x=Math.cos(orbit)*radius;z=Math.sin(orbit)*radius;y+=Math.sin(w*.7+phase)*.045;}
    const pulse=1+Math.sin(w*2+phase)*.1*energy;p.position.set(x,y,z);p.scale.set(r*pulse,r*.78*pulse,r*.72*pulse);p.rotation.z=Math.sin(w+phase)*(.14+u*.28);
-   material.uniforms.uTime.value=t;material.uniforms.uOpacity.value=(i%3===0?.38:.72)*(1-u*.2);
+   material.uniforms.uTime.value=t;material.uniforms.uOpacity.value=(i%3===0?.46:.82)*(1-u*.2)*SMOKE_RENDER_CONFIG.smokeVisibility;
   });
   wisps.forEach(({p,material,phase},i)=>{
-   const w=t*speed*1.7+phase,side=profile.style==="ribbon"?Math.sin(w*.65)*.32:Math.sin(w)*(.17+i*.045)*energy;
-   p.position.set(side,-1.02-i*.17+Math.cos(w*1.2)*.17,profile.style==="spiral"?Math.cos(w)*.16:Math.sin(w*.8)*.1);
+   const w=t*speed*1.7+phase,side=profile.style==="ribbon"?Math.sin(w*.65+i*.23)*(.28+i*.018):Math.sin(w+i*.31)*(.17+i*.035)*energy;
+   p.position.set(side,-.98-(i%6)*.2+Math.cos(w*1.2+i*.4)*(.16+i*.012),profile.style==="spiral"?Math.cos(w+i*.5)*(.14+i*.018):Math.sin(w*.8+i*.27)*(.1+i*.012));
    p.rotation.z=profile.style==="spiral"?w*.7:Math.sin(w)*.9;
-   p.scale.set(.1+Math.abs(Math.sin(w))*.15,.22+Math.abs(Math.cos(w*1.3))*.22,.11);
-   material.uniforms.uTime.value=t;material.uniforms.uOpacity.value=.22+Math.max(0,Math.sin(w))*.27;
+   p.scale.set(.085+Math.abs(Math.sin(w))*(.12+i*.006),.19+Math.abs(Math.cos(w*1.3))*(.2+i*.012),.085+i*.004);
+   material.uniforms.uTime.value=t;material.uniforms.uOpacity.value=(.28+Math.max(0,Math.sin(w))*.32)*SMOKE_RENDER_CONFIG.smokeVisibility;
   });
   smoke.rotation.z=profile.style==="spiral"?Math.sin(t*speed)*.13:Math.sin(t*speed*.8)*.08*energy;
   torso.scale.y=happy?1+Math.max(0,Math.sin(t*6))*.12:1;
