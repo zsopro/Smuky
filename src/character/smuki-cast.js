@@ -6,7 +6,7 @@ export const SMUKI_CAST = Object.freeze([
 {id:"galaxis",name:"Galaxis",role:"A különleges",group:"Ritka",body:"orb",skin:0x5c5b91,accent:0x9de8ef,smoke:0x7774c9,hair:0x35345f,accessory:"stars",smokeStyle:"orbit",description:"Éjkék, csillagfényes lény."}
 ]);
 export const SMUKI_MOODS=Object.freeze([{id:"idle",label:"Lebegés"},{id:"happy",label:"Öröm"},{id:"sad",label:"Szomorúság"},{id:"surprised",label:"Meglepetés"},{id:"angry",label:"Harag"}]);
-export const SMOKE_RENDER_CONFIG=Object.freeze({cloudCount:19,wispCount:5,shader:"animated-fbm",mobileFriendly:true});
+export const SMOKE_RENDER_CONFIG=Object.freeze({cloudCount:19,wispCount:5,shader:"animated-fbm",continuousSpine:true,mobileFriendly:true});
 export const SMOKE_PROFILES=Object.freeze({
  curl:{speed:1.9,energy:1.05,spread:.7,style:"curl",description:"Játékos, kunkorodó gomolygás."},
  ribbon:{speed:1.05,energy:.72,spread:.58,style:"ribbon",description:"Lágy, szalagszerűen hullámzó füst."},
