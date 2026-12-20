@@ -2,7 +2,7 @@
 const finite=(values)=>values.every(Number.isFinite);
 export function terrainHeight(x,z){
   if(!finite([x,z])) throw new TypeError("World coordinates must be finite.");
-  const rolling=.42*Math.sin(x*.115)*Math.cos(z*.13)+.24*Math.sin(z*.22+x*.08);\n  const pondBasin=1.25*Math.exp(-Math.pow((x+17)/7.8,4)-Math.pow((z+9)/5.8,4));
+  const rolling=.42*Math.sin(x*.115)*Math.cos(z*.13)+.24*Math.sin(z*.22+x*.08);\n  const pondBasin=4.0*Math.exp(-Math.pow((x+17)/7.8,4)-Math.pow((z+9)/5.8,4));
   const hill=(cx,cz,rx,rz,h)=>h*Math.exp(-(((x-cx)/rx)**2+((z-cz)/rz)**2));
   return rolling+hill(-22,-17,9,12,3.8)+hill(18,-22,11,9,5.1)+hill(23,16,8,10,2.7)+hill(-17,20,10,8,2.2)-pondBasin;
 }
