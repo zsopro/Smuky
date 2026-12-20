@@ -61,3 +61,9 @@
 - A fúziós értékek a 3D fej mélységét és az orr előreállását módosítják.
 - A felület egyértelműen jelzi, hogy ez közös, szimmetrikus profilbecslés, nem automatikus külön landmark-felismerés.
 - Új tesztek a profilvalidációra, tükrözött koordinátákra és hiányzó nézetek becslésére.
+
+## Kétoldali profil-landmark szerkesztés
+- A régi, közös csúszkás profilbecslést képen közvetlenül szerkeszthető bal és jobb oldalnézeti pontok váltják.
+- Mindkét fotón 6-6 pont húzható: homlok, orrhegy, orca, száj, áll, fül.
+- A pontok külön validálódnak és külön kerülnek a geometriai fúzióba.
+- Bővültek a multi-view tesztek az eltérő bal/jobb profilok és a szerkesztés hatásának ellenőrzésével.
