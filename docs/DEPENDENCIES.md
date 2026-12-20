@@ -33,3 +33,5 @@ Camera UI
 
 ## Minden új modulnál rögzítendő
 Bemenet/kimenet, publikus interfész, közvetlen függőségek, függő modulok, adatvédelmi besorolás, tesztcsomag és regressziós hatókör.
+
+- `src/capture/capture-guidance.js`: az arcterület- és kontrasztjelöltekből nézetenkénti útmutatást és óvatos megfelelőségi javaslatot készít; a front és oldalnézetet ellenőrzi, pitch-nézetet nem hagy jóvá automatikusan.
