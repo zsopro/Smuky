@@ -51,6 +51,49 @@ for(let i=0;i<vertices.count;i++){const x=vertices.getX(i),z=vertices.getZ(i),r=
 terrainGeo.computeVertexNormals();const island=new THREE.Mesh(terrainGeo,grass);island.receiveShadow=true;scene.add(island);
 const sea=new THREE.Mesh(new THREE.CircleGeometry(100,96),new THREE.MeshStandardMaterial({color:0x48b8cb,roughness:.3}));sea.rotation.x=-Math.PI/2;sea.position.y=-3.2;scene.add(sea);
 const platforms=[],treeColliders=[];
+
+
+ // A sturdy timber footbridge crosses the river at the village trail.
+ const bridgeX=2,bridgeZ=-13,bridgeY=groundAt(bridgeX,bridgeZ)+.72;
+ const bridgeDeck=box(bridgeX,bridgeY,bridgeZ,2.25,.28,7.2,wood2);
+ platforms.push({x:bridgeX,z:bridgeZ,shape:'box',halfWidth:1.13,halfDepth:3.6,top:bridgeY+.14,mesh:bridgeDeck});
+ for(let i=0;i<8;i++)box(bridgeX,bridgeY+.17,bridgeZ-3.1+i*.88,2.2,.06,.78,wood);
+ for(const side of [-1,1]){for(let i=0;i<4;i++){cylinder(bridgeX+side*1.02,bridgeY+.72,bridgeZ-2.7+i*1.8,.07,.07,1.15,wood,8);}box(bridgeX+side*1.02,bridgeY+1.25,bridgeZ, .1,.12,6.8,wood);}
+
+const wildlife=[];
+function makeDeer(x,z,s=1){
+ const g=new THREE.Group(),coat=new THREE.MeshStandardMaterial({color:0xb9784d,roughness:.92}),dark=new THREE.MeshStandardMaterial({color:0x49362d,roughness:1}),creamBelly=new THREE.MeshStandardMaterial({color:0xf0d6b1,roughness:1});
+ const part=(geo,mat,px,py,pz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(px,py,pz);m.castShadow=true;g.add(m);return m;};
+ part(new THREE.SphereGeometry(.62*s,12,10),coat,0,.92*s,0).scale.set(1.25,.78,.7);
+ part(new THREE.SphereGeometry(.32*s,12,10),coat,.42*s,1.42*s,.05*s);
+ part(new THREE.SphereGeometry(.19*s,10,8),creamBelly,.62*s,1.34*s,.27*s);
+ for(const side of [-1,1]){part(new THREE.SphereGeometry(.12*s,10,8),dark,.34*s,1.58*s,side*.19*s);const ear=part(new THREE.SphereGeometry(.11*s,8,6),coat,.25*s,1.68*s,side*.3*s);ear.scale.set(.55,1.9,.45);
+  const antler=part(new THREE.CylinderGeometry(.025*s,.045*s,.55*s,6),dark,.38*s,1.92*s,side*.22*s);antler.rotation.z=-.22;
+ }
+ const legs=[];for(const lx of [-.35,.35])for(const lz of [-.22,.22])legs.push(part(new THREE.CylinderGeometry(.055*s,.075*s,.65*s,7),dark,lx*s,.38*s,lz*s));
+ const start=new THREE.Vector3(x,groundAt(x,z),z);g.position.copy(start);scene.add(g);wildlife.push({group:g,start,s,phase:wildlife.length*1.7,legs,kind:'deer'});
+}
+function makeRabbit(x,z,s=1){
+ const g=new THREE.Group(),fur=new THREE.MeshStandardMaterial({color:0xe9e1d2,roughness:1}),pink=new THREE.MeshStandardMaterial({color:0xd98c91,roughness:1}),eye=new THREE.MeshStandardMaterial({color:0x24252a});
+ const part=(geo,mat,px,py,pz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(px,py,pz);m.castShadow=true;g.add(m);return m;};
+ part(new THREE.SphereGeometry(.36*s,12,9),fur,0,.4*s,0).scale.set(1.25,.82,.9);
+ part(new THREE.SphereGeometry(.23*s,12,9),fur,.28*s,.67*s,.03*s);
+ for(const side of [-1,1]){const ear=part(new THREE.SphereGeometry(.09*s,8,6),fur,.24*s,1.02*s,side*.12*s);ear.scale.set(.55,2.4,.55);const inner=part(new THREE.SphereGeometry(.045*s,8,6),pink,.27*s,1.03*s,side*.13*s);inner.scale.set(.6,2,.5);part(new THREE.SphereGeometry(.035*s,8,6),eye,.45*s,.72*s,side*.13*s);}
+ part(new THREE.SphereGeometry(.12*s,8,6),fur,-.35*s,.43*s,-.02*s);
+ g.position.set(x,groundAt(x,z),z);scene.add(g);wildlife.push({group:g,start:new THREE.Vector3(x,groundAt(x,z),z),s,phase:wildlife.length*2.1,kind:'rabbit'});
+}
+makeDeer(-26,22,1.05);makeDeer(31,-29,.9);makeDeer(-3,32,.82);
+makeRabbit(-12,13,1.15);makeRabbit(8,28,.95);makeRabbit(25,-3,1.05);makeRabbit(-32,-12,.9);
+// Birds circle over the tree line; butterflies drift around flowers and water.
+const birds=[];
+for(let i=0;i<5;i++){
+ const g=new THREE.Group(),body=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),new THREE.MeshStandardMaterial({color:i%2?0xf5d58b:0xf4f5ed}));
+ const left=new THREE.Mesh(new THREE.BoxGeometry(.48,.045,.2),new THREE.MeshStandardMaterial({color:i%2?0x8e9ed4:0xf4f5ed})),right=left.clone();left.position.set(-.23,0,0);right.position.set(.23,0,0);g.add(body,left,right);g.position.set(-12+i*5,9+i%3*1.4,-12-i*3);scene.add(g);birds.push({g,left,right,phase:i*1.3});
+}
+const butterflies=[];
+for(let i=0;i<8;i++){const g=new THREE.Group(),wingMat=new THREE.MeshStandardMaterial({color:[0xffd66e,0xf49ac2,0xa9a0ff][i%3],side:THREE.DoubleSide});
+ const a=new THREE.Mesh(new THREE.PlaneGeometry(.22,.16),wingMat),b=a.clone();a.position.x=-.11;b.position.x=.11;g.add(a,b);g.position.set(Math.sin(i*8)*25,groundAt(Math.sin(i*8)*25,Math.cos(i*4)*25)+1.2,Math.cos(i*4)*25);scene.add(g);butterflies.push({g,a,b,phase:i*1.4});}
+
 function path(points,r=.8){const curve=new THREE.CatmullRomCurve3(points.map(([x,z])=>new THREE.Vector3(x,groundAt(x,z)+.045,z)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,220,r,10,false),pathMat);mesh.receiveShadow=true;scene.add(mesh);}
 path([[0,17],[-1,11],[3,6],[1,1],[7,-5],[13,-9],[16,-17],[9,-25],[0,-30]],1.05);
 path([[0,11],[-9,8],[-16,2],[-23,-5],[-27,-14]],.8);path([[5,5],[12,9],[20,7],[26,1],[28,-8]],.85);
@@ -60,6 +103,11 @@ for(let i=0;i<9;i++){const a=i*.72,x=-17+Math.cos(a)*7,z=-9+Math.sin(a)*4.7,y=gr
 function tree(x,z,size=1){const y=groundAt(x,z);cylinder(x,y+1.05*size,z,.22*size,.3*size,2.1*size,wood,9);for(let i=0;i<3;i++){const crown=sphere(x+(i-1)*.34*size,y+(2.0+i*.38)*size,z+(i%2-.5)*.22*size,1.08*size,i===1?leaf2:leaf,1);crown.scale.set(1,.92,1);}treeColliders.push({x,z,r:.58*size});}
 const trees=[[-33,-27,1.35],[-38,-8,1.3],[-33,15,1.2],[-23,34,1.35],[-7,37,1.2],[11,36,1.4],[30,29,1.4],[38,12,1.3],[36,-16,1.35],[23,-35,1.25],[0,-39,1.4],[-20,-34,1.25],[-39,4,1.2],[17,19,1.05],[29,-3,1.1],[-9,-19,.95],[-28,5,1.1],[4,25,1.1],[32,-27,1.2],[-14,27,1.1]];
 trees.forEach(([x,z,s])=>tree(x,z,s));
+for(let i=0;i<38;i++){
+ const a=i*2.399963,r=24+(i%5)*3,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ if(Math.hypot(x,z)<43 && Math.abs(z-(.28*x-5))>4)tree(x,z,.72+(i%4)*.16);
+}
+
 for(let i=0;i<60;i++){const x=Math.sin(i*12.7)*36,z=Math.cos(i*8.3)*36;if(Math.hypot(x,z)>40)continue;const y=groundAt(x,z);const b=sphere(x,y+.32,z,.43,i%3?leaf2:leaf,1);b.scale.set(1,.6,1);}
 const flowerMats=[makeMat('#ffd66e','petal','#fff1ad'),makeMat('#f5a1aa','petal','#ffe1e2'),makeMat('#b8a5ee','petal','#eee4ff')];
 for(let i=0;i<56;i++){const x=Math.sin(i*7.1)*34,z=Math.cos(i*5.7)*32,y=groundAt(x,z);cylinder(x,y+.12,z,.045,.045,.24,flowerMats[i%3],6);}
@@ -227,7 +275,11 @@ function move(dt){
  fallLock=Math.max(0,fallLock-dt);
 }
 function updateCamera(){const target=avatar.position.clone().add(new THREE.Vector3(0,1.35,0));const offset=new THREE.Vector3(Math.sin(yaw)*zoom,zoom*.5,Math.cos(yaw)*zoom);camera.position.lerp(target.clone().add(offset),.13);camera.lookAt(target);}
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);move(dt);updateCamera();const time=clock.elapsedTime;spirit.userData.update(time);const rp=riverGeo.attributes.position;for(let i=0;i<rp.count;i++){rp.setY(i,riverBase[i*3+1]+Math.sin(time*1.7+riverBase[i*3]*.23+riverBase[i*3+2]*.17)*.055);}rp.needsUpdate=true;riverGeo.computeVertexNormals();orbs.forEach(({mesh,light},i)=>{mesh.rotation.y+=dt*1.6;mesh.position.y+=Math.sin(time*2+i)*.0018;light.intensity=.55+Math.sin(time*3+i)*.16;if(!collected.has(i)&&avatar.position.distanceTo(mesh.position)<1.35){collected.add(i);scene.remove(mesh);scene.remove(light);score++;scoreEl.textContent='✦ '+score+' / '+orbs.length;message.textContent=score===orbs.length?'Megtaláltad mind a tíz fénygömböt! A Zöldsziget minden titkát felfedezted.':'Szép találat! Még '+(orbs.length-score)+' fénygömb vár rád.';}});renderer.render(scene,camera);}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);move(dt);updateCamera();const time=clock.elapsedTime;spirit.userData.update(time);const rp=riverGeo.attributes.position;for(let i=0;i<rp.count;i++){rp.setY(i,riverBase[i*3+1]+Math.sin(time*1.7+riverBase[i*3]*.23+riverBase[i*3+2]*.17)*.055);}rp.needsUpdate=true;riverGeo.computeVertexNormals();
+wildlife.forEach(a=>{const t=time*.42+a.phase,dx=Math.sin(t)*2.1,dz=Math.cos(t*.73)*1.7;a.group.position.set(a.start.x+dx,groundAt(a.start.x+dx,a.start.z+dz),a.start.z+dz);a.group.rotation.y=Math.atan2(Math.cos(t)*1.4,-Math.sin(t*.73)*1.2);if(a.kind==='deer')a.legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(t*5+i%2*Math.PI+(i>1?Math.PI:0))*.24;});else a.group.position.y+=Math.max(0,Math.sin(t*4))*.16;});
+birds.forEach(b=>{b.g.position.y=9+Math.sin(time*.9+b.phase)*1.2;b.g.position.x+=Math.sin(time*.18+b.phase)*.008;b.left.rotation.z=Math.sin(time*10+b.phase)*.65;b.right.rotation.z=-Math.sin(time*10+b.phase)*.65;b.g.rotation.y=time*.12+b.phase;});
+butterflies.forEach(b=>{b.g.position.x+=Math.sin(time*.9+b.phase)*.006;b.g.position.y=groundAt(b.g.position.x,b.g.position.z)+1.1+Math.sin(time*2+b.phase)*.28;b.g.position.z+=Math.cos(time*.8+b.phase)*.006;b.a.rotation.y=Math.sin(time*13+b.phase)*.5;b.b.rotation.y=-Math.sin(time*13+b.phase)*.5;});
+orbs.forEach(({mesh,light},i)=>{mesh.rotation.y+=dt*1.6;mesh.position.y+=Math.sin(time*2+i)*.0018;light.intensity=.55+Math.sin(time*3+i)*.16;if(!collected.has(i)&&avatar.position.distanceTo(mesh.position)<1.35){collected.add(i);scene.remove(mesh);scene.remove(light);score++;scoreEl.textContent='✦ '+score+' / '+orbs.length;message.textContent=score===orbs.length?'Megtaláltad mind a tíz fénygömböt! A Zöldsziget minden titkát felfedezted.':'Szép találat! Még '+(orbs.length-score)+' fénygömb vár rád.';}});renderer.render(scene,camera);}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 document.querySelector('#loading').style.display='none';animate();
 </script></body></html>
