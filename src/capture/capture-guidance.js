@@ -22,10 +22,14 @@ export function assessCaptureFrame(result,stepId){
     ready=centered&&sizeOk&&left&&right&&mouth&&result.quality==="usable";
     message=ready?"A frontális nézet képi ellenőrzése megfelelő. Készíthetsz felvételt.":!centered?"Igazítsd az arcod a keret közepére.":!sizeOk?"Lépj közelebb vagy távolabb, hogy az arc megfelelő méretű legyen.":!left||!right?"Fordulj szembe a kamerával, hogy mindkét szemkörnyék látható legyen.":!mouth?"Tedd szabaddá a száj környékét és javíts a fényen.":"Tartsd stabilan a fejed, a képminőség még bizonytalan.";
   }else if(stepId==="left"||stepId==="right"){
-    const visible=left||right;
-    const asymmetry=Math.abs((cues.leftEye?.ratio||0)-(cues.rightEye?.ratio||0));
-    ready=centered&&sizeOk&&visible&&asymmetry>=.03;
-    message=ready?"Oldalirányú eltérés látható. Ellenőrizd a fejfordítást, majd rögzítheted.":"Lassan fordítsd a fejed a kért irányba. A két szemkörnyék közötti kontrasztkülönbség még nem elég egyértelmű.";
+    // The preview and stored selfie frame are mirrored for the user-facing camera.
+    // In that mirrored coordinate space, a left turn should expose the image-left
+    // eye region more strongly; a right turn should expose the image-right region.
+    const leftRatio=cues.leftEye?.ratio||0,rightRatio=cues.rightEye?.ratio||0;
+    const directional=stepId==="left"?leftRatio-rightRatio:rightRatio-leftRatio;
+    const visible=stepId==="left"?left:right;
+    ready=centered&&sizeOk&&visible&&directional>=.03;
+    message=ready?"A kért oldalirányú fejfordítás képi jele megfelelő. A felvétel automatikusan készül.":stepId==="left"?"Lassan fordítsd a fejed balra. A balra kért irányhoz még nem látszik elég egyértelmű szemkörnyéki különbség.":"Lassan fordítsd a fejed jobbra. A jobbra kért irányhoz még nem látszik elég egyértelmű szemkörnyéki különbség.";
   }else{
     // A single 2D frame cannot robustly distinguish pitch from camera tilt or
     // facial expression with this non-ML detector. Keep these steps user-confirmed.
