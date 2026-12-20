@@ -83,3 +83,7 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 
 
 | `world.html` | Egyszeres karakter-hajgeometria, kisebb játékos, összehangolt fogadóház/tető, teljes karakteres gyűjthető-ütközés és optimalizált folyóanimáció | Hibajavítás és regressziós tesztekkel védett |
+
+
+| `src/character/smuki-cast.js` | Az öt tesztelt Smuki karakter és egyedi füstprofilok | Zöldszigetben kiválasztható |
+| `admin.html` | Fejlesztői világadmin: karakterválasztás, búvóhely-jelölők és vízdebug | Helyi fejlesztői beállítások |
