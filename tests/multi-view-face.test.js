@@ -37,3 +37,26 @@ test("one side view contributes depth without pretending both sides were measure
  assert.equal(fused.depthCoverage,.5);
  assert.equal(fused.confidence.depth,"one-side-view");
 });
+
+test("left and right profile measurements are fused independently",()=>{
+ const alteredRight={...right, noseTip:{x:.02,y:right.noseTip.y}, cheek:{x:.31,y:right.cheek.y}};
+ const fused=fuseMultiViewFace(front,{leftProfile:left,rightProfile:alteredRight});
+ const leftOnly=deriveProfileParameters(left);
+ const rightOnly=deriveProfileParameters(alteredRight);
+ assert.ok(Math.abs(fused.depth.noseProjection-(leftOnly.noseProjection+rightOnly.noseProjection)/2)<1e-10);
+ assert.equal(fused.source.leftProfile,true);
+ assert.equal(fused.source.rightProfile,true);
+ assert.equal(fused.depthCoverage,1);
+});
+test("moving a side landmark changes the fused 3D geometry parameters",()=>{
+ const changed={...left,noseTip:{x:.82,y:left.noseTip.y}};
+ const a=createFusedGeometryParameters(fuseMultiViewFace(front,{leftProfile:left,rightProfile:right}));
+ const b=createFusedGeometryParameters(fuseMultiViewFace(front,{leftProfile:changed,rightProfile:right}));
+ assert.notEqual(a.noseProjection3D,b.noseProjection3D);
+});
+test("profile editor defaults satisfy the same normalized-coordinate contract",()=>{
+ const editorLeft={forehead:{x:.40,y:.18},noseTip:{x:.78,y:.43},cheek:{x:.59,y:.52},mouth:{x:.68,y:.64},chin:{x:.54,y:.82},ear:{x:.22,y:.49}};
+ const editorRight={forehead:{x:.60,y:.18},noseTip:{x:.22,y:.43},cheek:{x:.41,y:.52},mouth:{x:.32,y:.64},chin:{x:.46,y:.82},ear:{x:.78,y:.49}};
+ assert.equal(validateProfile(editorLeft).valid,true);
+ assert.equal(validateProfile(editorRight).valid,true);
+});
