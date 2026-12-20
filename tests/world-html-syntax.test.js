@@ -86,3 +86,16 @@ test("Zöldsziget loads a tested Smuki cast member and exposes water interaction
  assert.ok(html.includes("Math.hypot(avatar.position.x,avatar.position.z)>65"));
  assert.ok(html.includes("PlaneGeometry(132,132,180,180)"));
 });
+
+test("hideouts are enterable and individually configurable from the developer admin",()=>{
+ const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
+ const admin=readFileSync(new URL("../admin.html",import.meta.url),"utf8");
+ assert.ok(html.includes("buildHideout(spot.x,spot.z,.72)"));
+ assert.ok(html.includes("keys.has('e')"));
+ assert.ok(html.includes("isHidden=true"));
+ assert.ok(html.includes("avatar.visible=false"));
+ assert.ok(html.includes("playerDistance=isHidden?Infinity"));
+ assert.ok(html.includes("let swimming=false"));
+ assert.ok(admin.includes("data-hideout"));
+ assert.ok(admin.includes("cfg.hideouts[h.id]"));
+});
