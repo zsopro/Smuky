@@ -9,8 +9,8 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - Türkiz tópart, átléphető kövek és széles, kanyargó folyó.
 - Fából épített gyaloghíd a folyó fölött.
 - Farönk- és sziklaugró útvonalak.
-- Színes kis falu és több új, nagyobb, kétszintes ház.
-- Bejárható házbelsők, lépcsős feljárók, felső szint és nyitott ablakokon át lehetséges kiugrás.
+- Színes kis falu változatos épületekkel: földszintes búvóhelyek és néhány nagyobb, kétszintes ház.
+- A kisebb házak egyszerű, bejárható menedékek; csak a kijelölt nagyobb épületekben van emelet, lépcső és felső ablakos kiugrás.
 - Gombás domb, emelt platformok.
 - Sziklás kilátó és fa híd.
 - Rejtett barlangbejárat és eldugott fénygömb.
@@ -21,7 +21,9 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - Egérrel vagy érintéssel forgatható követő kamera, görgővel zoom.
 - Tíz fénygömb gyűjthető.
 - Automatikusan barangoló szarvasok és nyulak, repülő madarak, virágok körül lebegő pillangók.
-- Sűrűbb erdőfoltok és változatosabb természetes környezet.
+- Sűrűbb erdőfoltok, néhány kidőlt, átugorható/megkerülhető fatörzs és változatosabb természetes környezet.
+- A fő erdei út széles, a terep domborzatára simuló homokos-földes ösvény; a falun áthaladó út köves-kavicsos burkolatot kap.
+- Futáskor a homokos ösvényen rövid életű, szétterülő porfelhő jelenik meg; köves úton nincs homokpor.
 - A sziget szélén vagy a mélybe esve a játékos visszakerül a kezdőrétre.
 
 ## Geometria és látható határok – kötelező szabály
@@ -40,9 +42,13 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - A terepmagasság determinisztikus, több domborzati kiemelkedéssel.
 - A sziget határán túl vagy a pálya alá esve respawn történik.
 - A házak falainak ütközése a tényleges falpaneleket követi; a nyílászáróknál szabad átjárás/kiugrás van.
+- A kis búvóházak egyszintesek, valódi bejárati nyílással és belső padlóval; nem kapnak fölösleges emeletet.
 - A házak belső padlója, emelete és lépcsőfokai a platform-landolási rendszert használják.
 - A folyó felszíne hullámzik; a víz jelenleg látványelem, nem úszás- vagy sodrásrendszer.
 - A vadállatok mozgása procedurális és automatikus; a jelenlegi modellek stilizált prototípusok.
+- A madarak és pillangók rögzített, sima repülési útvonalakon mozognak; a lombkoronák enyhén, szélben lengenek.
+- A játékos gyorsulása/lassulása simított, fordulása fokozatos, a füsttest futáskor finoman dől és rugózik.
+- A kidőlt fatörzsek saját, hossztengelyhez igazított ütközővel rendelkeznek.
 - A fák egyszerű kör alapú blokkolása továbbra is közelítés; a későbbi iterációban pontosabb törzs- és terepütközés szükséges.
 
 ## Fájlok
@@ -57,6 +63,10 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - Ugrással a kör, doboz és farönk platformok teteje elérhető.
 - A látható platformhatár és a collider footprint egyezik.
 - A tereptárgyak textúrája a látható oldalfelületeken is folyamatos.
+- A homokos és köves utak külön textúrájú, a domborzatra simuló, sík járófelületek; nem kör keresztmetszetű csövek.
+- A homokpor csak gyors, talajon futó mozgáskor és homokos útfelületen jelenik meg.
+- A kis búvóházak földszintesek, a kijelölt nagyobb házban az emelet továbbra is bejárható.
+- A kidőlt fatörzsek ütközése a látható törzs vonalát követi.
 - Leeséskor a játékos visszaéledik.
 - A fő nagy ház bejárati nyílásán keresztül beléphető, a lépcsőkön fel lehet jutni a felső szintre.
 - A felső szinti ablaknyílásokon keresztül ki lehet ugrani, a külső terepre érkezés működik.
