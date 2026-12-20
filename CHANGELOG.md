@@ -69,3 +69,10 @@
 - A száj már nem egyetlen egyenes kapszula: öt lekerekített geometriai szegmens alkotja a landmarkokból számolt mosoly-/szájívet.
 - Új regressziós teszt ellenőrzi, hogy az orr- és szájpontok módosítása a megfelelő geometriai paramétereket változtatja.
 - A négy választható jelölt enyhén eltérő orrkiemelkedést és szájívet is kap, így az alternatívák nem csak fej-/szemarányban különböznek.
+
+## 0.6.3 – Stabil fejpozícióhoz kötött automatikus fotózás
+- A frontális és a bal/jobb oldalirányú fotó három egymást követő megfelelő képelemzési ciklus után automatikusan rögzül.
+- Ha a fej kimozdul a megfelelő pozícióból, a stabilitási számláló újraindul; a rendszer nem készít fotót egyetlen pillanatnyi találat alapján.
+- A kézi felvétel gomb megmarad tartaléknak.
+- A fel/le billentés egyelőre kézi rögzítésű: a jelenlegi klasszikus 2D képelemzés nem tudja megbízhatóan megkülönböztetni a fej billentését a kamera dőlésétől.
+- Új unit tesztek az automatikus rögzítési kapuhoz.
