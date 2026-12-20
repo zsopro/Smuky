@@ -57,7 +57,7 @@ footer{max-width:1220px;margin:26px auto;padding:0 24px 32px;color:#7f8eae;font-
 <div class="panel" style="margin-top:14px">
  <h3 style="margin:0 0 6px">Oldalnézeti mélység finomítása</h3>
  <p>A bal és jobb oldalnézeti fotók alapján állítsd be hozzávetőlegesen az arc profilját. Ezek játékhoz készült, kézzel korrigálható becslések, nem milliméteres mérések.</p>
- <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">
+ <div id="sideProfilePhotos" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0"><div><small>Bal oldalnézeti felvétel</small><img id="leftProfilePhoto" alt="Bal oldalnézeti fotó" style="width:100%;max-height:150px;object-fit:contain;border-radius:10px;background:#080d19"></div><div><small>Jobb oldalnézeti felvétel</small><img id="rightProfilePhoto" alt="Jobb oldalnézeti fotó" style="width:100%;max-height:150px;object-fit:contain;border-radius:10px;background:#080d19"></div></div>\n <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">
   <label>Orr kiállása <input id="profileNose" type="range" min="0.12" max="0.8" step="0.01" value="0.34"><output id="profileNoseValue">0.34</output></label>
   <label>Homlok előreívelése <input id="profileForehead" type="range" min="0.12" max="0.8" step="0.01" value="0.28"><output id="profileForeheadValue">0.28</output></label>
   <label>Áll előreállása <input id="profileChin" type="range" min="0.08" max="0.7" step="0.01" value="0.24"><output id="profileChinValue">0.24</output></label>
@@ -175,7 +175,7 @@ function captureCurrent(automatic=false){
  activeStepIndex=Math.min(activeStepIndex+1,CAPTURE_STEPS.length-1);renderProgress();
  if(getCaptureProgress(session).ready){
   $('#landmarkSection').style.display='block';
-  $('#frontPhoto').src=frontImage;
+  $('#frontPhoto').src=frontImage;\n  $('#leftProfilePhoto').src=session.captures.left;\n  $('#rightProfilePhoto').src=session.captures.right;
   stopCamera();
   $('#landmarkStatus').textContent='Az öt nézet elkészült. Most igazítsd a 16 mérési pontot az előlapi fotóhoz.';
   $('#landmarkSection').scrollIntoView({behavior:'smooth',block:'start'});
