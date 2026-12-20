@@ -40,3 +40,6 @@ Bemenet/kimenet, publikus interfész, közvetlen függőségek, függő modulok,
 - world.html: Three.js scene/rendering, harmadik személyű kamera, billentyűzet és érintővezérlés.
 - src/world/world-physics.js: tiszta JavaScript terepmagasság-, pályahatár- és platformlanding-segédek; nem függ a Three.js-től.
 - A világ a karaktergenerátortól külön fut; az ideiglenes játékosfigura később cserélhető a kiválasztott karaktermodellre.
+
+- `src/character/smoke-body.js`: injektált Three.js segítségével kis felsőtestet, karokat/kezeket, áttetsző füstpuffokat és finoman animálható füstcsíkokat épít; a karaktergenerátor és a világ is felhasználhatja.
+- `src/character/face-symmetry.js`: rendererfüggetlen, enyhe kétoldali arcpont-korrekció; csak a felhasználó által meghívva módosít, nem írja felül automatikusan a mért arcvonásokat.
