@@ -14,7 +14,7 @@ Moduláris, újrahasznosítható, saját algoritmusokra épülő karaktergenerá
 - Öt vezetett nézet: szemből, balra, jobbra, enyhén felfelé és lefelé.
 - Arcrész-lista narancssárga (még nincs rögzítve) és zöld (a nézetet elkészítetted és megerősítetted) állapottal.
 - Frontfotón 16 kézzel mozgatható landmark.
-- Négy különálló, forgatható simított 3D arcjelölt és kiválasztás.
+- Élő, helyi klasszikus képelemzés: arcterület-javaslat, középre igazítás és kontrasztos szem-/szájkörnyéki jelzések.\n- Négy különálló, forgatható simított 3D arcjelölt és kiválasztás.
 
 **Fontos:** a zöld jelzés jelenleg a nézet kézi rögzítését és megerősítését jelenti, nem automatikus szem-/orr-/száj-felismerést. A 16 landmark kezdőpozíciója csak sablon, ezért generálás előtt kézi pontosítás szükséges. Az automatikus, saját klasszikus CV-alapú arckövetés még fejlesztendő.
 
