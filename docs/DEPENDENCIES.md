@@ -39,3 +39,5 @@ Bemenet/kimenet, publikus interfész, közvetlen függőségek, függő modulok,
 
 ## Landmark-javaslat modul
 A `src/image/landmark-suggestions.js` kizárólag a projekt saját `face-landmarks.js` moduljára támaszkodik. Nincs külső könyvtár, hálózati kérés vagy ML-modell.
+
+- `landmark-suggestions.js` → `landmark-symmetry.js`: a szempozíciók kétoldali szimmetria-priorral egészülnek ki; egyetlen zajos szemcue nem mozdíthatja el önállóan a másik oldalt.
