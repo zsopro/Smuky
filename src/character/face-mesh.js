@@ -1,7 +1,11 @@
 /**
- * Builds a stylized face surface from geometry parameters.
- * Three.js is injected so the geometry engine stays renderer-package agnostic.
+ * Renderer adapter for the reusable, stylized face engine.
+ * Coordinates: Y is up and the front of the face points toward +Z.
+ * Three.js is injected; no renderer dependency leaks into the character core.
  */
+
+const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+
 export function createFaceGeometry(THREE, parameters, segments = 48) {
   const rows = Math.max(12, Math.trunc(segments));
   const cols = rows * 2;
@@ -21,9 +25,7 @@ export function createFaceGeometry(THREE, parameters, segments = 48) {
       const jawTaper = vertical < -0.2 ? 1 - Math.abs(vertical + 0.2) * 0.32 : 1;
       const rx = width * (taper + cheekBoost) * jawTaper;
       const zDepth = 0.52 * (1 - 0.12 * Math.abs(vertical));
-      const xPos = Math.sin(angle) * rx;
-      const zPos = Math.cos(angle) * zDepth;
-      positions.push(xPos, vertical * height * 0.5, zPos);
+      positions.push(Math.sin(angle) * rx, vertical * height * 0.5, Math.cos(angle) * zDepth);
       uvs.push(u, 1 - v);
     }
   }
@@ -41,4 +43,72 @@ export function createFaceGeometry(THREE, parameters, segments = 48) {
   geometry.computeVertexNormals();
   geometry.userData.faceParameters = { ...parameters };
   return geometry;
+}
+
+function material(THREE, supplied, color) {
+  return supplied ?? new THREE.MeshStandardMaterial({ color, roughness: 0.82 });
+}
+
+function addPart(THREE, group, geometry, mat, position, scale) {
+  const part = new THREE.Mesh(geometry, mat);
+  part.position.set(...position);
+  if (scale) part.scale.set(...scale);
+  group.add(part);
+  return part;
+}
+
+/**
+ * Builds a complete, readable cartoon face from measured parameters.
+ * Materials can be supplied by the appearance engine; defaults are neutral.
+ */
+export function createFaceModel(THREE, parameters, materials = {}, segments = 48) {
+  const p = parameters;
+  const group = new THREE.Group();
+  const skin = material(THREE, materials.skin, 0xf1c9a5);
+  const hair = material(THREE, materials.hair, 0x493326);
+  const eyeWhite = material(THREE, materials.eyeWhite, 0xfffdf7);
+  const iris = material(THREE, materials.iris, 0x4b7180);
+  const pupil = material(THREE, materials.pupil, 0x20242a);
+  const brow = material(THREE, materials.brow, 0x493326);
+  const mouth = material(THREE, materials.mouth, 0x8c4c48);
+
+  const head = new THREE.Mesh(createFaceGeometry(THREE, p, segments), skin);
+  head.name = "face-base";
+  group.add(head);
+
+  const faceWidth = 0.72 * p.faceWidth;
+  const faceHeight = 1.05 * p.faceHeight;
+  const eyeY = faceHeight * (0.5 - p.eyeLevel);
+  const eyeX = faceWidth * p.eyeSpacing * 0.5;
+  const eyeW = clamp(faceWidth * 0.22, 0.105, 0.19);
+  const eyeH = clamp(faceHeight * 0.19, 0.12, 0.2);
+  const eyeZ = 0.505;
+
+  for (const side of [-1, 1]) {
+    const x = side * eyeX;
+    addPart(THREE, group, new THREE.BoxGeometry(eyeW, eyeH, 0.075), eyeWhite, [x, eyeY, eyeZ]);
+    addPart(THREE, group, new THREE.SphereGeometry(0.047, 16, 12), iris, [x + side * 0.012, eyeY - 0.005, eyeZ + 0.047]);
+    addPart(THREE, group, new THREE.SphereGeometry(0.025, 12, 10), pupil, [x + side * 0.012, eyeY - 0.005, eyeZ + 0.079]);
+
+    const browY = faceHeight * (0.5 - p.browLevel);
+    addPart(THREE, group, new THREE.BoxGeometry(eyeW * 1.08, 0.045, 0.07), brow,
+      [x, browY, eyeZ - 0.005]);
+    addPart(THREE, group, new THREE.SphereGeometry(0.105, 16, 12), skin,
+      [side * faceWidth * 0.99, -0.005, 0.015], [0.72, 1.05, 0.62]);
+  }
+
+  const noseY = eyeY - faceHeight * clamp(p.noseLength * 0.75, 0.035, 0.16);
+  addPart(THREE, group, new THREE.BoxGeometry(
+    clamp(faceWidth * p.noseWidth * 0.72, 0.065, 0.15),
+    clamp(faceHeight * p.noseLength * 0.72, 0.07, 0.19),
+    0.12
+  ), skin, [0, noseY, 0.59]);
+
+  const mouthY = faceHeight * (0.5 - p.mouthLevel);
+  const mouthW = clamp(faceWidth * p.mouthWidth * 0.72, 0.13, 0.29);
+  addPart(THREE, group, new THREE.BoxGeometry(mouthW, 0.045, 0.035), mouth, [0, mouthY, 0.535]);
+
+  group.userData.faceParameters = { ...p };
+  group.userData.faceStyle = "smooth-cartoon";
+  return group;
 }
