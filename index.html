@@ -37,14 +37,14 @@ footer{max-width:1220px;margin:26px auto;padding:0 24px 32px;color:#7f8eae;font-
 <div class="guide" id="guide"><svg viewBox="0 0 640 480" preserveAspectRatio="none" aria-hidden="true"><ellipse class="face-oval" cx="320" cy="235" rx="142" ry="190"/><path class="guide-line" d="M170 220 H470 M320 55 V425"/><text class="guide-label" x="320" y="35" text-anchor="middle">Igazítsd az arcod a keretbe</text></svg></div><div class="vision-badge" id="visionBadge" role="status">Élő képelemzés: várakozás a kamerára.</div>
 </div>
 <div class="step-title" id="stepTitle">Készen állsz?</div><p class="instruction" id="instruction">A kamera indítása után a szelfikamera élő képén mutatjuk, hogyan fordítsd a fejed.</p>
-<div class="controls"><button class="btn primary" id="startCamera">Kamera indítása</button><button class="btn" id="switchCamera" disabled>Kamera váltása</button><button class="btn" id="capture" disabled>Felvétel készítése</button><button class="btn subtle" id="restart" disabled>Újrakezdés</button></div>
+<div class="controls"><button class="btn primary" id="startCamera">Kamera indítása</button><button class="btn" id="switchCamera" disabled>Kamera váltása</button><button class="btn" id="capture" disabled>Felvétel kézzel</button><button class="btn subtle" id="restart" disabled>Újrakezdés</button></div>
 <div class="status" id="cameraStatus" role="status">A kamera csak a gomb megnyomásakor kér engedélyt.</div>
 <div class="step-list" id="stepList"></div><div class="parts" id="parts"></div>
 <div class="notice"><b>Fontos a színjelzésről:</b> a zöld azt jelenti, hogy az adott nézetet elkészítetted és megerősítetted. Ez a verzió nem állítja, hogy automatikusan felismeri a szem, orr vagy száj helyzetét. A valódi automatikus, saját képfeldolgozású arcpontkövetés külön fejlesztési lépés.</div>
 </section>
 <section class="panel">
 <h2>2. Felvételi útmutató</h2>
-<p>A rendszer öt nézetet kér. A képernyőn mindig az aktuális mozdulat jelenik meg. A fotó csak akkor kerül zöld állapotba, amikor elkészítetted és megerősítetted.</p>
+<p>A rendszer öt nézetet kér. A képernyőn mindig az aktuális mozdulat jelenik meg. A frontális és két oldalirányú fotó automatikusan elkészül, ha a képelemző megfelelő, stabil fejpozíciót lát. A fel/le nézetet egyelőre kézzel kell rögzíteni.</p>
 <div class="status" id="progressStatus">0 / 5 nézet elkészült.</div>
 <div class="status" id="privacyStatus">Adatvédelem: a kamera képe és a fotók helyben, a böngészőben maradnak.</div>
 <div id="landmarkSection">
@@ -71,6 +71,7 @@ import { createSmokeBody } from './src/character/smoke-body.js';
 import { analyzeFaceRegion } from './src/image/face-landmarks.js';
 import { suggestFaceLandmarks } from './src/image/landmark-suggestions.js';
 import { assessCaptureFrame } from './src/capture/capture-guidance.js';
+import { updateAutoCaptureGate } from './src/capture/auto-capture-gate.js';
 import { createCaptureSession, recordCapture, getCaptureProgress, CAPTURE_STEPS } from './src/capture/capture-session.js';
 
 const $ = selector => document.querySelector(selector);
@@ -81,7 +82,7 @@ let previewFrameId=0;
 const startButton=$('#startCamera'), switchButton=$('#switchCamera'), captureButton=$('#capture'), restartButton=$('#restart');
 const cameraStatus=$('#cameraStatus'), stepTitle=$('#stepTitle'), instruction=$('#instruction'), stepList=$('#stepList'), parts=$('#parts');
 let stream=null, facingMode='user', session=createCaptureSession(), frontImage=null, activeStreamTrack=null;
-let activeStepIndex=0, selectedVariant=null, renderers=[], visionTimer=null, liveCues=null;
+let activeStepIndex=0, selectedVariant=null, renderers=[], visionTimer=null, liveCues=null, autoCaptureState={count:0,stepId:'front'}, autoCapturePending=false;
 
 function renderProgress(){
  const progress=getCaptureProgress(session);
@@ -107,7 +108,7 @@ async function startCamera(){
   stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facingMode},width:{ideal:1280},height:{ideal:960}}});
   video.srcObject=stream;await video.play();canvas.classList.add('on');placeholder.style.display='none';guide.classList.add('on');
   switchButton.disabled=false;restartButton.disabled=false;captureButton.disabled=false;
-  cameraStatus.textContent='A kamera aktív. Kövesd a nézetenkénti útmutatást, majd készíts felvételt.';cameraStatus.className='status good';
+  cameraStatus.textContent='A kamera aktív. Igazítsd a fejed a keretbe; megfelelő, stabil pozíciónál a fotó automatikusan elkészül.';cameraStatus.className='status good';
   const track=stream.getVideoTracks()[0];activeStreamTrack=track;$('#visionBadge').textContent='Élő helyi képelemzés indul…';
   const drawPreview=()=>{if(!stream)return;if(video.readyState>=2&&video.videoWidth&&video.videoHeight){drawVisibleVideoFrame(canvas);fitGuideToPreview();}previewFrameId=requestAnimationFrame(drawPreview);};drawPreview();
   visionTimer=setInterval(analyzeLiveFrame,450);
@@ -155,15 +156,23 @@ function analyzeLiveFrame(){
   badge.className='vision-badge'+(assessment.ready?' good':'');
   badge.textContent=assessment.message+' '+assessment.checks.map(item=>(item.ok?'✓ ':'○ ')+item.label).join(' · ');
   badge.dataset.captureReady=assessment.ready?'true':'false';
+  autoCaptureState=updateAutoCaptureGate(autoCaptureState,assessment.ready,step?.id||'front');
+  if(autoCaptureState.supported&&assessment.ready){
+   const remaining=3-autoCaptureState.count;
+   if(!autoCaptureState.capture){badge.textContent+=' · Automatikus fotó '+(remaining)+' stabil képkocka múlva';}
+   else if(!autoCapturePending){badge.textContent+=' · Stabil pozíció – fotó készül…';autoCapturePending=true;requestAnimationFrame(()=>{captureCurrent();autoCapturePending=false;});}
+  }else if(!autoCaptureState.supported){badge.textContent+=' · Ennél a nézetnél egyelőre kézi felvétel szükséges.';}
  }catch(error){$('#visionBadge').textContent='A látható képkivágás elemzése most nem értékelhető.';}
 }
 function captureCurrent(){
+ if(autoCapturePending&&getCaptureProgress(session).ready)return;
  if(!stream||video.readyState<2||!canvas.width||!canvas.height)return;
  const step=CAPTURE_STEPS[activeStepIndex];
  const w=video.videoWidth,h=video.videoHeight;if(!w||!h)return;
  drawVisibleVideoFrame(canvas);
  const url=canvas.toDataURL('image/jpeg',.92);
  session=recordCapture(session,step.id,url,true);
+ autoCaptureState={count:0,stepId:step.id};
  if(step.id==='front'){frontImage=url;}
  activeStepIndex=Math.min(activeStepIndex+1,CAPTURE_STEPS.length-1);renderProgress();
  if(getCaptureProgress(session).ready){
@@ -173,7 +182,7 @@ function captureCurrent(){
   $('#landmarkStatus').textContent='Az öt nézet elkészült. Most igazítsd a 16 mérési pontot az előlapi fotóhoz.';
   $('#landmarkSection').scrollIntoView({behavior:'smooth',block:'start'});
  }else{
-  cameraStatus.textContent='Felvétel rögzítve. Következő: '+CAPTURE_STEPS[activeStepIndex].title+'.';
+  cameraStatus.textContent='Felvétel automatikusan rögzítve. Következő: '+CAPTURE_STEPS[activeStepIndex].title+'.';
   cameraStatus.className='status good';
  }
 }
