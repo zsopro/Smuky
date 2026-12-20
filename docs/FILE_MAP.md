@@ -47,3 +47,5 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 
 | `src/character/multi-view-face.js` | Frontális landmarkok és oldalprofilból származó mélységi arányok fúziója | Első, kézzel korrigálható változat |
 | `tests/multi-view-face.test.js` | Profilvalidáció, tükrözött nézetek, mélységi fúzió és alapbecslés tesztjei | Új |
+
+| `index.html` – oldalprofil szerkesztő | Bal/jobb profilfotókon 6-6 mozgatható mérési pont, validáció és geometriai generálás | C03 első változat |
