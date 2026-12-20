@@ -86,3 +86,8 @@ A játékvilág fejlesztése a karaktergenerátor mellett, külön modulban fut;
 
 - [x] A frontfotó helyi arcterület-javaslatából induló, kézzel korrigálható 16 pontos landmark-elhelyezés.
 - [ ] A bőrszín-szegmentálás robusztusságának javítása különböző fényviszonyokon, háttéren és bőrtónusokon.
+
+- [x] Stabil, három egymást követő képkockára épülő automatikus rögzítés a frontális és oldalnézeti lépéseknél.
+- [x] Automatikus továbblépés a következő kért fejpozícióra a sikeres rögzítés után.
+- [ ] Megbízható, irányhelyes yaw/pitch mérés és automatikus fel/le nézetrögzítés.
+- [ ] Képminőség-mérő és mozgáselmosódás-ellenőrzés bekötése az automatikus rögzítés feltételeibe.
