@@ -41,3 +41,10 @@ A `face-landmarks.js` a bőrszín-szegmentált arcterületből a szem-, szemöld
 
 ## Game World – W01
 A Zöldsziget különálló világadapterként indul. A Three.js csak a world.html megjelenítési rétegében szerepel; a terrainHeight, clampWorldPosition és findLandingHeight tiszta JavaScript segédek a src/world/world-physics.js modulban vannak. A karakterlabor nem függ a világtól, a későbbi integráció iránya a karakter Core által exportált paraméterezett karaktermodell betöltése a világba.
+
+## Többnézetes geometriai illesztés – első változat
+- A frontális 16 landmark adja az arc szélességi és függőleges arányait.
+- A bal és jobb oldalnézeti fotó a felhasználó számára látható referencia; a profil mélységi pontjait az első változatban négy kézzel állítható arány közelíti (orr, homlok, áll, orca).
+- `multi-view-face.js` normalizált profiladatból képez mélységi paramétereket, és egyértelműen jelzi, ha a mélység csak alapbecslés.
+- A profilból származó értékek korlátozott tartományban módosítják a fej mélységét és az orr előreállását a meshben.
+- A jelenlegi felület egy közös, szimmetrikus profilbecslést használ; nem állítja, hogy a két oldalnézet anatómiai landmarkjait automatikusan külön felismerte.
