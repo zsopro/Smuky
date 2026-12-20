@@ -48,3 +48,9 @@ A Zöldsziget különálló világadapterként indul. A Three.js csak a world.ht
 - `multi-view-face.js` normalizált profiladatból képez mélységi paramétereket, és egyértelműen jelzi, ha a mélység csak alapbecslés.
 - A profilból származó értékek korlátozott tartományban módosítják a fej mélységét és az orr előreállását a meshben.
 - A jelenlegi felület egy közös, szimmetrikus profilbecslést használ; nem állítja, hogy a két oldalnézet anatómiai landmarkjait automatikusan külön felismerte.
+
+## Kétoldali, képen szerkeszthető profil-landmarkok
+- A rögzített bal és jobb oldalnézeti képen külön 6-6 húzható pont jelöli a homlokot, orrhegyet, orcát, szájat, állat és fület.
+- A pontok képen belüli normalizált koordinátaként tárolódnak, így a felület méretétől függetlenül ugyanazt a mérési modellt adják.
+- Mindkét oldal külön validálódik, majd a `fuseMultiViewFace` külön méri és átlagolja a két profil mélységi jellemzőit.
+- Ez kézi landmark-korrekció; automatikus oldalnézeti anatómiafelismerést továbbra sem állítunk.
