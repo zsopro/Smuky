@@ -36,11 +36,11 @@ function texture(kind,base,detail){
  let seed=kind.length*137+detail*31;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  for(let i=0;i<900;i++){const x=rand()*256,y=rand()*256,r=1+rand()*5;ctx.globalAlpha=.05+rand()*.12;ctx.fillStyle=detail;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
  if(kind==='bark'){ctx.globalAlpha=.22;ctx.strokeStyle=detail;for(let i=0;i<30;i++){const x=rand()*256;ctx.lineWidth=1+rand()*3;ctx.beginPath();ctx.moveTo(x,0);ctx.bezierCurveTo(x-14,80,x+16,170,x-4,256);ctx.stroke();}}
- if(kind==='stone'){ctx.globalAlpha=.18;ctx.strokeStyle=detail;for(let i=0;i<20;i++){ctx.beginPath();ctx.moveTo(rand()*256,rand()*256);ctx.lineTo(rand()*256,rand()*256);ctx.stroke();}}
+ if(kind==='stone'){ctx.globalAlpha=.18;ctx.strokeStyle=detail;for(let i=0;i<20;i++){ctx.beginPath();ctx.moveTo(rand()*256,rand()*256);ctx.lineTo(rand()*256,rand()*256);ctx.stroke();}} if(kind==='cobble'){ctx.globalAlpha=.38;for(let i=0;i<100;i++){const x=rand()*256,y=rand()*256,rx=4+rand()*8,ry=3+rand()*6;ctx.fillStyle=i%3===0?'#d8d1bd':i%3===1?'#545f60':'#a7a69b';ctx.beginPath();ctx.ellipse(x,y,rx,ry,rand()*.7,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#514f48';ctx.lineWidth=1;ctx.stroke();}}
  ctx.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;
 }
 const makeMat=(color,kind,detail,rough=.9)=>new THREE.MeshStandardMaterial({color,map:texture(kind,color,detail),roughness:rough});
-const grass=makeMat('#78b96d','grass','#d2d88c'),pathMat=makeMat('#d9bd82','sand','#f8e4b4'),wood=makeMat('#916044','bark','#d3a16d'),wood2=makeMat('#b77a4c','bark','#e5bc7b'),leaf=makeMat('#388b65','leaf','#91c878'),leaf2=makeMat('#68ae69','leaf','#c3df83'),stone=makeMat('#82999a','stone','#dce1ce'),cream=makeMat('#ffe6b5','plaster','#fff5dc'),roof=makeMat('#bd694c','roof','#e8a27a'),water=new THREE.MeshStandardMaterial({color:0x45b9c9,roughness:.22,metalness:.06});
+const grass=makeMat('#78b96d','grass','#d2d88c'),pathMat=makeMat('#c5a16d','sand','#ead09a'),cobbleMat=makeMat('#777d7a','cobble','#c4c0ad'),wood=makeMat('#916044','bark','#d3a16d'),wood2=makeMat('#b77a4c','bark','#e5bc7b'),leaf=makeMat('#388b65','leaf','#91c878'),leaf2=makeMat('#68ae69','leaf','#c3df83'),stone=makeMat('#82999a','stone','#dce1ce'),cream=makeMat('#ffe6b5','plaster','#fff5dc'),roof=makeMat('#bd694c','roof','#e8a27a'),water=new THREE.MeshStandardMaterial({color:0x45b9c9,roughness:.22,metalness:.06});
 function add(mesh,x,y,z){mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh;}
 function sphere(x,y,z,r,m,detail=1){return add(new THREE.Mesh(new THREE.IcosahedronGeometry(r,detail),m),x,y,z);}
 function cylinder(x,y,z,rt,rb,h,m,seg=12){return add(new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m),x,y,z);}
@@ -94,10 +94,27 @@ const butterflies=[];
 for(let i=0;i<8;i++){const g=new THREE.Group(),wingMat=new THREE.MeshStandardMaterial({color:[0xffd66e,0xf49ac2,0xa9a0ff][i%3],side:THREE.DoubleSide});
  const a=new THREE.Mesh(new THREE.PlaneGeometry(.22,.16),wingMat),b=a.clone();a.position.x=-.11;b.position.x=.11;g.add(a,b);g.position.set(Math.sin(i*8)*25,groundAt(Math.sin(i*8)*25,Math.cos(i*4)*25)+1.2,Math.cos(i*4)*25);scene.add(g);butterflies.push({g,a,b,phase:i*1.4});}
 
-function path(points,r=.8){const curve=new THREE.CatmullRomCurve3(points.map(([x,z])=>new THREE.Vector3(x,groundAt(x,z)+.045,z)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,220,r,10,false),pathMat);mesh.receiveShadow=true;scene.add(mesh);}
-path([[0,17],[-1,11],[3,6],[1,1],[7,-5],[13,-9],[16,-17],[9,-25],[0,-30]],1.05);
-path([[0,11],[-9,8],[-16,2],[-23,-5],[-27,-14]],.8);path([[5,5],[12,9],[20,7],[26,1],[28,-8]],.85);
-path([[-3,-7],[-10,-13],[-17,-19],[-24,-23]],.75);path([[12,-14],[20,-20],[28,-24],[33,-16]],.75);
+const pathRegions=[];
+function path(points,width=.8,kind='sand'){
+ const curve=new THREE.CatmullRomCurve3(points.map(([x,z])=>new THREE.Vector3(x,0,z)),false,'centripetal');
+ const length=curve.getLength(),segments=Math.max(48,Math.ceil(length*8)),positions=[],uvs=[],indices=[];
+ for(let i=0;i<=segments;i++){
+  const u=i/segments,p=curve.getPointAt(u),t=curve.getTangentAt(u),n=new THREE.Vector3(-t.z,0,t.x).normalize();
+  for(let side of [-1,1]){
+   const x=p.x+n.x*width*side,z=p.z+n.z*width*side;
+   positions.push(x,groundAt(x,z)+.055,z);uvs.push(u*length/3,side===-1?0:1);
+  }
+  if(i<segments){const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2);}
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geo.setIndex(indices);geo.computeVertexNormals();
+ const material=kind==='cobble'?cobbleMat:pathMat;const mesh=new THREE.Mesh(geo,material);mesh.receiveShadow=true;scene.add(mesh);
+ pathRegions.push({curve,width,kind});
+ return mesh;
+}
+path([[0,17],[-1,11],[3,6],[1,1],[7,-5],[13,-9],[16,-17],[9,-25],[0,-30]],1.05,'sand');
+path([[0,11],[-9,8],[-16,2],[-23,-5],[-27,-14]],.8,'sand');path([[5,5],[12,9],[20,7],[26,1],[28,-8]],.85,'sand');
+path([[-3,-7],[-10,-13],[-17,-19],[-24,-23]],.75,'sand');path([[12,-14],[20,-20],[28,-24],[33,-16]],.75,'sand');
+path([[8,15],[13,13],[18,11],[23,9],[29,7],[31,2],[28,-5]],.9,'cobble');
 const pond=new THREE.Mesh(new THREE.CircleGeometry(5.8,56),water);pond.rotation.x=-Math.PI/2;pond.scale.set(1.35,1,.9);pond.position.set(-17,groundAt(-17,-9)+.06,-9);scene.add(pond);
 for(let i=0;i<9;i++){const a=i*.72,x=-17+Math.cos(a)*7,z=-9+Math.sin(a)*4.7,y=groundAt(x,z);const rock=sphere(x,y+.28,z,.78,stone,1);rock.scale.y=.38;}
 function tree(x,z,size=1){const y=groundAt(x,z);cylinder(x,y+1.05*size,z,.22*size,.3*size,2.1*size,wood,9);for(let i=0;i<3;i++){const crown=sphere(x+(i-1)*.34*size,y+(2.0+i*.38)*size,z+(i%2-.5)*.22*size,1.08*size,i===1?leaf2:leaf,1);crown.scale.set(1,.92,1);}treeColliders.push({x,z,r:.58*size});}
