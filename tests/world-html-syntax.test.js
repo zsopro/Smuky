@@ -56,3 +56,8 @@ test("wildlife has wander, flee and riverbank drinking behavior",()=>{
  const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
  for(const feature of ["state:'wander'","a.state='flee'","a.state='approach_water'","a.state='drinking'","function nearestRiverBank","playerDistance<6.2"])assert.ok(html.includes(feature),`wildlife behavior must include ${feature}`);
 });
+
+test("Green Isle water supports swimming, splashes and gesture-gated sound",()=>{
+ const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
+ for(const feature of ["function waterInfo(x,z)","function emitWaterSplash","function updateWaterSplashes","function enableWaterAudio","function playWaterSound","speed=(keys.has('shift')?8.3:5.1)*(swimming?.62:1)","if(swimming){const swimBase=water.surface-1.05","wasSwimming=false","updateWaterSplashes(dt)"])assert.ok(html.includes(feature),`water feature missing: ${feature}`);
+});
