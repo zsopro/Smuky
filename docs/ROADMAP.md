@@ -58,3 +58,15 @@ A zöld felvételi státusz jelenleg a nézet kézi rögzítését és felhaszn�
 
 - [x] Nézetenkénti, konzervatív élő útmutatás középre igazításra, arcméretre, szem- és szájkörnyéki kontrasztokra.
 - [ ] Megbízható yaw/pitch becslés változó fényben és több bőrtónuson; a mostani heurisztika csak javaslat, nem pontos fejpozíció-mérés.
+
+## W01 – Zöldsziget első világprototípus (párhuzamos fejlesztési ág)
+- [x] Mesefilmes, simított low-poly vizuális irány rögzítése.
+- [x] Önálló bejárható 3D sziget, fő útvonalak, tópart, erdő és falu.
+- [x] Harmadik személyű követő kamera, billentyűzetes és mobil érintővezérlés.
+- [x] Ugrás és emelt platformokra érkezés alapfizikája.
+- [x] Nyolc gyűjthető fénygömb és HUD.
+- [ ] Karakter Core integráció, járás/ugrás animáció.
+- [ ] Ütközési határok, leesés/újraéledés és mobil kameraforgatás finomítása.
+- [ ] Böngészős, mobilos és teljesítményteszt.
+
+A játékvilág fejlesztése a karaktergenerátor mellett, külön modulban fut; a két rész később közös karakter-adatmodellen keresztül kapcsolódik.
