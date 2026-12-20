@@ -327,7 +327,7 @@ const caveGlow=new THREE.PointLight(0x78edcf,2.2,9);caveGlow.position.set(caveX,
 for(let i=0;i<5;i++){const x=18+i*1.35,z=-29+Math.sin(i*.7)*.4;platform(x,z,'box',{halfWidth:.72,halfDepth:.62},.5+i*.16,wood2);}
 const avatar=new THREE.Group();scene.add(avatar);
 const activeSmukiId=SMUKI_CAST.some(c=>c.id===worldSettings.characterId)?worldSettings.characterId:'bubi';
-const spirit=createSmuki(THREE,activeSmukiId);spirit.scale.setScalar(.72);avatar.add(spirit);
+const spirit=createSmuki(THREE,activeSmukiId);avatar.add(spirit);avatar.scale.setScalar(.72);
 avatar.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
 const spawn={x:0,z:17};avatar.position.set(spawn.x,groundAt(spawn.x,spawn.z),spawn.z);
 const keys=new Set();addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)||e.code==='Space')e.preventDefault();keys.add(k);if(e.code==='Space')keys.add('space');});addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());if(e.code==='Space')keys.delete('space');});
