@@ -1,6 +1,6 @@
 # Smuky
 
-Moduláris, újrahasznosítható, saját algoritmusokra épülő karaktergeneráló rendszer és későbbi 3D kalandjáték.
+Moduláris, újrahasznosítható, saját algoritmusokra épülő karaktergeneráló rendszer és 3D kalandjáték.
 
 ## Alapirány
 - Simított, stilizált, mesefilmes 3D karakterek.
@@ -8,27 +8,37 @@ Moduláris, újrahasznosítható, saját algoritmusokra épülő karaktergenerá
 - A fotó mérési forrás; nem kerül textúraként a kész arcra.
 - A karaktergenerátor a játéktól független, újrahasznosítható motor.
 
-## Demo funkciói
+## Demók
+- Karakterlabor: https://zsopro.github.io/Smuky/
+- Zöldsziget világdemó: https://zsopro.github.io/Smuky/world.html (a GitHub Pages publikálásának engedélyezése és a fejlesztési ág publikálása szükséges).
+
+A világ forrása a `feature/green-island-world` ágon található. A világot a karakterlabor `world.html` linkje is megnyitja, ha ugyanabból a publikált buildből szolgálják ki.
+
+## Karakterlabor
 - Kameraengedély kérése explicit gombnyomásra.
-- Szelfikamera, előlapi/hátlapi kamera váltása.
-- Öt vezetett nézet: szemből, balra, jobbra, enyhén felfelé és lefelé.
-- Arcrész-lista narancssárga (még nincs rögzítve) és zöld (a nézetet elkészítetted és megerősítetted) állapottal.
-- Frontfotón 16 kézzel mozgatható landmark.
-- Élő, helyi klasszikus képelemzés: arcterület-javaslat, középre igazítás és kontrasztos szem-/szájkörnyéki jelzések.\n- Négy különálló, forgatható simított 3D arcjelölt és kiválasztás.
+- Öt vezetett nézet, helyi fotórögzítés, kézi landmark-editor.
+- Négy különálló, forgatható 3D arcjelölt.
+- A kameraképek a böngészőben maradnak; nincs képfeltöltési végpont.
 
-**Fontos:** a zöld jelzés jelenleg a nézet kézi rögzítését és megerősítését jelenti, nem automatikus szem-/orr-/száj-felismerést. A 16 landmark kezdőpozíciója csak sablon, ezért generálás előtt kézi pontosítás szükséges. Az automatikus, saját klasszikus CV-alapú arckövetés még fejlesztendő.
+**Fontos:** a zöld jelzés a nézet kézi rögzítését és megerősítését jelenti, nem automatikus anatómiai arcfelismerést.
 
-## Demo
-Ha a GitHub Pages aktív: https://zsopro.github.io/Smuky/
+## Zöldsziget – első bejárható világ
+- Nagyobb, domborzatos sziget: erdő, tópart, kis falu, gombás domb, sziklás kilátó és rejtett barlang.
+- Harmadik személyű, szabad mozgás, követő kamera és ugrás.
+- Füstlény-alapú Smuky karaktertest és a karakter Core arcmesh adapterének használata.
+- Tíz gyűjthető fénygömb, köztük rejtett jutalom.
+- Billentyűzetes és mobil érintőképernyős irányítás.
+- Leeséskor visszaállás a kezdőrétre.
+- A platformok ütközése a látható felső felület tényleges geometriájához igazodik (kör, doboz, hosszúkás farönk); a föld- és tereptárgyanyagok UV-vel textúrázottak, az oldalfelületeken is.
 
-A kamera használatához HTTPS vagy localhost szükséges. A fotók és kameraképek a böngésző memóriájában maradnak; nincs képfeltöltési végpont. A Three.js könyvtár CDN-ről töltődik be.
+### Fontos műszaki korlátok
+A jelenlegi világ prototípus, nem kész játék. A fák egyszerű kör alapú ütközői, a domborzat és a tereptárgyak ütközése még iterálandó. A karakter arcának jelenlegi paraméterei játékbeli alapértékek; a Character Lab-ban kiválasztott személyes karakter tartós betöltése még integrációs feladat. A mobil kamera húzással forgatható; az érintőgombok a mozgást és ugrást kezelik.
 
 ## Tesztelés
 ```bash
 npm test
 ```
-
-A GitHub Actions minden main push és pull request esetén futtatja a Node unit teszteket.
+A GitHub Actions minden push esetén futtatja a Node unit teszteket.
 
 ## Dokumentáció
 - [Projekt alapelvek](docs/PROJECT_CHARTER.md)
@@ -37,21 +47,8 @@ A GitHub Actions minden main push és pull request esetén futtatja a Node unit 
 - [Függőségek és kapcsolatok](docs/DEPENDENCIES.md)
 - [Fejlesztési terv](docs/ROADMAP.md)
 - [Tesztelési stratégia](docs/TEST_STRATEGY.md)
+- [Zöldsziget világterv](docs/GREEN_ISLE_WORLD.md)
 - [Változásnapló](CHANGELOG.md)
 
 ## Adatvédelem
 A karakterfotók nem kerülhetnek naplóba, analitikába, URL-be vagy külső szolgáltatáshoz. Más személy fotójának feldolgozásához az illető hozzájárulása szükséges.
-
-## Élő arcfelvételi útmutatás
-A kamera képkockáit helyben elemzi a rendszer. Az arcterületből a szem-, szemöldök-, orr- és szájkörnyéki kontrasztos részletekhez javaslatot készít, majd nézetenkénti útmutatást ad. A frontális nézetnél a középre igazítást, arcméretet, két szemkörnyéket és a szájkörnyéket ellenőrzi. Az oldalnézetnél a szemkörnyékek közötti aszimmetria csak heurisztikus jel. A fel/le billentés automatikus felismerése még nem megbízható, ezért ott a felhasználó vizuális ellenőrzése szükséges. A jelölések nem anatómiai landmarkok és nem biometrikus azonosítás.
-
-## Első bejárható világ – Zöldsziget
-A karakterlabor mellett külön fejlesztési ágon elindult az első játékvilág prototípusa. Nyisd meg a world.html oldalt HTTPS-en vagy localhoston. A Zöldsziget egy simított, mesefilmes low-poly sziget ösvényekkel, tóval, kis faluval, ugrálható farönkökkel/kövekkel/gombákkal és nyolc gyűjthető fénygömbbel. A játékos jelenleg ideiglenes figura; a következő integrációs lépés a karakter Core bekötése. Részletek: docs/GREEN_ISLE_WORLD.md.
-
-## Karakterstílus – füstlény
-A karakterlabor négy jelöltjének előnézete mostantól a Smuky saját lebegő szellemtest-koncepcióját használja: nagy személyes fej, kis felsőtest és kezek, hagyományos lábak nélkül, rétegzett és animálható füstfarokkal. A `src/character/smoke-body.js` újrahasznosítható Three.js adapter. Az arcpontokhoz enyhe, állítható kétoldali szimmetria-korrekció is elérhető.
-
-A frontfotó betöltésekor a helyi klasszikus képelemző megpróbál arcterületet javasolni, és ennek keretén belül automatikusan elhelyezi a 16 szerkeszthető kiinduló arcpontot. Sikertelen javaslat esetén a kézi sablon marad. A pontok minden esetben ellenőrizhetők és húzhatók.
-
-### Automatikus, stabil nézetrögzítés
-A kamera a frontális és a bal/jobb oldalnézeti lépésnél három egymást követő megfelelő képelemzési eredmény után automatikusan készít helyi fotót, majd továbblép a következő útmutatásra. A fel/le billentési lépések továbbra is kézi rögzítést igényelnek, mert a jelenlegi klasszikus 2D heurisztika nem választja szét megbízhatóan a fej pitch mozgását és a kamera dőlését. A kézi felvétel minden lépésnél elérhető marad.
