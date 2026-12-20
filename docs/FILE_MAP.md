@@ -55,3 +55,18 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 
 | `src/capture/frame-dimensions.js` | A teljes kameraképkocka képaránytartó méretezése kivágás nélkül | Kamera-előnézet és mentés |
 | `tests/frame-dimensions.test.js` | Teljes képkocka képarányának és méretezésének regressziós tesztjei | Kamera-előnézet és mentés |
+
+
+## Zöldsziget világmodul – frissítés
+| Útvonal | Felelősség | Állapot |
+|---|---|---|
+| `world.html` | Domborzatos sziget, erdő, tó, falu, barlang, platformok, fénygömbök, mobil HUD és Smuky karakter | Kibővített prototípus |
+| `src/world/world-physics.js` | Változatos terepmagasság, szigethatár, alakhelyes platform-footprint és érkezés | Rendererfüggetlen |
+| `tests/world-physics.test.js` | Kör-, doboz- és farönk-footprint, terep, határ és érkezés tesztjei | Bővített |
+| `docs/GREEN_ISLE_WORLD.md` | Világterületek, karakterintegráció, geometriai/textúra szabályok és elfogadási kritériumok | Frissítve |
+
+### Geometriai függőségek
+- A `world.html` a `world-physics.js` függvényeit használja a terep és platformok ütközéséhez.
+- A platform collider shape/size mezői a renderelt geometria méreteiből származnak.
+- A `world.html` a `createSmokeBody` és `createFaceModel` karakter Core modulokat használja.
+- A textúrák procedurálisan, böngészőben készülnek; a hálók UV-koordinátáira kerülnek, így a dobozok és hengerek oldalfelületei is textúrázottak.
