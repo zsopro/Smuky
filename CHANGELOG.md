@@ -44,3 +44,10 @@
 - A szemkörnyéki sötét kontrasztcue csak ellenőrzött, arc-dobozon belüli tartományban használható.
 - Sikertelen arcterület-javaslat esetén a felület figyelmeztet, és kézi korrekciót kér.
 - Új regressziós tesztek az arcdobozhoz kötött pontokra.
+
+## 0.6.0 – Mért arcgeometria és Smuky füstös karakter
+- A fejmodell simítottabb, részletesebb felületet és a mért áll-/arc-/szem-/orr-/száj arányokhoz kötött geometriát kapott.
+- Külön hajtömeg és frufru került a karakterre; a szemek, szemöldökök, orr, száj és fülek külön geometriák.
+- A karakterlabor négy jelöltje a korábban elfogadott füstös alsótestű Smuky-testet használja hagyományos lábak helyett.
+- A jelöltek eltérő bőr-, haj-, ruha- és füstszín-palettát kapnak.
+- A fotó továbbra sem kerül textúraként a 3D karakterre.
