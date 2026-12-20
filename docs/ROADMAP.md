@@ -84,3 +84,9 @@ A javaslatok továbbra is kézzel ellenőrizendő kezdőpontok; a modul nem áll
 - [x] Diagnosztika jelzi, hogy mely képi jelöltek járultak hozzá a javaslathoz.
 - [ ] Valós fotókon külön ellenőrzés különböző bőrtónus, fény, szakáll, szemüveg és haj esetén.
 - [ ] A többnézetes képekből oldalirányú mélységbecslés és fejforma-illesztés.
+
+
+## C03 – Finomabb arci arányok
+- [x] A szemek szélességének és a szemvonal dőlésének levezetése a javított landmarkokból.
+- [x] A két szemöldök külön magasságeltérésének leképezése a 3D modellre.
+- [ ] Szemhéj- és szemforma-illesztés, orrnyereg és orrcsúcs térbeli formázása.
