@@ -292,13 +292,13 @@ function readSideProfile(){
 $('#generate').addEventListener('click',()=>{
  try{
   const sideProfile=readSideProfile();
-  const fused=fuseMultiViewFace(landmarks,{leftProfile:sideProfile,rightProfile:sideProfile});
+  const fused=fuseMultiViewFace(landmarks,{leftProfile:sideProfile});
   const fusedParameters=createFusedGeometryParameters(fused);
   const variants=generateFaceVariants(landmarks,1).map(variant=>({
    ...variant,
    parameters:{...variant.parameters,headDepth:fusedParameters.headDepth,noseProjection3D:fusedParameters.noseProjection3D,chinProjection3D:fusedParameters.chinProjection3D,foreheadProjection3D:fusedParameters.foreheadProjection3D,jawDepth3D:fusedParameters.jawDepth3D}
   }));
-  $('#fusionStatus').textContent='Elölnézeti arányok + kézzel korrigált oldalprofil összeillesztve. A mélységi értékek szimmetrikus oldalprofil-becslések.';
+  $('#fusionStatus').textContent='Elölnézeti arányok + a két oldalnézeti fotó alapján kézzel korrigált közös profilbecslés összeillesztve. A mélységi értékek becslések, nem két külön oldal automatikus mérései.';
   renderCandidates(variants);
   $('#landmarkStatus').textContent='Négy geometriai karakterjelölt elkészült. A fotó nem textúra: az arcot a módosítható geometriai paraméterek építik fel.';
   $('#landmarkStatus').className='status good';
