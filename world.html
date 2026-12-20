@@ -69,8 +69,8 @@ function platform(x,z,shape,dimensions,height,material,rotation=0){
  const y=groundAt(x,z),{radius=1,halfWidth=1,halfDepth=1,halfLength=1}=dimensions;let mesh;
  if(shape==='box')mesh=new THREE.Mesh(new THREE.BoxGeometry(halfWidth*2,height,halfDepth*2),material);
  else if(shape==='log'){mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,halfLength*2,14),material);mesh.rotation.z=Math.PI/2;mesh.rotation.y=rotation;}
- else mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius*.92,radius,height,16),material);
- add(mesh,x,y+height/2,z);platforms.push({x,z,shape,radius,halfWidth,halfDepth,halfLength,top:y+height,mesh});return mesh;
+ else mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,height,16),material);
+ const centerY=shape==='log'?y+radius:y+height/2;add(mesh,x,centerY,z);const top=shape==='log'?y+radius*2:y+height;platforms.push({x,z,shape,radius,halfWidth,halfDepth,halfLength,top,mesh});return mesh;
 }
 platform(-8,0,'box',{halfWidth:1.15,halfDepth:.85},1.05,wood);
 platform(-11,-3,'round',{radius:1.05},.82,wood2);
@@ -89,8 +89,8 @@ function mushroom(x,z,s=1){const y=groundAt(x,z),stemH=.8*s,capH=.46*s,r=.9*s;cy
 mushroom(-20,3,1.15);mushroom(-24,7,.95);mushroom(31,16,1.25);mushroom(4,-31,1.3);
 // Hidden grotto: dark entrance behind a rock ridge, with a tucked-away reward.
 const caveX=-29,caveZ=13,caveY=groundAt(caveX,caveZ);
-const caveRock=sphere(caveX,caveY+2.2,caveZ,3.4,stone,2);caveRock.scale.set(1.3,.9,1);
-const caveMouth=new THREE.Mesh(new THREE.CircleGeometry(1.05,24),new THREE.MeshStandardMaterial({color:0x172b35,roughness:1}));caveMouth.position.set(caveX,caveY+1.3,caveZ+2.45);scene.add(caveMouth);
+sphere(caveX-1.45,caveY+1.05,caveZ,1.8,stone,2).scale.set(.8,1.1,1);sphere(caveX+1.45,caveY+1.05,caveZ,1.8,stone,2).scale.set(.8,1.1,1);sphere(caveX,caveY+2.65,caveZ,2.1,stone,2).scale.set(1.5,.65,1);
+const caveMouth=new THREE.Mesh(new THREE.CircleGeometry(1.05,24),new THREE.MeshStandardMaterial({color:0x172b35,roughness:1}));caveMouth.position.set(caveX,caveY+1.35,caveZ+1.55);scene.add(caveMouth);
 const caveGlow=new THREE.PointLight(0x78edcf,2.2,9);caveGlow.position.set(caveX,caveY+1.6,caveZ+3.1);scene.add(caveGlow);
 // A natural lookout ridge and a small wooden bridge.
 for(let i=0;i<5;i++){const x=18+i*1.35,z=-29+Math.sin(i*.7)*.4;platform(x,z,'box',{halfWidth:.72,halfDepth:.62},.5+i*.16,wood2);}
