@@ -24,7 +24,7 @@ export function assessCaptureFrame(result,stepId){
   }else if(stepId==="left"||stepId==="right"){
     const visible=left||right;
     const asymmetry=Math.abs((cues.leftEye?.ratio||0)-(cues.rightEye?.ratio||0));
-    ready=centered&&sizeOk&&visible&&asymmetry>=.012;
+    ready=centered&&sizeOk&&visible&&asymmetry>=.03;
     message=ready?"Oldalirányú eltérés látható. Ellenőrizd a fejfordítást, majd rögzítheted.":"Lassan fordítsd a fejed a kért irányba. A két szemkörnyék közötti kontrasztkülönbség még nem elég egyértelmű.";
   }else{
     // A single 2D frame cannot robustly distinguish pitch from camera tilt or
