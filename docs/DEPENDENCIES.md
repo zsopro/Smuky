@@ -26,7 +26,7 @@ Camera UI
 - A karakter Core és a mérési algoritmusok nem függhetnek a felülettől.
 - A kamera csak explicit felhasználói interakcióra indul.
 - A kamerastreamet a folyamat végén és lapelhagyáskor le kell állítani.
-- Nincs AI/ML arcfelismerő vagy külső arcfeldolgozó függőség.
+- A fejpozíció-követés opcionális MediaPipe Tasks Vision ML-függőséget használ CDN-ről; a feldolgozás a böngészőben történik. A karaktergeometria továbbra is a saját, ellenőrizhető landmark-adatmodellből készül.
 - A fotófeldolgozás helyben történik; nincs feltöltési API.
 - A mesh builder a Three.js-t paraméterként kapja, nem importálja.
 - A fotó nem kerülhet textúraként a geometriai arcra.\n- A CV-javaslatok nem változtathatják meg automatikusan zöldre a felhasználó által még nem ellenőrzött capture állapotot.
@@ -52,7 +52,7 @@ A `src/image/landmark-suggestions.js` kizárólag a projekt saját `face-landmar
 
 - `face-parameters.js` → `face-mesh.js`: az `eyeWidth`, `eyeTilt`, `browAsymmetry`, `noseBridgeWidth`, `noseProjection`, `noseTipHeight` és `smileCurvature` paraméterek közvetlenül alakítják az arc geometriáját.
 
-- `index.html` → `capture-guidance.js` → `auto-capture-gate.js`: a frontális és két oldalirányú nézet automatikusan rögzül, ha három egymást követő elemzési ciklus megfelelő pozíciót jelez. A fel/le billentés továbbra is kézi megerősítésű, mert a jelenlegi 2D heurisztika nem tudja biztonságosan mérni a fej dőlését.
+- `index.html` → `mediapipe-face-landmarker.js` → `face-motion-tracker.js` → `head-pose-guidance.js`: mind az öt irány 3D pózbecslésből, négy stabil képkocka után rögzíthető automatikusan.
 
 
 ## 3D fejpozíció-követés (C02.3)
