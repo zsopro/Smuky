@@ -44,3 +44,6 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 
 | `src/capture/auto-capture.js` | Több egymást követő stabil képkocka után egyszeri automatikus rögzítési kapu | Új |
 | `tests/auto-capture.test.js` | Stabil képkocka-küszöb, reset és egyszeri aktiválás tesztjei | Új |
+
+| `src/character/multi-view-face.js` | Frontális landmarkok és oldalprofilból származó mélységi arányok fúziója | Első, kézzel korrigálható változat |
+| `tests/multi-view-face.test.js` | Profilvalidáció, tükrözött nézetek, mélységi fúzió és alapbecslés tesztjei | Új |
