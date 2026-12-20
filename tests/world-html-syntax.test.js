@@ -21,3 +21,15 @@ test("Zöldsziget browser module is syntactically valid JavaScript",()=>{
   assert.equal(result.status,0,result.stderr||result.stdout||"Module syntax check failed");
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+test("world provides vertical orbit camera, touch joystick and only one inn instance", () => {
+  assert.match(html, /let yaw=0,pitch=\.48/);
+  assert.match(html, /pitch=THREE\.MathUtils\.clamp/);
+  assert.match(html, /id="joystick"/);
+  assert.match(html, /function updateStick/);
+  assert.equal((html.match(/buildHouse\(15,0,1\.05,'inn'\)/g) || []).length, 1);
+});
+test("building window glazing is opaque and double sided", () => {
+  assert.match(html, /transparent:false,opacity:1,roughness:\.3/);
+  assert.match(html, /material\.side=THREE\.DoubleSide/);
+});
