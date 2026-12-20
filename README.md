@@ -1,64 +1,59 @@
-# Smuky
+# Fájltérkép
 
-Moduláris, újrahasznosítható, saját algoritmusokra épülő karaktergeneráló rendszer és későbbi 3D kalandjáték.
+| Útvonal | Felelősség | Állapot |
+|---|---|---|
+| `index.html` | Vezetett szelfifotózás, ötnézetes felvétel, kézi landmark-editor, négy 3D jelölt | Első integrált demo |
+| `src/capture/capture-session.js` | Ötnézetes felvételi állapotgép és zöld/narancs státusz | Első változat |
+| `src/character/face-parameters.js` | Landmark-validáció és arcparaméterek | Első változat |
+| `src/character/face-variants.js` | Négy determinisztikus geometriai jelölt | Első változat |
+| `src/character/face-mesh.js` | Paraméterezett fejfelület és különálló arcvonások | Első változat |
+| `src/image/quality-analysis.js` | Helyi fény-, kontraszt- és élességmérés | Első változat |\n| `src/image/face-landmarks.js` | Klasszikus YCbCr bőrszín-szegmentálás, összefüggő arcterület és kontrasztos szem-/szájkörnyéki jelzések | Heurisztikus javaslat, nem biometrikus landmark |
+| `tests/capture-session.test.js` | Felvételi állapotgép tesztjei | Új |
+| `tests/face-engine.test.js` | Arc Core és mesh unit tesztek | Bővített |
+| `tests/capture-quality.test.js` | Fotóminőség-mérés unit tesztjei | Első változat |
+| `package.json` | Node tesztparancsok és ES module beállítás | Alap |
+| `.github/workflows/tests.yml` | Automatikus Node tesztfuttatás push/PR eseményre | Bekötve |
 
-## Alapirány
-- Simított, stilizált, mesefilmes 3D karakterek.
-- Nincs AI/ML-alapú arcfeldolgozás vagy külső arcfelismerő szolgáltatás.
-- A fotó mérési forrás; nem kerül textúraként a kész arcra.
-- A karaktergenerátor a játéktól független, újrahasznosítható motor.
+## Modulkapcsolatok
+- A kamera és a felület az `index.html`-ben van; a kamera csak gombnyomás után indul, és a lap elhagyásakor leáll.
+- `capture-session.js` kezeli az öt nézet rögzítését. A zöld státusz a rögzített és megerősített nézetet jelzi, nem automatikus CV-észlelést.
+- A 16 landmarkot a felhasználó kézzel pontosíthatja a frontális fotón.
+- `face-landmarks.js` a kamera alacsony felbontású képkockáján helyben fut; javaslatot ad, nem igazol anatómiai landmarkot.\n- `face-parameters.js` nem függ a Three.js-től vagy a felülettől.
+- `face-variants.js` négy paraméterjelöltet állít elő.
+- `face-mesh.js` Three.js injektálásával építi a simított 3D arcot.
+- A kamera képei data URL-ként csak a böngésző memóriájában maradnak; nincs képfeltöltési API.
 
-## Demo funkciói
-- Kameraengedély kérése explicit gombnyomásra.
-- Szelfikamera, előlapi/hátlapi kamera váltása.
-- Öt vezetett nézet: szemből, balra, jobbra, enyhén felfelé és lefelé.
-- Arcrész-lista narancssárga (még nincs rögzítve) és zöld (a nézetet elkészítetted és megerősítetted) állapottal.
-- Frontfotón 16 kézzel mozgatható landmark.
-- Élő, helyi klasszikus képelemzés: arcterület-javaslat, középre igazítás és kontrasztos szem-/szájkörnyéki jelzések.\n- Négy különálló, forgatható simított 3D arcjelölt és kiválasztás.
+## Bővítési szabály
+Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni kell a bemenetét, kimenetét, függőségeit és tesztjeit.
 
-**Fontos:** a zöld jelzés jelenleg a nézet kézi rögzítését és megerősítését jelenti, nem automatikus szem-/orr-/száj-felismerést. A 16 landmark kezdőpozíciója csak sablon, ezért generálás előtt kézi pontosítás szükséges. Az automatikus, saját klasszikus CV-alapú arckövetés még fejlesztendő.
+| `src/capture/capture-guidance.js` | Nézetenkénti középre igazítási, méret- és arcrész-jelzés | Első konzervatív változat |
+| `tests/capture-guidance.test.js` | Front/oldal/fel-le útmutatási állapotok tesztjei | Új |
 
-## Demo
-Ha a GitHub Pages aktív: https://zsopro.github.io/Smuky/
-
-A kamera használatához HTTPS vagy localhost szükséges. A fotók és kameraképek a böngésző memóriájában maradnak; nincs képfeltöltési végpont. A Three.js könyvtár CDN-ről töltődik be.
-
-## Tesztelés
-```bash
-npm test
-```
-
-A GitHub Actions minden main push és pull request esetén futtatja a Node unit teszteket.
-
-## Dokumentáció
-- [Projekt alapelvek](docs/PROJECT_CHARTER.md)
-- [Architektúra](docs/ARCHITECTURE.md)
-- [Modul- és fájltérkép](docs/FILE_MAP.md)
-- [Függőségek és kapcsolatok](docs/DEPENDENCIES.md)
-- [Fejlesztési terv](docs/ROADMAP.md)
-- [Tesztelési stratégia](docs/TEST_STRATEGY.md)
-- [Változásnapló](CHANGELOG.md)
-
-## Adatvédelem
-A karakterfotók nem kerülhetnek naplóba, analitikába, URL-be vagy külső szolgáltatáshoz. Más személy fotójának feldolgozásához az illető hozzájárulása szükséges.
-
-## Élő arcfelvételi útmutatás
-A kamera képkockáit helyben elemzi a rendszer. Az arcterületből a szem-, szemöldök-, orr- és szájkörnyéki kontrasztos részletekhez javaslatot készít, majd nézetenkénti útmutatást ad. A frontális nézetnél a középre igazítást, arcméretet, két szemkörnyéket és a szájkörnyéket ellenőrzi. Az oldalnézetnél a szemkörnyékek közötti aszimmetria csak heurisztikus jel. A fel/le billentés automatikus felismerése még nem megbízható, ezért ott a felhasználó vizuális ellenőrzése szükséges. A jelölések nem anatómiai landmarkok és nem biometrikus azonosítás.
+| `src/capture/frame-dimensions.js` | A teljes kameraképkocka képaránytartó méretezése kivágás nélkül | Kamera-előnézet és mentés |
+| `tests/frame-dimensions.test.js` | Teljes képkocka képarányának és méretezésének regressziós tesztjei | Kamera-előnézet és mentés |
 
 
-## Zöldsziget – első bejárható világ
-A különálló világdemó a [world.html](./world.html) oldalon nyitható meg. A világ domborzatos szigetet, erdőt, tavat, falut, kilátót, rejtett barlangot, ugróplatformokat és tíz gyűjthető fénygömböt tartalmaz. A játékos a Smuky füsttest-adaptert és a Character Core arcmeshét használja. Leeséskor a kezdőrétre éled újra.
-
-A platformok ütközési footprintje a látható felső felülethez igazodik; a terep és a tereptárgyak procedurális UV-textúrákat kapnak. Mobilon érintőgombokkal lehet mozogni és ugrani, a kamerát a jobb oldali húzással lehet forgatni.
-
-**Demó:** https://zsopro.github.io/Smuky/world.html (a GitHub Pages publikálásához a változtatásokat a publikált ágra kell integrálni).
-
-Részletek: [Zöldsziget fejlesztési terv](docs/GREEN_ISLE_WORLD.md).
-
-
-## Zöldsziget – élővilág és bejárható épületek
-A Zöldsziget következő fejlesztési köre nagyobb, kétszintes, bejárható házakat, lépcsőket, nyitott ablakokon át történő kiugrást, kanyargó animált folyót, gyaloghidat, sűrűbb erdőt és automatikusan mozgó szarvasokat, nyulakat, madarakat és pillangókat ad a világhoz. A részletes állapot és az ismert korlátozások a [Zöldsziget dokumentációban](docs/GREEN_ISLE_WORLD.md) találhatók.
+| `world.html` | Zöldsziget 3D világdemó, karakter, terep, gyűjthetők, mobil HUD | Első játszható prototípus |
+| `src/world/world-physics.js` | Terepmagasság, szigethatár, platform-footprint és érkezés | Rendererfüggetlen |
+| `tests/world-physics.test.js` | Terep, határ, kör/doboz/farönk platform és érkezés tesztek | Első változat |
+| `src/character/smoke-body.js` | Újrahasznosítható lebegő füstlény-test | A világdemó használja |
+| `docs/GREEN_ISLE_WORLD.md` | Világterületek, fizikai és vizuális elfogadási kritériumok | Első változat |
+\n| `src/capture/contain-rect.js` | A teljes kép pontos, középre igazított `object-fit: contain` megjelenítési téglalapja | Unit tesztelt |
+| `tests/contain-rect.test.js` | Álló/fekvő preview és letterbox geometria regressziós tesztjei | Új |
 
 
-## Zöldsziget – természetes utak és mozgás
-A világban a homokos erdei ösvények és a település köves-kavicsos útburkolata külön textúrájú, a domborzatra simuló felület. A településen földszintes búvóházak és néhány emeletes épület váltakozik; az erdőben kidőlt fatörzsek is akadályozzák a haladást. Gyors futáskor a homokos ösvényen rövid porfelhő keletkezik. A karakter gyorsulása, fordulása, a madarak repülése és a lombkoronák mozgása finomított.
+## Arcpont-javaslatok
+- `src/image/landmark-suggestions.js` – az észlelt arcterülethez viszonyított, szerkeszthető 16 pontos kezdőbecslés; a szemkörnyéki kontrasztcue-k korlátozott felhasználása.
+- `tests/landmark-suggestions.test.js` – arcdobozhoz kötött pontok és arcterület nélküli bemenet regressziós tesztje.
+
+| `world.html` | Zöldsziget: többemeletes bejárható házak, lépcsők, ablaknyílások, animált folyó, híd, sűrűbb erdő és automatikus élővilág | Élővilág és épületbejárás prototípus |
+| `docs/GREEN_ISLE_WORLD.md` | A bejárható házak, folyó, híd, állatmozgás és elfogadási kritériumok dokumentációja | Frissítve |
+
+| `world.html` | Domborzatra simuló homokos és kavicsos ösvények, földszintes búvóházak, kidőlt fatörzsek, futás közbeni homokpor és finomított mozgásanimáció | Természetes világ iteráció |
+
+- `src/image/landmark-symmetry.js` – kétoldali arcvonás-jelöltek szimmetrikus kiegészítése az észlelt arcközép körül; nincs külső függőség.
+- `tests/landmark-symmetry.test.js` – egyoldali jelzés tükrözése, kétoldali átlagolás, sablonos visszaesés és hibás bemenet tesztje.
+
+
+### Zöldsziget – karaktermozgás és víz
+A Smuky füstteste a járás, futás és ugrás állapotához igazítja a pára mozgását, nyúlását és a karok lendülését. A folyó felszínén finoman pulzáló vízgyűrűk teszik élőbbé a látványt. A víz továbbra is vizuális elem, úszás és sodrás még nincs.
