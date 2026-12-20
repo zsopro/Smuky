@@ -99,3 +99,32 @@ test("hideouts are enterable and individually configurable from the developer ad
  assert.ok(admin.includes("data-hideout"));
  assert.ok(admin.includes("cfg.hideouts[input.dataset.hideout]"));
 });
+
+test("world uses one tested Smuki root without a second procedural face or detached hair cap",()=>{
+ const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
+ assert.ok(html.includes("createSmuki(THREE,activeSmukiId)"));
+ assert.ok(!html.includes("createFaceModel("),"tested Smuki already owns its head and face");
+ assert.ok(!html.includes("hairCap"),"do not add a separate static hair cap");
+ assert.equal((html.match(/createSmuki\(THREE,activeSmukiId\)/g)||[]).length,1);
+});
+test("water state is re-evaluated after movement and leaving water restores ground contact",()=>{
+ const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
+ assert.ok(html.includes("const movementWater=waterInfo("));
+ assert.ok(html.includes("const x=avatar.position.x,z=avatar.position.z,ground=groundAt(x,z),water=waterInfo(x,z),inWater=!!water"));
+ assert.ok(html.includes("if(!swimming&&avatar.position.y<ground){avatar.position.y=ground;vy=0;onGround=true;}"));
+});
+test("mobile touch uses separate pointer IDs for joystick and camera",()=>{
+ const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
+ assert.ok(html.includes("let cameraPointer=null"));
+ assert.ok(html.includes("if(moveZone&&stickPointer===null)"));
+ assert.ok(html.includes("if(cameraZone&&cameraPointer===null)"));
+ assert.ok(html.includes("drag={x:e.clientX,y:e.clientY,id:e.pointerId}"));
+ assert.ok(html.includes("renderer.domElement.style.touchAction='none'"));
+ assert.ok(html.includes("const finishPointer=e=>"));
+ assert.ok(!html.includes("if(stickPointer!==null)return"));
+});
+test("inn roof planes align eaves with the upper wall and meet at the raised ridge",()=>{
+ const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
+ assert.ok(html.includes("base+7.0*scale,z,4.85*scale"));
+ assert.ok(html.includes("base+8.0*scale,z,.3*scale,.24*scale,8.5*scale,roofMat"));
+});
