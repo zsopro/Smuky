@@ -46,3 +46,5 @@ Futtatás: `npm test`.
 
 - Többnézetes arcmodell: érvényes/hibás oldalprofil, bal és tükrözött jobb profil invarianciája, csak frontból becsült mélység jelölése, egy és két oldalprofil lefedettség, korlátozott mesh paraméterek.
 - Böngészős elfogadás: az öt kameraállás elkészülte után a frontkép mellett a bal és jobb oldalnézeti kép is látszódjon; a négy profilcsúszka módosítása után a generált négy karakter mélysége és orrkiállása láthatóan változzon.
+
+- Kétoldali profil-editor: mind a 12 pont húzható egérrel és érintéssel; a bal/jobb koordináták külön változnak; hibás orr-fül távolság blokkolja a generálást; mindkét érvényes profil 100%-os mélységi lefedettséget ad.
