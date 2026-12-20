@@ -15,7 +15,7 @@ Camera UI
 ```
 
 ## Megvalósított modulok
-- `src/capture/capture-session.js`: ötnézetes felvételi állapotgép. A zöld állapot kézi rögzítést és megerősítést jelent.
+- `src/capture/capture-session.js`: ötnézetes felvételi állapotgép.\n- `src/capture/cover-crop.js`: az `object-fit: cover` pontos forrásképkivágása; a preview, az élő képelemzés és a mentett fotó közös geometriát használ. A zöld állapot kézi rögzítést és megerősítést jelent.
 - `src/character/face-parameters.js`: normalizált arcpontok validálása és geometriai arányok képzése.
 - `src/character/face-variants.js`: négy determinisztikus, korlátozott geometriai jelölt.
 - `src/character/face-mesh.js`: Three.js injektálásával fejfelület és stilizált 3D arcvonások építése.
