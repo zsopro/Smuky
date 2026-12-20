@@ -1,6 +1,6 @@
 # Fejlesztési terv
 
-A Smuky elsődleges célja a felismerhető, stilizált karaktergenerálás. A játékvilág fejlesztése csak a karaktergenerátor elfogadható működése után indul.
+A Smuky elsődleges célja a felismerhető, simított, stilizált 3D karaktergenerálás. A játékvilág fejlesztése csak a karaktergenerátor elfogadható működése után indul.
 
 ## C00 – Alapozás és korábbi demo
 - [x] Repository és alapdokumentáció.
@@ -13,8 +13,9 @@ A Smuky elsődleges célja a felismerhető, stilizált karaktergenerálás. A j�
 - [x] Determinisztikus négyváltozatos jelöltgenerálás.
 - [x] Helyi képminőség-elemzés első változata.
 - [x] Első unit tesztek.
+- [x] Paraméterezett fejfelület és különálló alap arcvonások (szem, írisz, pupilla, szemöldök, orr, száj, fül).
 - [ ] Valós tesztképekkel kalibrált landmark- és paramétertartományok.
-- [ ] Arcparaméterek teljes körű leképezése a 3D mesh arcvonásaira.
+- [ ] Arcparaméterek teljes körű, vizuálisan kalibrált leképezése a 3D mesh arcvonásaira.
 
 ## C02 – Vezetett fényképezés
 - [ ] Kameraengedély és élő előnézet.
