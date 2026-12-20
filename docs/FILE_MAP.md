@@ -38,3 +38,5 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 | `tests/world-physics.test.js` | Terep, határ, kör/doboz/farönk platform és érkezés tesztek | Első változat |
 | `src/character/smoke-body.js` | Újrahasznosítható lebegő füstlény-test | A világdemó használja |
 | `docs/GREEN_ISLE_WORLD.md` | Világterületek, fizikai és vizuális elfogadási kritériumok | Első változat |
+\n| `src/capture/contain-rect.js` | A teljes kép pontos, középre igazított `object-fit: contain` megjelenítési téglalapja | Unit tesztelt |
+| `tests/contain-rect.test.js` | Álló/fekvő preview és letterbox geometria regressziós tesztjei | Új |
