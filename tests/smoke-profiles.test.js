@@ -58,3 +58,14 @@ test("movement actions are callable and the character studio exposes all demo co
   }
   assert.match(studio, /performance\.now\(\)\/1000/);
 });
+
+
+test("smoke motion uses slow coherent billows rather than high-frequency independent wobble", async () => {
+  const fs = await import("node:fs");
+  const source = fs.readFileSync(new URL("../src/character/smuki-cast.js", import.meta.url), "utf8");
+  assert.match(source, /Coherent buoyant flow/);
+  assert.match(source, /rise=w\*\.34\+u\*2\.4/);
+  assert.match(source, /uTime\*\.42/);
+  assert.match(source, /uTime\*\.38/);
+  assert.match(source, /uOpacity\.value=\(\.13\*energy/);
+});
