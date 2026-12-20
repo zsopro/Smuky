@@ -54,3 +54,7 @@ A platformok ütközési footprintje a látható felső felülethez igazodik; a 
 **Demó:** https://zsopro.github.io/Smuky/world.html (a GitHub Pages publikálásához a változtatásokat a publikált ágra kell integrálni).
 
 Részletek: [Zöldsziget fejlesztési terv](docs/GREEN_ISLE_WORLD.md).
+
+
+## Zöldsziget – élővilág és bejárható épületek
+A Zöldsziget következő fejlesztési köre nagyobb, kétszintes, bejárható házakat, lépcsőket, nyitott ablakokon át történő kiugrást, kanyargó animált folyót, gyaloghidat, sűrűbb erdőt és automatikusan mozgó szarvasokat, nyulakat, madarakat és pillangókat ad a világhoz. A részletes állapot és az ismert korlátozások a [Zöldsziget dokumentációban](docs/GREEN_ISLE_WORLD.md) találhatók.
