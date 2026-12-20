@@ -1,20 +1,35 @@
 # Smuky
 
-Moduláris, újrahasznosítható karaktergeneráló rendszer és későbbi 3D kalandjáték.
+Moduláris, újrahasznosítható, saját algoritmusokra épülő karaktergeneráló rendszer és későbbi 3D kalandjáték.
 
-> Jelenlegi állapot: koncepció + első böngészős karakterbemutató (prototípus). A fotóból történő valódi, AI-alapú, felismerhető 3D arc- és modellrekonstrukció még nincs bekötve.
+> Jelenlegi állapot: korai böngészős karakterbemutató és a karaktergeneráló motor első, tesztelhető alapmoduljai. A teljes fotóvezérelt arcrekonstrukció és a játszható világ még fejlesztés alatt áll.
 
-## Célok
-- Fényképből felismerhető, stilizált karakter készítése.
-- Egységes testarányok, variálható ruhák és kiegészítők.
-- A karaktergenerátor leválasztása a Smuky játékmenetéről, hogy más projektek is használhassák.
-- Helyi adatkezelés: a feltöltött kép a prototípusban a böngészőben marad, nem kerül szerverre.
-- Moduláris architektúra, dokumentált függőségek, regressziós tesztek és változáskövetés.
+## Alapirány
+- AI/ML-alapú arcfeldolgozás és külső arcfelismerő szolgáltatás nem része a tervnek.
+- Saját, determinisztikus képfeldolgozás és geometriai paraméterezés készül.
+- A fotó a karakter jellemzőinek mérésére szolgál; nem egyszerűen textúraként kerül a 3D fejre.
+- A karakterek egységes, stilizált, alacsonyabb mesefilmes testarányokat kapnak.
+- Négy közeli geometriai változat készül, amelyek közül a felhasználó választ, majd finomíthat.
+- A fotók feldolgozása helyben történik; szerverre feltöltés nem cél.
+- A karaktergenerátor a játéktól független, más projektekben is újrahasznosítható.
+
+## Aktuális fejlesztési alap
+- Normalizált, kézzel igazítható arclandmark-adatmodell.
+- Arányokból származtatott arcparaméterek.
+- Determinisztikus, négyváltozatos jelöltgenerálás.
+- Parametrikus 3D fejfelület alapja.
+- Helyi fény-, kontraszt- és élességvizsgálat a fotóminőséghez.
+- Node beépített tesztfuttatóval futtatható unit tesztek.
 
 ## Demo
 A GitHub Pages bekapcsolása után: https://zsopro.github.io/Smuky/
 
-A demo jelenleg a feltöltött fotót textúraként használja egy egyszerű, böngészőben felépített 3D figura fején. Ez vizuális technikai próba, nem valódi AI-alapú arcrekonstrukció és nem exportálható, teljes értékű 3D karaktermodell.
+A jelenlegi `index.html` korai vizuális prototípus, amely még fotótextúrát illeszt egy egyszerű fejre. Nem szabad összekeverni az új, geometriai alapú motorral. A két megoldás közötti átállás külön fejlesztési feladat.
+
+## Tesztelés
+```bash
+npm test
+```
 
 ## Dokumentáció
 - [Projekt alapelvek](docs/PROJECT_CHARTER.md)
@@ -25,8 +40,5 @@ A demo jelenleg a feltöltött fotót textúraként használja egy egyszerű, b�
 - [Tesztelési stratégia](docs/TEST_STRATEGY.md)
 - [Változásnapló](CHANGELOG.md)
 
-## Helyi futtatás
-A demo statikus weboldal. Nyisd meg a repository gyökerében lévő `index.html` fájlt böngészőben, vagy futtasd például a `python -m http.server 8000` parancsot, majd nyisd meg a `http://localhost:8000` címet. A Three.js modul CDN-ről töltődik be, ezért internetkapcsolat szükséges.
-
-## Fontos adatvédelmi megjegyzés
-A demó fotófeldolgozása kliensoldali. Ne tölts fel más személyről képet az illető hozzájárulása nélkül. A későbbi AI-szolgáltatás kiválasztásakor külön ellenőrizni kell az adatfeldolgozást, megőrzési időt, továbbítást és törlést.
+## Adatvédelem
+A karakterfotók nem kerülhetnek naplóba, analitikába, URL-be vagy külső szolgáltatáshoz. Más személy fotójának feldolgozásához az illető hozzájárulása szükséges.
