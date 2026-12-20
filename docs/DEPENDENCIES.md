@@ -53,3 +53,11 @@ A `src/image/landmark-suggestions.js` kizárólag a projekt saját `face-landmar
 - `face-parameters.js` → `face-mesh.js`: az `eyeWidth`, `eyeTilt`, `browAsymmetry`, `noseBridgeWidth`, `noseProjection`, `noseTipHeight` és `smileCurvature` paraméterek közvetlenül alakítják az arc geometriáját.
 
 - `index.html` → `capture-guidance.js` → `auto-capture-gate.js`: a frontális és két oldalirányú nézet automatikusan rögzül, ha három egymást követő elemzési ciklus megfelelő pozíciót jelez. A fel/le billentés továbbra is kézi megerősítésű, mert a jelenlegi 2D heurisztika nem tudja biztonságosan mérni a fej dőlését.
+
+
+## 3D fejpozíció-követés (C02.3)
+- `index.html` → `mediapipe-face-landmarker.js`: böngészőben töltődő MediaPipe Tasks Vision és Face Landmarker modell.
+- `face-motion-tracker.js`: a MediaPipe arctranszformációs mátrixából semleges referenciához viszonyított yaw/pitch/roll értékeket számít; a 478 pontból arc-befoglaló méretet is ellenőriz.
+- `head-pose-guidance.js`: az öt felvételi irány cél-tartományai és négy egymást követő stabil képkockát igénylő kapu.
+- A kameraképet a böngészőben dolgozza fel a MediaPipe; a projekt saját szerverére nem kerül kép vagy landmark-adat.
+- Ha a külső SDK vagy modell nem tölthető be, a kamera kézi felvételi módban marad; a régi pixel-heurisztika nem indíthat automatikus felvételt.
