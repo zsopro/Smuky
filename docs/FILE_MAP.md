@@ -83,3 +83,9 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 
 | `src/capture/auto-capture-gate.js` | Három egymást követő megfelelő képkocka után engedélyezi az automatikus fotórögzítést | Unit tesztelt; front/bal/jobb nézet |
 | `tests/auto-capture-gate.test.js` | Stabil képkockák, megszakítás és nézetváltás regressziós tesztjei | Új |
+
+| `src/capture/mediapipe-face-landmarker.js` | Böngészőben futó, lusta MediaPipe Face Landmarker betöltő; 3D landmarkok és transzformációs mátrix | Helyi kamerafeldolgozás |
+| `src/capture/face-motion-tracker.js` | Semleges referencia és relatív yaw/pitch/roll becslés | Unit tesztelt; MediaPipe eredmény |
+| `src/capture/head-pose-guidance.js` | Öt irány cél-tartományai és stabil képkockás rögzítési kapu | Unit tesztelt |
+| `tests/face-motion-tracker.test.js` | Kalibráció, relatív yaw és hibás landmarkok tesztjei | Új |
+| `tests/head-pose-guidance.test.js` | Öt irány, hibás póz és stabilitás tesztjei | Új |
