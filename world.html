@@ -196,9 +196,10 @@ function buildHouse(x,z,scale=1,style='cottage'){
  // Two genuine upper window openings, each framed by a sill and lintel.
  const windowWidth=1.45*scale,windowHeight=1.25*scale,windowCenters=[x-2.35*scale,x+2.35*scale];
  // Solid piers between and beside the windows prevent the facade from appearing as floating panels.
- addWall(x-w/2+(w-(2.35*scale+windowWidth/2))/2,upperY,z+d/2,2.35*scale-windowWidth/2,h,t,wallMat);
+ const sidePierWidth=w/2-(2.35*scale+windowWidth/2),sidePierOffset=w/2-sidePierWidth/2;
+ addWall(x-sidePierOffset,upperY,z+d/2,sidePierWidth,h,t,wallMat);
  addWall(x,upperY,z+d/2,4.7*scale-windowWidth,h,t,wallMat);
- addWall(x+w/2-(w-(2.35*scale+windowWidth/2))/2,upperY,z+d/2,2.35*scale-windowWidth/2,h,t,wallMat);
+ addWall(x+sidePierOffset,upperY,z+d/2,sidePierWidth,h,t,wallMat);
  for(const wx of windowCenters){
   addWall(wx,upperBase+.12*scale,z+d/2,windowWidth,.24*scale,t,wallMat);
   addWall(wx,upperBase+h-.12*scale,z+d/2,windowWidth,.24*scale,t,wallMat);
