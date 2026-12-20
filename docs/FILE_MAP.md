@@ -49,3 +49,6 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 | `tests/multi-view-face.test.js` | Profilvalidáció, tükrözött nézetek, mélységi fúzió és alapbecslés tesztjei | Új |
 
 | `index.html` – oldalprofil szerkesztő | Bal/jobb profilfotókon 6-6 mozgatható mérési pont, validáció és geometriai generálás | C03 első változat |
+
+| `src/capture/image-coordinates.js` | Mutatópozíció normalizálása a ténylegesen kirajzolt kép téglalapjához | Kamera/landmark geometria |
+| `tests/image-coordinates.test.js` | Kép-koordináta leképezés, levágás és hibás méret regressziótesztjei | Kamera/landmark geometria |
