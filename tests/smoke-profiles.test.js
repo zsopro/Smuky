@@ -67,7 +67,7 @@ test("smoke motion uses slow coherent billows rather than high-frequency indepen
   assert.match(source, /rise=w\*\.34\+u\*2\.4/);
   assert.match(source, /uTime\*\.42/);
   assert.match(source, /uTime\*\.38/);
-  assert.match(source, /uOpacity\.value=\(\.13\*energy/);
+  assert.ok(source.includes("uOpacity.value=(.045*energy"));
 });
 
 
