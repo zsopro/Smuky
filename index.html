@@ -10,7 +10,7 @@
 header{max-width:1220px;margin:auto;padding:22px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff12}.brand{font-weight:850;font-size:23px;letter-spacing:.04em}.brand span{color:var(--cyan)}header small{color:var(--muted)}
 main{max-width:1220px;margin:30px auto;padding:0 24px}.intro{max-width:820px;margin-bottom:24px}.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:800}h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:8px 0 12px}p{color:var(--muted)}
 .panel{background:linear-gradient(145deg,#17213b,#11182b);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 18px 50px #0003}.panel h2{font-size:18px;margin:0 0 10px}.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);gap:18px}
-.camera-box{position:relative;background:#050914;border-radius:14px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}.camera-box video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.camera-box canvas{display:none}.camera-box canvas.on{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.camera-placeholder{padding:25px;text-align:center;color:var(--muted)}.camera-placeholder b{display:block;color:white;margin-bottom:6px}
+.camera-box{position:relative;background:#050914;border-radius:14px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}.camera-box video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.camera-box canvas{display:none}.camera-box canvas.on{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.camera-box #landmarkOverlay.on{z-index:2;pointer-events:none}.camera-placeholder{padding:25px;text-align:center;color:var(--muted)}.camera-placeholder b{display:block;color:white;margin-bottom:6px}
 .guide{position:absolute;inset:0;pointer-events:none;display:none}.guide.on{display:block}.guide svg{width:100%;height:100%}.face-oval{fill:none;stroke:var(--orange);stroke-width:2.5;stroke-dasharray:8 7}.guide-line{stroke:#ffad4580;stroke-width:1.5;stroke-dasharray:5 6}.guide-label{fill:#fff;font-size:13px;font-weight:700;paint-order:stroke;stroke:#0b1020;stroke-width:3px}.vision-badge{position:absolute;left:12px;right:12px;bottom:12px;padding:9px 11px;border-radius:10px;background:#101827dd;border:1px solid #8a642e;color:#ffd39a;font-size:12px;backdrop-filter:blur(8px)}.vision-badge.good{border-color:#247d60;color:#9af0ca}
 .controls{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.btn{border:1px solid #405174;background:#202d49;color:white;border-radius:11px;padding:11px 14px;font-weight:750;cursor:pointer}.btn.primary{background:linear-gradient(100deg,var(--cyan),#a1f3df);color:#07141a;border:0}.btn:disabled{opacity:.38;cursor:not-allowed}.btn.subtle{background:transparent}
 .step-title{font-size:18px;font-weight:800;margin:16px 0 4px}.instruction{color:#c3cee4;margin:0 0 12px}.status{margin-top:12px;padding:11px 13px;border-radius:10px;background:#0b1225;color:#bac7df;font-size:13px}.status.good{color:#8cebd9}.status.warn{color:#ffd39a}
@@ -32,7 +32,7 @@ footer{max-width:1220px;margin:26px auto;padding:0 24px 32px;color:#7f8eae;font-
 <section class="panel">
 <h2>1. Vezetett kamerás felvétel</h2>
 <div class="camera-box">
-<video id="video" autoplay muted playsinline></video><canvas id="captureCanvas"></canvas>
+<video id="video" autoplay muted playsinline></video><canvas id="captureCanvas"></canvas><canvas id="landmarkOverlay" aria-hidden="true"></canvas>
 <div class="camera-placeholder" id="placeholder"><div style="font-size:36px">◎</div><b>A kamera még nem aktív</b>Nyomd meg a kamera indítása gombot, majd engedélyezd a hozzáférést.</div>
 <div class="guide" id="guide"><svg viewBox="0 0 640 480" preserveAspectRatio="none" aria-hidden="true"><ellipse class="face-oval" cx="320" cy="235" rx="142" ry="190"/><path class="guide-line" d="M170 220 H470 M320 55 V425"/><text class="guide-label" x="320" y="35" text-anchor="middle">Igazítsd az arcod a keretbe</text></svg></div><div class="vision-badge" id="visionBadge" role="status">Élő képelemzés: várakozás a kamerára.</div>
 </div>
@@ -71,7 +71,9 @@ import { createSmokeBody } from './src/character/smoke-body.js';
 import { analyzeFaceRegion } from './src/image/face-landmarks.js';
 import { suggestFaceLandmarks } from './src/image/landmark-suggestions.js';
 import { assessCaptureFrame } from './src/capture/capture-guidance.js';
-import { updateAutoCaptureGate } from './src/capture/auto-capture-gate.js';
+import { createLocalFaceLandmarker } from './src/capture/mediapipe-face-landmarker.js';
+import { createFaceMotionTracker } from './src/capture/face-motion-tracker.js';
+import { assessHeadPose, updatePoseStability } from './src/capture/head-pose-guidance.js';
 import { createCaptureSession, recordCapture, getCaptureProgress, CAPTURE_STEPS } from './src/capture/capture-session.js';
 
 const $ = selector => document.querySelector(selector);
@@ -82,6 +84,7 @@ let previewFrameId=0;
 const startButton=$('#startCamera'), switchButton=$('#switchCamera'), captureButton=$('#capture'), restartButton=$('#restart');
 const cameraStatus=$('#cameraStatus'), stepTitle=$('#stepTitle'), instruction=$('#instruction'), stepList=$('#stepList'), parts=$('#parts');
 let stream=null, facingMode='user', session=createCaptureSession(), frontImage=null, activeStreamTrack=null;
+const landmarkOverlay=$('#landmarkOverlay');let faceLandmarker=null,poseTracker=createFaceMotionTracker(),poseStability={count:0,stepId:'front'},lastVideoTimestamp=-1,poseReady=false;
 let activeStepIndex=0, selectedVariant=null, renderers=[], visionTimer=null, liveCues=null, autoCaptureState={count:0,stepId:'front'}, autoCapturePending=false;
 
 function renderProgress(){
@@ -101,14 +104,16 @@ function renderProgress(){
  if(progress.ready){cameraStatus.textContent='Minden nézet rögzítve. A kamera leállítható; folytasd az arcpontokkal.';cameraStatus.className='status good';}
 }
 function setStep(index){activeStepIndex=Math.min(index,CAPTURE_STEPS.length-1);renderProgress();}
-async function stopCamera(){if(visionTimer){clearInterval(visionTimer);visionTimer=null;}if(previewFrameId){cancelAnimationFrame(previewFrameId);previewFrameId=0;}if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}video.pause();video.srcObject=null;canvas.classList.remove('on');guide.classList.remove('on');placeholder.style.display='block';switchButton.disabled=true;captureButton.disabled=true;restartButton.disabled=true;}
+async function stopCamera(){if(visionTimer){clearInterval(visionTimer);visionTimer=null;}if(faceLandmarker){faceLandmarker.close();faceLandmarker=null;}poseReady=false;landmarkOverlay.classList.remove('on');const overlayContext=landmarkOverlay.getContext('2d');overlayContext.clearRect(0,0,landmarkOverlay.width,landmarkOverlay.height);if(previewFrameId){cancelAnimationFrame(previewFrameId);previewFrameId=0;}if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}video.pause();video.srcObject=null;canvas.classList.remove('on');guide.classList.remove('on');placeholder.style.display='block';switchButton.disabled=true;captureButton.disabled=true;restartButton.disabled=true;}
 async function startCamera(){
  try{
   await stopCamera();
   stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facingMode},width:{ideal:1280},height:{ideal:960}}});
   video.srcObject=stream;await video.play();canvas.classList.add('on');placeholder.style.display='none';guide.classList.add('on');
   switchButton.disabled=false;restartButton.disabled=false;captureButton.disabled=false;
-  cameraStatus.textContent='A kamera aktív. Igazítsd a fejed a keretbe; megfelelő, stabil pozíciónál a fotó automatikusan elkészül.';cameraStatus.className='status good';
+  cameraStatus.textContent='A kamera aktív. Betöltöm a helyi arcpontkövetőt…';cameraStatus.className='status';
+  try{faceLandmarker=await createLocalFaceLandmarker();poseTracker=createFaceMotionTracker();poseStability={count:0,stepId:CAPTURE_STEPS[activeStepIndex]?.id||'front'};lastVideoTimestamp=-1;poseReady=true;landmarkOverlay.width=canvas.width;landmarkOverlay.height=canvas.height;landmarkOverlay.classList.add('on');cameraStatus.textContent='Arcpontkövetés aktív. Nézz egyenesen a kamerába a semleges fejhelyzet kalibrálásához.';cameraStatus.className='status good';}
+  catch(modelError){faceLandmarker=null;poseReady=false;cameraStatus.textContent='Az arcpontkövető nem tölthető be. A kamera működik, de az automatikus rögzítés biztonsági okból kikapcsolt; a felvételeket kézzel készítheted.';cameraStatus.className='status warn';}
   const track=stream.getVideoTracks()[0];activeStreamTrack=track;$('#visionBadge').textContent='Élő helyi képelemzés indul…';
   const drawPreview=()=>{if(!stream)return;if(video.readyState>=2&&video.videoWidth&&video.videoHeight){drawVisibleVideoFrame(canvas);fitGuideToPreview();}previewFrameId=requestAnimationFrame(drawPreview);};drawPreview();
   visionTimer=setInterval(analyzeLiveFrame,450);
@@ -140,29 +145,39 @@ function fitGuideToPreview(){
  guide.style.left=bounds.left+'px';guide.style.top=bounds.top+'px';
  guide.style.width=bounds.width+'px';guide.style.height=bounds.height+'px';
 }
+function drawTrackedLandmarks(points){
+ if(!landmarkOverlay.width||!landmarkOverlay.height)return;
+ const ctx=landmarkOverlay.getContext('2d');ctx.clearRect(0,0,landmarkOverlay.width,landmarkOverlay.height);
+ const ids=[10,151,9,33,133,362,263,1,61,291,152,234,454];
+ ctx.fillStyle='#5de1d0';ctx.strokeStyle='#07141a';ctx.lineWidth=2;
+ for(const id of ids){const p=points[id];if(!p)continue;ctx.beginPath();ctx.arc(p.x*landmarkOverlay.width,p.y*landmarkOverlay.height,Math.max(3,landmarkOverlay.width/240),0,Math.PI*2);ctx.fill();ctx.stroke();}
+}
 function analyzeLiveFrame(){
  if(!stream||video.readyState<2||!video.videoWidth||!video.videoHeight)return;
  try{
   if(!canvas.width||!canvas.height)return;
-  const {width,height}=getCaptureFrameDimensions(canvas.width,canvas.height,240);
-  if(analysisCanvas.width!==width)analysisCanvas.width=width;if(analysisCanvas.height!==height)analysisCanvas.height=height;
-  const analysisContext=analysisCanvas.getContext('2d',{willReadFrequently:true});analysisContext.drawImage(canvas,0,0,width,height);
-  const result=analyzeFaceRegion(analysisContext.getImageData(0,0,width,height));
-  const badge=$('#visionBadge');
-  if(!result){liveCues=null;badge.textContent='Nem találtam egyértelmű arcterületet a látható képkivágásban. Igazítsd az arcod a keretbe.';badge.className='vision-badge';badge.dataset.captureReady='false';return;}
-  liveCues=result.cues;
-  const step=CAPTURE_STEPS[activeStepIndex];
-  const assessment=assessCaptureFrame(result,step?.id||'front');
+  const badge=$('#visionBadge'),step=CAPTURE_STEPS[activeStepIndex];
+  if(!faceLandmarker){badge.textContent='Arcpontkövető nem elérhető. Használd a kézi felvételt.';badge.className='vision-badge';return;}
+  const timestamp=Math.max(lastVideoTimestamp+1,Math.round(performance.now()));lastVideoTimestamp=timestamp;
+  const result=faceLandmarker.detectForVideo(canvas,timestamp);
+  const points=result.faceLandmarks?.[0];
+  if(!points){drawTrackedLandmarks([]);poseStability={count:0,stepId:step?.id||'front'};badge.textContent='Nem látok arcot. Igazítsd az arcod a kamerába.';badge.className='vision-badge';return;}
+  drawTrackedLandmarks(points);
+  if(!poseTracker.update(result).valid){
+   poseTracker.calibrate(result);
+   const calibrated=poseTracker.update(result);
+   if(!calibrated.valid){badge.textContent='Fejpozíció kalibrálása… nézz egyenesen a kamerába.';badge.className='vision-badge';return;}
+  }
+  const pose=poseTracker.update(result),assessment=assessHeadPose(pose,step?.id||'front');
   badge.className='vision-badge'+(assessment.ready?' good':'');
-  badge.textContent=assessment.message+' '+assessment.checks.map(item=>(item.ok?'✓ ':'○ ')+item.label).join(' · ');
-  badge.dataset.captureReady=assessment.ready?'true':'false';
-  autoCaptureState=updateAutoCaptureGate(autoCaptureState,assessment.ready,step?.id||'front');
-  if(autoCaptureState.supported&&assessment.ready){
-   const remaining=3-autoCaptureState.count;
-   if(!autoCaptureState.capture){badge.textContent+=' · Automatikus fotó '+(remaining)+' stabil képkocka múlva';}
-   else if(!autoCapturePending){badge.textContent+=' · Stabil pozíció – fotó készül…';autoCapturePending=true;requestAnimationFrame(()=>{captureCurrent();autoCapturePending=false;});}
-  }else if(!autoCaptureState.supported){badge.textContent+=' · Ennél a nézetnél egyelőre kézi felvétel szükséges.';}
- }catch(error){$('#visionBadge').textContent='A látható képkivágás elemzése most nem értékelhető.';}
+  badge.textContent=assessment.message+' · Yaw '+pose.yaw.toFixed(0)+'° · Pitch '+pose.pitch.toFixed(0)+'° · Roll '+pose.roll.toFixed(0)+'°';
+  poseStability=updatePoseStability(poseStability,assessment,step?.id||'front');
+  if(assessment.ready&&!poseStability.capture){badge.textContent+=' · Automatikus fotó '+(4-poseStability.count)+' stabil képkocka múlva';}
+  else if(assessment.ready&&poseStability.capture&&!autoCapturePending){
+   badge.textContent+=' · Stabil pozíció – fotó készül…';autoCapturePending=true;
+   requestAnimationFrame(()=>{captureCurrent();autoCapturePending=false;});
+  }
+ }catch(error){$('#visionBadge').textContent='A fejpozíció elemzése most nem értékelhető. Próbáld újra vagy készíts kézi felvételt.';poseStability={count:0,stepId:CAPTURE_STEPS[activeStepIndex]?.id||'front'};}
 }
 function captureCurrent(){
  if(autoCapturePending&&getCaptureProgress(session).ready)return;
@@ -172,7 +187,7 @@ function captureCurrent(){
  drawVisibleVideoFrame(canvas);
  const url=canvas.toDataURL('image/jpeg',.92);
  session=recordCapture(session,step.id,url,true);
- autoCaptureState={count:0,stepId:step.id};
+ poseStability={count:0,stepId:CAPTURE_STEPS[activeStepIndex+1]?.id||step.id};
  if(step.id==='front'){frontImage=url;}
  activeStepIndex=Math.min(activeStepIndex+1,CAPTURE_STEPS.length-1);renderProgress();
  if(getCaptureProgress(session).ready){
@@ -189,7 +204,7 @@ function captureCurrent(){
 startButton.addEventListener('click',startCamera);
 switchButton.addEventListener('click',async()=>{facingMode=facingMode==='user'?'environment':'user';await startCamera();});
 captureButton.addEventListener('click',captureCurrent);
-restartButton.addEventListener('click',()=>{session=createCaptureSession();activeStepIndex=0;frontImage=null;$('#landmarkSection').style.display='none';$('#results').style.display='none';renderProgress();cameraStatus.textContent='A felvételi folyamat újraindult.';});
+restartButton.addEventListener('click',()=>{session=createCaptureSession();activeStepIndex=0;frontImage=null;poseTracker=createFaceMotionTracker();poseStability={count:0,stepId:'front'};autoCapturePending=false;$('#landmarkSection').style.display='none';$('#results').style.display='none';renderProgress();cameraStatus.textContent='A felvételi folyamat újraindult.';});
 window.addEventListener('pagehide',stopCamera);
 
 const landmarkKeys=['faceTop','chin','leftCheek','rightCheek','leftEyeOuter','leftEyeInner','rightEyeInner','rightEyeOuter','leftBrow','rightBrow','noseTip','noseLeft','noseRight','mouthLeft','mouthRight','mouthCenter'];
