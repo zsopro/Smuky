@@ -45,3 +45,5 @@ Bemenet/kimenet, publikus interfész, közvetlen függőségek, függő modulok,
 - `src/character/face-symmetry.js`: rendererfüggetlen, enyhe kétoldali arcpont-korrekció; csak a felhasználó által meghívva módosít, nem írja felül automatikusan a mért arcvonásokat.
 
 - `src/image/landmark-suggestions.js`: a helyi `analyzeFaceRegion` eredményéből becsült landmarkokat ad; a felhasználó minden pontot kézzel korrigálhat, és nincs külső feldolgozás.
+
+- `src/capture/auto-capture.js`: a capture-guidance döntését stabil képkockákon keresztül szűri; önálló, DOM-mentes állapotgép.
