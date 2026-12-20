@@ -18,6 +18,7 @@
 <div class="bottom"><div class="panel message" id="message">Indulj el az ösvényen! A farönkökön, köveken és gombákon át is ugrálhatsz.</div><div class="touch"><div class="pad"><button data-key="w">▲</button><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><button class="jump" data-key="space">UGRÁS</button></div><div class="help">WASD / nyilak: mozgás · SPACE: ugrás<br>Egér húzása: kamera · Görgő: távolság</div></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { terrainHeight, clampWorldPosition, findLandingHeight } from './src/world/world-physics.js';
 
 const mount=document.querySelector('#game'),message=document.querySelector('#message'),scoreEl=document.querySelector('#score');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd5dc);scene.fog=new THREE.Fog(0x9bd5dc,34,90);
@@ -26,7 +27,7 @@ const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(
 scene.add(new THREE.HemisphereLight(0xe5fbff,0x55715a,2.1));const sun=new THREE.DirectionalLight(0xfff0cf,2.4);sun.position.set(-18,28,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-38;sun.shadow.camera.right=38;sun.shadow.camera.top=38;sun.shadow.camera.bottom=-38;scene.add(sun);
 const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
 const grass=mat(0x76b96e),pathMat=mat(0xd8bd83),darkGrass=mat(0x4f965c),wood=mat(0x916044),woodLight=mat(0xc58b5d),leaf=mat(0x328c68),leaf2=mat(0x62ad67),stone=mat(0x82989a),cream=mat(0xffe6b5),roof=mat(0xc66c4e),water= new THREE.MeshStandardMaterial({color:0x45b9c9,roughness:.24,metalness:.05});
-function terrainY(x,z){return .35*Math.sin(x*.19)*Math.cos(z*.17)+.18*Math.sin(z*.34+x*.11);}
+const terrainY=terrainHeight;
 const terrainGeo=new THREE.PlaneGeometry(90,90,100,100);terrainGeo.rotateX(-Math.PI/2);const pos=terrainGeo.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);pos.setY(i,terrainY(x,z));}terrainGeo.computeVertexNormals();const land=new THREE.Mesh(terrainGeo,grass);land.receiveShadow=true;scene.add(land);
 const sea=new THREE.Mesh(new THREE.CircleGeometry(80,80),mat(0x55b8c8,.35));sea.rotation.x=-Math.PI/2;sea.position.y=-1.05;scene.add(sea);
 function add(mesh,x,y,z){mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh;}
@@ -66,11 +67,11 @@ document.querySelectorAll('[data-key]').forEach(btn=>{const key=btn.dataset.key;
 let yaw=0,zoom=7,drag=null,vy=0,onGround=true,score=0;const collected=new Set();const clock=new THREE.Clock();
 renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')drag={x:e.clientX,y:e.clientY};});addEventListener('pointerup',()=>drag=null);addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-drag.x)*.006;drag={x:e.clientX,y:e.clientY};}});renderer.domElement.addEventListener('wheel',e=>{zoom=THREE.MathUtils.clamp(zoom+e.deltaY*.008,4.5,12);});
 const orbs=[];for(let i=0;i<8;i++){const x=[-8,-13,-18,-6,5,10,20,24][i],z=[-3,-8,2,-13,-8,-18,4,-13][i],y=terrainY(x,z)+1.4;const orb=new THREE.Mesh(new THREE.IcosahedronGeometry(.28,1),new THREE.MeshStandardMaterial({color:0xffe88a,emissive:0xffb52b,emissiveIntensity:1.2}));add(orb,x,y,z);orbs.push(orb);}
-function move(dt){const forward=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown'));const side=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));const len=Math.hypot(forward,side)||1;const speed=keys.has('shift')?8:5.2;const dx=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed*dt/len;const dz=(Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed*dt/len;const nx=THREE.MathUtils.clamp(avatar.position.x+dx,-39,39),nz=THREE.MathUtils.clamp(avatar.position.z+dz,-39,39);avatar.position.x=nx;avatar.position.z=nz;const ground=terrainY(nx,nz);
+function move(dt){const forward=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown'));const side=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));const len=Math.hypot(forward,side)||1;const speed=keys.has('shift')?8:5.2;const dx=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed*dt/len;const dz=(Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed*dt/len;const bounded=clampWorldPosition(avatar.position.x+dx,avatar.position.z+dz);const nx=bounded.x,nz=bounded.z;avatar.position.x=nx;avatar.position.z=nz;const ground=terrainY(nx,nz);
  if((keys.has('space')||keys.has(' '))&&onGround){vy=8.2;onGround=false;}
- const oldY=avatar.position.y;vy-=19*dt;let nextY=oldY+vy*dt;let landing=ground;
- for(const p of platforms){const d=Math.hypot(nx-p.x,nz-p.z);if(d<p.r*.82&&vy<=0&&oldY+.02>=p.top&&nextY<=p.top)landing=Math.max(landing,p.top);}
- if(nextY<=landing){nextY=landing;vy=0;onGround=true;}else onGround=false;avatar.position.y=nextY;
+ const oldY=avatar.position.y;vy-=19*dt;let nextY=oldY+vy*dt;
+ const landing=findLandingHeight(nx,nz,oldY,nextY,vy,platforms,ground);
+ if(landing!==null){nextY=landing;vy=0;onGround=true;}else onGround=false;avatar.position.y=nextY;
  if(forward||side)avatar.rotation.y=Math.atan2(dx,dz);
 }
 function updateCamera(){const target=avatar.position.clone().add(new THREE.Vector3(0,1.35,0));const offset=new THREE.Vector3(Math.sin(yaw)*zoom,zoom*.48,Math.cos(yaw)*zoom);camera.position.lerp(target.clone().add(offset),.12);camera.lookAt(target);}
