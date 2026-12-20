@@ -1,0 +1,32 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { deriveFaceParameters, validateLandmarks } from "../src/character/face-parameters.js";
+import { generateFaceVariants } from "../src/character/face-variants.js";
+
+const sample = {
+  faceTop:{x:.5,y:.08}, chin:{x:.5,y:.91},
+  leftCheek:{x:.18,y:.53}, rightCheek:{x:.82,y:.53},
+  leftEyeOuter:{x:.28,y:.37}, leftEyeInner:{x:.43,y:.38},
+  rightEyeInner:{x:.57,y:.38}, rightEyeOuter:{x:.72,y:.37},
+  leftBrow:{x:.35,y:.29}, rightBrow:{x:.65,y:.29},
+  noseTip:{x:.5,y:.59}, noseLeft:{x:.44,y:.55}, noseRight:{x:.56,y:.55},
+  mouthLeft:{x:.39,y:.7}, mouthRight:{x:.61,y:.7}, mouthCenter:{x:.5,y:.7}
+};
+
+test("accepts a complete normalized landmark set", () => {
+  assert.equal(validateLandmarks(sample).valid, true);
+});
+test("derives bounded face parameters", () => {
+  const p = deriveFaceParameters(sample);
+  for (const value of Object.values(p)) assert.ok(Number.isFinite(value));
+  assert.ok(p.faceWidth >= .48 && p.faceWidth <= 1.05);
+});
+test("generates four distinct but bounded candidates", () => {
+  const variants = generateFaceVariants(sample, 7);
+  assert.equal(variants.length, 4);
+  assert.equal(new Set(variants.map(v => v.id)).size, 4);
+  for (const v of variants) assert.ok(v.parameters.faceWidth >= .48 && v.parameters.faceWidth <= 1.05);
+});
+test("rejects incomplete landmarks", () => {
+  assert.throws(() => deriveFaceParameters({}), /Invalid face landmarks/);
+});
