@@ -44,3 +44,6 @@ A karakterfotók nem kerülhetnek naplóba, analitikába, URL-be vagy külső sz
 
 ## Élő arcfelvételi útmutatás
 A kamera képkockáit helyben elemzi a rendszer. Az arcterületből a szem-, szemöldök-, orr- és szájkörnyéki kontrasztos részletekhez javaslatot készít, majd nézetenkénti útmutatást ad. A frontális nézetnél a középre igazítást, arcméretet, két szemkörnyéket és a szájkörnyéket ellenőrzi. Az oldalnézetnél a szemkörnyékek közötti aszimmetria csak heurisztikus jel. A fel/le billentés automatikus felismerése még nem megbízható, ezért ott a felhasználó vizuális ellenőrzése szükséges. A jelölések nem anatómiai landmarkok és nem biometrikus azonosítás.
+
+## Első bejárható világ – Zöldsziget
+A karakterlabor mellett külön fejlesztési ágon elindult az első játékvilág prototípusa. Nyisd meg a world.html oldalt HTTPS-en vagy localhoston. A Zöldsziget egy simított, mesefilmes low-poly sziget ösvényekkel, tóval, kis faluval, ugrálható farönkökkel/kövekkel/gombákkal és nyolc gyűjthető fénygömbbel. A játékos jelenleg ideiglenes figura; a következő integrációs lépés a karakter Core bekötése. Részletek: docs/GREEN_ISLE_WORLD.md.
