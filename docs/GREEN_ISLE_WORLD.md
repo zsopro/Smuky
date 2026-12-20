@@ -1,4 +1,4 @@
-# Zöldsziget – első bejárható világ
+# Zöldsziget – élő, bejárható világ (következő fejlesztési kör)
 
 ## Irány és hangulat
 Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal, lágy fényekkel, természetes, de élénk színekkel. A Smuky karakter lebegő füsttesttel, nem hagyományos lábakkal jelenik meg.
@@ -6,9 +6,11 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 ## Területek
 - Kezdőrét és fő ösvény.
 - Mohás erdő és virágos tisztások.
-- Türkiz tópart, átléphető kövek.
+- Türkiz tópart, átléphető kövek és széles, kanyargó folyó.
+- Fából épített gyaloghíd a folyó fölött.
 - Farönk- és sziklaugró útvonalak.
-- Színes kis falu.
+- Színes kis falu és több új, nagyobb, kétszintes ház.
+- Bejárható házbelsők, lépcsős feljárók, felső szint és nyitott ablakokon át lehetséges kiugrás.
 - Gombás domb, emelt platformok.
 - Sziklás kilátó és fa híd.
 - Rejtett barlangbejárat és eldugott fénygömb.
@@ -18,6 +20,8 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - Ugrás SPACE-szel vagy a nagy mobilgombbal.
 - Egérrel vagy érintéssel forgatható követő kamera, görgővel zoom.
 - Tíz fénygömb gyűjthető.
+- Automatikusan barangoló szarvasok és nyulak, repülő madarak, virágok körül lebegő pillangók.
+- Sűrűbb erdőfoltok és változatosabb természetes környezet.
 - A sziget szélén vagy a mélybe esve a játékos visszakerül a kezdőrétre.
 
 ## Geometria és látható határok – kötelező szabály
@@ -35,7 +39,11 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 ## Fizika és biztonságos visszaállás
 - A terepmagasság determinisztikus, több domborzati kiemelkedéssel.
 - A sziget határán túl vagy a pálya alá esve respawn történik.
-- A fák egyszerű kör alapú blokkolása jelenleg közelítés; a későbbi iterációban pontosabb törzs- és terepütközés szükséges.
+- A házak falainak ütközése a tényleges falpaneleket követi; a nyílászáróknál szabad átjárás/kiugrás van.
+- A házak belső padlója, emelete és lépcsőfokai a platform-landolási rendszert használják.
+- A folyó felszíne hullámzik; a víz jelenleg látványelem, nem úszás- vagy sodrásrendszer.
+- A vadállatok mozgása procedurális és automatikus; a jelenlegi modellek stilizált prototípusok.
+- A fák egyszerű kör alapú blokkolása továbbra is közelítés; a későbbi iterációban pontosabb törzs- és terepütközés szükséges.
 
 ## Fájlok
 - `world.html`: önálló 3D világdemó.
@@ -50,6 +58,10 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - A látható platformhatár és a collider footprint egyezik.
 - A tereptárgyak textúrája a látható oldalfelületeken is folyamatos.
 - Leeséskor a játékos visszaéledik.
+- A fő nagy ház bejárati nyílásán keresztül beléphető, a lépcsőkön fel lehet jutni a felső szintre.
+- A felső szinti ablaknyílásokon keresztül ki lehet ugrani, a külső terepre érkezés működik.
+- A folyó és a híd vizuálisan elkülönül; a folyó vízfelülete animált.
+- Többféle állat és repülő élőlény automatikus mozgást végez.
 - Tíz fénygömb egyenként gyűjthető.
 - Mobil érintőgombokkal irányítható.
 - A világfizika unit tesztjei sikeresek.
