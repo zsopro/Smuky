@@ -1,24 +1,27 @@
 # Tesztelési és regressziós stratégia
 
 ## Tesztrétegek
-1. **Unit:** karakteradat-validáció, képfeldolgozó segédek, transzformációk.
-2. **Integration:** képbetöltés → karakterépítés → renderelés.
-3. **Visual regression:** rögzített tesztképek és kameraállások összehasonlítása.
-4. **E2E:** feltöltés, előnézet, új kép, hibaállapotok.
-5. **Privacy:** fotó nem kerül hálózati kérésbe, naplóba vagy URL-be.
-6. **Compatibility:** mobil és asztali böngészők, eltérő képarányok.
+1. **Unit:** landmark-validáció, arányképzés, determinisztikus változatok, minőségmérés.
+2. **Geometry:** mesh-topológia, véges koordináták, normálok, paraméterhatárok.
+3. **Integration:** fotó → minőségvizsgálat → arcpontok → arcparaméterek → négy jelölt → render.
+4. **Visual regression:** rögzített landmark-készletek és kameraállások összehasonlítása.
+5. **E2E:** gyors/pontos fotózás, kiválasztás, finomítás, mentés és törlés.
+6. **Privacy:** fotó nem kerül hálózati kérésbe, naplóba vagy URL-be.
+7. **Compatibility:** mobil és asztali böngészők, kameraengedély megtagadása, eltérő képarányok.
 
 ## Kötelező regressziós ellenőrzések
-- JPEG/PNG betöltése.
-- Nem támogatott fájl és túl nagy kép kezelése.
-- Üres állapot és új kép kiválasztása.
-- 3D jelenet inicializálása és erőforrások felszabadítása.
-- Kamera forgatása és méretezés.
-- Fotócsere után a régi textúra felszabadítása.
-- Hálózati napló ellenőrzése: a kép nem hagyja el a böngészőt.
+- Hiányos, hibás és tartományon kívüli arcpontok elutasítása.
+- Azonos bemenet és seed azonos négy jelöltet ad.
+- Minden paraméter a megengedett tartományban marad.
+- Mesh minden csúcsa véges; nincs NaN vagy Infinity.
+- A mesh indexei érvényesek és normáljai kiszámíthatók.
+- Alul-/túlexponált és életlen fotó érthető visszajelzést kap.
+- Fotócsere és törlés után a korábbi képadat felszabadul.
+- A fotó nem hagyja el a böngészőt.
+
+## Jelenlegi automatizált tesztek
+- `npm test`: landmark-validáció, arcparaméterek, négy jelölt, hibás bemenet és képpont-alapú minőségmérés.
+- A 3D mesh tesztje és böngészős vizuális ellenőrzése még hiányzik.
 
 ## Elfogadási kritérium
-A demo egyszeri megnyílása nem elegendő a kész állapothoz. A tesztek eredményét, környezetét és ismert korlátait rögzíteni kell.
-
-## Jelenlegi állapot
-A statikus prototípushoz még nincs automatizált tesztcsomag. Kézi ellenőrzés szükséges.
+A tesztek zöld futása önmagában nem bizonyítja az emberi hasonlóságot. A karaktergenerátor csak valós, hozzájárulással használt tesztfotókon végzett felhasználói összehasonlítás után fogadható el.
