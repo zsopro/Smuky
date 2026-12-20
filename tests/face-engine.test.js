@@ -36,7 +36,7 @@ function mockThree() {
   return {
     BufferGeometry: Geometry,
     Float32BufferAttribute: class { constructor(array, size) { this.array = array; this.itemSize = size; } },
-    BoxGeometry: Geometry, SphereGeometry: Geometry, Group, Mesh,
+    BoxGeometry: Geometry, SphereGeometry: Geometry, CapsuleGeometry: Geometry, Group, Mesh,
     MeshStandardMaterial: Material
   };
 }
@@ -69,8 +69,9 @@ test("creates finite indexed head geometry with computed normals", () => {
 test("builds a complete stylized face with separate eyes, brows, nose, mouth and ears", () => {
   const THREE = mockThree();
   const model = createFaceModel(THREE, deriveFaceParameters(sample));
-  assert.equal(model.children.length, 13);
-  assert.equal(model.userData.faceStyle, "smooth-cartoon");
+  assert.equal(model.children.length, 21);
+  assert.equal(model.userData.faceStyle, "smuky-smooth-cartoon");
+  assert.ok(model.children.some(part => part.material.options?.color === 0x493326));
   assert.ok(model.children.every(part => part.geometry && part.material));
 });
 
