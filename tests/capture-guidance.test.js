@@ -27,6 +27,10 @@ test("side view requires a visible asymmetry cue and remains a suggestion",()=>{
  assert.equal(result.ready,false);
  const turned=assessCaptureFrame({...frame,cues:{...frame.cues,leftEye:{candidate:true,ratio:.15},rightEye:{candidate:false,ratio:.005}}},"left");
  assert.equal(turned.ready,true);
+ const wrongDirection=assessCaptureFrame({...frame,cues:{...frame.cues,leftEye:{candidate:false,ratio:.005},rightEye:{candidate:true,ratio:.15}}},"left");
+ assert.equal(wrongDirection.ready,false);
+ const rightTurn=assessCaptureFrame({...frame,cues:{...frame.cues,leftEye:{candidate:false,ratio:.005},rightEye:{candidate:true,ratio:.15}}},"right");
+ assert.equal(rightTurn.ready,true);
 });
 
 test("pitch views are never auto-approved by this 2D heuristic",()=>{
