@@ -112,3 +112,22 @@ export function createFaceModel(THREE, parameters, materials = {}, segments = 48
   group.userData.faceStyle = "smooth-cartoon";
   return group;
 }
+
+/**
+ * Converts generated parameter candidates into render-ready face groups.
+ * The caller owns selection and scene placement.
+ */
+export function createFaceCandidateModels(THREE, variants, materials = {}, segments = 48) {
+  if (!Array.isArray(variants) || variants.length !== 4) {
+    throw new Error("Exactly four face variants are required.");
+  }
+  return variants.map((variant) => {
+    if (!variant?.parameters || typeof variant.id !== "string") {
+      throw new Error("Each face variant must include an id and parameters.");
+    }
+    const model = createFaceModel(THREE, variant.parameters, materials, segments);
+    model.name = variant.id;
+    model.userData.variantId = variant.id;
+    return model;
+  });
+}
