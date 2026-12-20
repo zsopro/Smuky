@@ -41,3 +41,5 @@ Futtatás: `npm test`.
 - Arcszimmetria: a párok középvonalra tükrözése, enyhe korrekció, hiányzó ellenoldali pont becslése, hibás blend érték elutasítása.
 
 - Landmark-javaslat: arcterületbe helyezett 16 pont, erős szem-/szájkörnyéki cue-k felhasználása, hiányzó arcterület elutasítása.
+
+- Automatikus rögzítés: minimum 3 egymást követő megfelelő képkocka, sikertelen képkocka nullázza a számlálót, egy állapot csak egyszer aktiválhat.
