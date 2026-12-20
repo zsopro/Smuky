@@ -41,3 +41,9 @@
 - A Zöldsziget ideiglenes játékosfigurája is lebegő füstlény lett.
 - Új arcszimmetria-segéd és egykattintásos, enyhe szimmetria-korrekció az arcpont-szerkesztőben.
 - Új unit tesztek a füsttest és az arcszimmetria ellenőrzésére.
+
+## Kamera és arcpont-javaslat – következő iteráció
+- A frontfotó betöltésekor a képelemző helyben megkeresi a legvalószínűbb arcterületet.
+- A 16 landmark kiinduló pozíciója az észlelt arcterülethez igazodik; a kontrasztos szem-/szájcue-k finomíthatják a pontokat.
+- Minden javasolt pont szerkeszthető marad; bizonytalan detektálásnál kézi sablonra esik vissza.
+- Tesztek az arcpont-javaslatokra.
