@@ -23,6 +23,7 @@ test("Zöldsziget browser module is syntactically valid JavaScript",()=>{
 });
 
 test("world provides vertical orbit camera, touch joystick and only one inn instance", () => {
+  const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
   assert.match(html, /let yaw=0,pitch=\.48/);
   assert.match(html, /pitch=THREE\.MathUtils\.clamp/);
   assert.match(html, /id="joystick"/);
@@ -30,6 +31,7 @@ test("world provides vertical orbit camera, touch joystick and only one inn inst
   assert.equal((html.match(/buildHouse\(15,0,1\.05,'inn'\)/g) || []).length, 1);
 });
 test("building window glazing is opaque and double sided", () => {
+  const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
   assert.match(html, /transparent:false,opacity:1,roughness:\.3/);
   assert.match(html, /material\.side=THREE\.DoubleSide/);
 });
