@@ -35,3 +35,8 @@ Camera UI
 Bemenet/kimenet, publikus interfész, közvetlen függőségek, függő modulok, adatvédelmi besorolás, tesztcsomag és regressziós hatókör.
 
 - `src/capture/capture-guidance.js`: az arcterület- és kontrasztjelöltekből nézetenkénti útmutatást és óvatos megfelelőségi javaslatot készít; a front és oldalnézetet ellenőrzi, pitch-nézetet nem hagy jóvá automatikusan.
+
+## World modul
+- world.html: Three.js scene/rendering, harmadik személyű kamera, billentyűzet és érintővezérlés.
+- src/world/world-physics.js: tiszta JavaScript terepmagasság-, pályahatár- és platformlanding-segédek; nem függ a Three.js-től.
+- A világ a karaktergenerátortól külön fut; az ideiglenes játékosfigura később cserélhető a kiválasztott karaktermodellre.
