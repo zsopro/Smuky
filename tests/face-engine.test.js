@@ -30,6 +30,7 @@ function mockThree() {
       this.geometry = geometry; this.material = material;
       this.position = { set: (...v) => { this.position.value = v; } };
       this.scale = { set: (...v) => { this.scale.value = v; } };
+      this.rotation = { set: (...v) => { this.rotation.value = v; } };
     }
   }
   class Material { constructor(options) { this.options = options; } }
