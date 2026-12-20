@@ -52,3 +52,6 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 
 | `src/capture/image-coordinates.js` | Mutatópozíció normalizálása a ténylegesen kirajzolt kép téglalapjához | Kamera/landmark geometria |
 | `tests/image-coordinates.test.js` | Kép-koordináta leképezés, levágás és hibás méret regressziótesztjei | Kamera/landmark geometria |
+
+| `src/capture/frame-dimensions.js` | A teljes kameraképkocka képaránytartó méretezése kivágás nélkül | Kamera-előnézet és mentés |
+| `tests/frame-dimensions.test.js` | Teljes képkocka képarányának és méretezésének regressziós tesztjei | Kamera-előnézet és mentés |
