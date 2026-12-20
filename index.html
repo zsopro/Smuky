@@ -68,6 +68,7 @@ import { createFaceModel } from './src/character/face-mesh.js';
 import { createSmokeBody } from './src/character/smoke-body.js';
 import { applyBilateralSymmetry } from './src/character/face-symmetry.js';
 import { analyzeFaceRegion } from './src/image/face-landmarks.js';
+import { suggestLandmarksFromFaceRegion } from './src/image/landmark-suggestions.js';
 import { getCoverCrop } from './src/capture/cover-crop.js';
 import { assessCaptureFrame } from './src/capture/capture-guidance.js';
 import { createCaptureSession, recordCapture, getCaptureProgress, CAPTURE_STEPS } from './src/capture/capture-session.js';
@@ -175,6 +176,30 @@ const template={
  mouthLeft:[.41,.7],mouthRight:[.59,.7],mouthCenter:[.5,.7]
 };
 const landmarks=Object.fromEntries(landmarkKeys.map(key=>[key,{x:template[key][0],y:template[key][1]}]));
+function initializeLandmarksFromPhoto(){
+ const image=$('#frontPhoto');
+ try{
+  const scale=Math.min(1,512/Math.max(image.naturalWidth,image.naturalHeight));
+  const width=Math.max(8,Math.round(image.naturalWidth*scale)),height=Math.max(8,Math.round(image.naturalHeight*scale));
+  const analysisCanvas=document.createElement('canvas');analysisCanvas.width=width;analysisCanvas.height=height;
+  const context=analysisCanvas.getContext('2d',{willReadFrequently:true});
+  context.drawImage(image,0,0,width,height);
+  const detected=analyzeFaceRegion(context.getImageData(0,0,width,height));
+  const suggestions=suggestLandmarksFromFaceRegion(detected);
+  if(suggestions){
+   landmarkKeys.forEach(key=>{landmarks[key]=suggestions[key];});
+   $('#landmarkStatus').textContent='A képelemző javasolt egy arcterületet és kiinduló arcpontokat. Ezek becslések: ellenőrizd és szükség esetén húzd a helyükre őket.';
+   $('#landmarkStatus').className='status';
+  }else{
+   $('#landmarkStatus').textContent='Nem sikerült biztos arcterületet javasolni. A pontok alaphelyzetből indulnak; igazítsd őket kézzel.';
+   $('#landmarkStatus').className='status warn';
+  }
+ }catch(error){
+  $('#landmarkStatus').textContent='Az automatikus pontjavaslat nem érhető el ezen a képen. A pontokat kézzel igazíthatod.';
+  $('#landmarkStatus').className='status warn';
+ }
+ buildLandmarkDots();
+}
 function buildLandmarkDots(){
  const host=$('#landmarkDots');host.innerHTML='';
  landmarkKeys.forEach((key,index)=>{
@@ -186,7 +211,7 @@ function buildLandmarkDots(){
   dot.addEventListener('pointerup',()=>dragging=false);dot.addEventListener('pointercancel',()=>dragging=false);host.append(dot);
  });
 }
-$('#frontPhoto').addEventListener('load',buildLandmarkDots);
+$('#frontPhoto').addEventListener('load',initializeLandmarksFromPhoto);
 
 function makeMaterials(){
  return {
