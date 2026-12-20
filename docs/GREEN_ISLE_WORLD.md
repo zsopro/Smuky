@@ -140,3 +140,12 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - A fénygömbök felvétele a teljes, kisebb karaktert körülvevő 3D ütközési tartományt használja, ezért a fejjel történő érintkezés is érvényes.
 - A folyó hálójának normálvektorai nem számolódnak újra minden képkockában; a vízfelület vertex-animációja megmarad, de csökken a CPU-terhelés.
 - Automatizált regressziós ellenőrzés védi az egyszeres hajgenerálást, a játékos méretét, az épületillesztést, a teljes karakteres felvételt és a folyóanimáció optimalizálását.
+
+
+## Nagyobb világ, tesztkarakter és vízi interakciók
+- A pálya alapértelmezett karaktere Bubi, az öt tesztelt Smuki közül; az admin beállításból Bubi, Lili, Ferkó, Zola és Galaxis közül választható.
+- A víz sekély peremzónája gázolható, a mélyebb részen úszás indul. A folyó középvonalának érintője enyhe sodrást ad, tóban nincs folyósodrás.
+- Úszás közben a SPACE rövid kiemelkedést és csobbanást vált ki; a vízbe lépés és a haladás fröccsenései megmaradnak.
+- A Zöldsziget bejárható területe megnőtt, új erdős perem, sziklás gerinc és vízeséses kis medence került bele.
+- Négy piros, lefelé mutató nyíl jelöli a későbbi búvóhely-jelölteket. Az admin oldalon egyetlen kapcsolóval elrejthetők/megjeleníthetők.
+- A beállítások a böngésző helyi tárhelyén maradnak; ez fejlesztői admin, nem hitelesített, éles jogosultságkezelő felület.
