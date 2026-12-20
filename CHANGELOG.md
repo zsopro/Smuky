@@ -68,3 +68,4 @@
 - Az orrnyereg szélessége, az orr előreállása és az orrcsúcs magassága külön paramétert kap a landmarkokból.
 - A száj már nem egyetlen egyenes kapszula: öt lekerekített geometriai szegmens alkotja a landmarkokból számolt mosoly-/szájívet.
 - Új regressziós teszt ellenőrzi, hogy az orr- és szájpontok módosítása a megfelelő geometriai paramétereket változtatja.
+- A négy választható jelölt enyhén eltérő orrkiemelkedést és szájívet is kap, így az alternatívák nem csak fej-/szemarányban különböznek.
