@@ -69,3 +69,10 @@ A zöld felvételi státusz jelenleg a nézet kézi rögzítését és felhaszn�
 A javaslatok továbbra is kézzel ellenőrizendő kezdőpontok; a modul nem állít megbízható automatikus landmark-felismerést.
 
 - [x] Egyoldali szemkörnyéki jelzés szimmetrikus kiegészítése az arcközép körül; két zajos cue kiegyensúlyozása.
+
+
+## 2026-12-20 – Smuky karakterstílus integráció
+- [x] A 3D arc megjelenítése simított, önálló geometriával és különálló haj-/szem-/orr-/száj-elemekkel.
+- [x] A négy jelölt a jóváhagyott füstös alsótestű Smuky sziluettet használja a korábbi hagyományos láb helyett.
+- [ ] A többnézetes fotók mélységi/geometriai összeillesztése és a kamera-alapú arci aránybecslés további kalibrálása.
+- [ ] Valós mobilos vizuális elfogadás több bőrtónuson, frizurán és fényviszonyon.
