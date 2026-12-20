@@ -61,6 +61,7 @@ footer{max-width:1220px;margin:26px auto;padding:0 24px 32px;color:#7f8eae;font-
 </main>
 <footer>SMUKY CHARACTER LAB · A kameraképet nem küldjük szerverre. A kamera használatához HTTPS vagy localhost szükséges. A Three.js a 3D előnézethez CDN-ről töltődik be.</footer>
 <script type="module">
+import { getCaptureFrameDimensions } from './src/capture/frame-dimensions.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { generateFaceVariants } from './src/character/face-variants.js';
@@ -114,9 +115,7 @@ async function startCamera(){
 function drawVisibleVideoFrame(target, maxWidth=0){
  const sourceWidth=video.videoWidth,sourceHeight=video.videoHeight;
  if(!sourceWidth||!sourceHeight)throw new Error('A kamera képkockája még nem érhető el.');
- const scale=maxWidth>0?Math.min(1,maxWidth/sourceWidth):1;
- const width=Math.max(1,Math.round(sourceWidth*scale));
- const height=Math.max(1,Math.round(sourceHeight*scale));
+ const {width,height}=getCaptureFrameDimensions(sourceWidth,sourceHeight,maxWidth);
  target.width=width;target.height=height;
  const ctx=target.getContext('2d',{willReadFrequently:true});
  if(facingMode==='user'){ctx.translate(width,0);ctx.scale(-1,1);}
