@@ -44,7 +44,7 @@ footer{max-width:1220px;margin:26px auto;padding:0 24px 32px;color:#7f8eae;font-
 </section>
 <section class="panel">
 <h2>2. Felvételi útmutató</h2>
-<p>A rendszer öt nézetet kér. A képernyőn mindig az aktuális mozdulat jelenik meg. A fotó csak akkor kerül zöld állapotba, amikor elkészítetted és megerősítetted.</p>
+<p>A rendszer öt nézetet kér. A megfelelő, stabil frontális és oldalnézeti képet automatikusan rögzíti, majd a következő mozdulatra vált. A fel/le billentésnél egyelőre kézi felvétel szükséges, mert a jelenlegi 2D képelemzés nem tudja elég megbízhatóan megkülönböztetni a fejbillentést a kamera dőlésétől.</p>
 <div class="status" id="progressStatus">0 / 5 nézet elkészült.</div>
 <div class="status" id="privacyStatus">Adatvédelem: a kamera képe és a fotók helyben, a böngészőben maradnak.</div>
 <div id="landmarkSection">
@@ -70,6 +70,7 @@ import { applyBilateralSymmetry } from './src/character/face-symmetry.js';
 import { analyzeFaceRegion } from './src/image/face-landmarks.js';
 import { suggestLandmarksFromFaceRegion } from './src/image/landmark-suggestions.js';
 import { getCoverCrop } from './src/capture/cover-crop.js';
+import { createAutoCaptureGate, updateAutoCaptureGate } from './src/capture/auto-capture.js';
 import { assessCaptureFrame } from './src/capture/capture-guidance.js';
 import { createCaptureSession, recordCapture, getCaptureProgress, CAPTURE_STEPS } from './src/capture/capture-session.js';
 
@@ -78,7 +79,7 @@ const video=$('#video'), canvas=$('#captureCanvas'), placeholder=$('#placeholder
 const startButton=$('#startCamera'), switchButton=$('#switchCamera'), captureButton=$('#capture'), restartButton=$('#restart');
 const cameraStatus=$('#cameraStatus'), stepTitle=$('#stepTitle'), instruction=$('#instruction'), stepList=$('#stepList'), parts=$('#parts');
 let stream=null, facingMode='user', session=createCaptureSession(), frontImage=null, activeStreamTrack=null;
-let activeStepIndex=0, selectedVariant=null, renderers=[], visionTimer=null, liveCues=null;
+let activeStepIndex=0, selectedVariant=null, renderers=[], visionTimer=null, liveCues=null, autoCaptureGate=createAutoCaptureGate(3);
 
 function renderProgress(){
  const progress=getCaptureProgress(session);
@@ -105,6 +106,7 @@ async function startCamera(){
   video.srcObject=stream;await video.play();video.classList.add('on');placeholder.style.display='none';guide.classList.add('on');
   switchButton.disabled=false;restartButton.disabled=false;captureButton.disabled=false;
   cameraStatus.textContent='A kamera aktív. Kövesd a nézetenkénti útmutatást, majd készíts felvételt.';cameraStatus.className='status good';
+  autoCaptureGate=createAutoCaptureGate(3);
   const track=stream.getVideoTracks()[0];activeStreamTrack=track;$('#visionBadge').textContent='Élő helyi képelemzés indul…';visionTimer=setInterval(analyzeLiveFrame,450);
  }catch(error){
   const messages={NotAllowedError:'A kameraengedélyt megtagadtad. Engedélyezd a böngésző beállításaiban, majd próbáld újra.',NotFoundError:'Nem található kamera ezen az eszközön.',NotReadableError:'A kamera foglalt vagy nem érhető el.'};
@@ -140,10 +142,18 @@ function analyzeLiveFrame(){
   badge.className='vision-badge'+(assessment.ready?' good':'');
   badge.textContent=assessment.message+' '+assessment.checks.map(item=>(item.ok?'✓ ':'○ ')+item.label).join(' · ');
   badge.dataset.captureReady=assessment.ready?'true':'false';
+  autoCaptureGate=updateAutoCaptureGate(autoCaptureGate,assessment.ready);
+  if(autoCaptureGate.shouldCapture){
+   badge.textContent='A nézet megfelelő és stabil. A fotó automatikusan elkészül…';
+   cameraStatus.textContent='A képi ellenőrzés több egymást követő képkockán megfelelő eredményt adott; automatikus rögzítés.';
+   cameraStatus.className='status good';
+   captureCurrent(true);
+  }
  }catch(error){$('#visionBadge').textContent='A látható képkivágás elemzése most nem értékelhető.';}
 }
-function captureCurrent(){
+function captureCurrent(automatic=false){
  if(!stream||video.readyState<2)return;
+ autoCaptureGate=createAutoCaptureGate(3);
  const step=CAPTURE_STEPS[activeStepIndex];
  const w=video.videoWidth,h=video.videoHeight;if(!w||!h)return;
  drawVisibleVideoFrame(canvas);
@@ -158,14 +168,15 @@ function captureCurrent(){
   $('#landmarkStatus').textContent='Az öt nézet elkészült. Most igazítsd a 16 mérési pontot az előlapi fotóhoz.';
   $('#landmarkSection').scrollIntoView({behavior:'smooth',block:'start'});
  }else{
-  cameraStatus.textContent='Felvétel rögzítve. Következő: '+CAPTURE_STEPS[activeStepIndex].title+'.';
+  autoCaptureGate=createAutoCaptureGate(3);
+  cameraStatus.textContent=(automatic?'Automatikusan rögzítve. ':'Felvétel rögzítve. ')+'Következő: '+CAPTURE_STEPS[activeStepIndex].title+'.';
   cameraStatus.className='status good';
  }
 }
 startButton.addEventListener('click',startCamera);
 switchButton.addEventListener('click',async()=>{facingMode=facingMode==='user'?'environment':'user';await startCamera();});
 captureButton.addEventListener('click',captureCurrent);
-restartButton.addEventListener('click',()=>{session=createCaptureSession();activeStepIndex=0;frontImage=null;$('#landmarkSection').style.display='none';$('#results').style.display='none';renderProgress();cameraStatus.textContent='A felvételi folyamat újraindult.';});
+restartButton.addEventListener('click',()=>{session=createCaptureSession();activeStepIndex=0;autoCaptureGate=createAutoCaptureGate(3);frontImage=null;$('#landmarkSection').style.display='none';$('#results').style.display='none';renderProgress();cameraStatus.textContent='A felvételi folyamat újraindult.';});
 window.addEventListener('pagehide',stopCamera);
 
 const landmarkKeys=['faceTop','chin','leftCheek','rightCheek','leftEyeOuter','leftEyeInner','rightEyeInner','rightEyeOuter','leftBrow','rightBrow','noseTip','noseLeft','noseRight','mouthLeft','mouthRight','mouthCenter'];
