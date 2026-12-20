@@ -26,10 +26,9 @@ function transposeMultiply(a,b){
 }
 function eulerFromRotation(m){
   // Row-major relative rotation matrix; intrinsic XYZ decomposition.
-  const pitch=Math.asin(clamp(-m[7],-1,1));
-  const cp=Math.cos(pitch);
-  const roll=Math.atan2(m[6],m[8]);
-  const yaw=Math.atan2(m[1],m[4]);
+  const pitch=Math.asin(clamp(-m[5],-1,1));
+  const roll=Math.atan2(m[3],m[4]);
+  const yaw=Math.atan2(m[2],m[8]);
   return {yaw:yaw*180/Math.PI,pitch:pitch*180/Math.PI,roll:roll*180/Math.PI};
 }
 function landmarkQuality(points){
