@@ -26,3 +26,11 @@
 - Új capture-guidance modul: frontális nézetnél középre igazítás, arcméret, két szemkörnyék és szájkörnyék ellenőrzése; oldalnézetnél óvatos aszimmetria-javaslat.
 - Fel/le fejbillentést nem hagy jóvá automatikusan, mert a jelenlegi 2D heurisztika nem tudja megbízhatóan elkülöníteni a kamera dőlésétől.
 - Az útmutatás és a heurisztikus jelzések helyben futnak; a felhasználó továbbra is kézzel készíti és erősíti meg a felvételeket.
+
+## W01 – Zöldsziget első bejárható prototípus
+- Új, önálló world.html: mesefilmes low-poly sziget kezdőrét, ösvények, erdő, tó, kis falu, ugrálható farönkök/kövek/gombák.
+- Harmadik személyű követő kamera egér- és érintéses forgatással, zoommal.
+- WASD/nyíl és mobil érintőgombos mozgás, ugrás és egyszerű platformra érkezés.
+- Nyolc gyűjthető fénygömb és HUD.
+- Rendererfüggetlen world-physics modul és unit tesztek.
+- Karakterlaborból elérhető belépőlink; a játékosmodell még placeholder, a Character Core integráció későbbi lépés.
