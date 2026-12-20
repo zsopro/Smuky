@@ -54,6 +54,17 @@ footer{max-width:1220px;margin:26px auto;padding:0 24px 32px;color:#7f8eae;font-
 <div class="landmark-wrap" id="landmarkWrap"><img id="frontPhoto" alt="Szemből készült helyi fotó"><div id="landmarkDots"></div></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" id="symmetry" type="button">Arcszimmetria finomítása</button><button class="btn primary" id="generate" style="flex:1">Négy karakterváltozat generálása</button></div>
 <div class="status" id="landmarkStatus">A pontokat ellenőrizd a generálás előtt.</div>
+<div class="panel" style="margin-top:14px">
+ <h3 style="margin:0 0 6px">Oldalnézeti mélység finomítása</h3>
+ <p>A bal és jobb oldalnézeti fotók alapján állítsd be hozzávetőlegesen az arc profilját. Ezek játékhoz készült, kézzel korrigálható becslések, nem milliméteres mérések.</p>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">
+  <label>Orr kiállása <input id="profileNose" type="range" min="0.12" max="0.8" step="0.01" value="0.34"><output id="profileNoseValue">0.34</output></label>
+  <label>Homlok előreívelése <input id="profileForehead" type="range" min="0.12" max="0.8" step="0.01" value="0.28"><output id="profileForeheadValue">0.28</output></label>
+  <label>Áll előreállása <input id="profileChin" type="range" min="0.08" max="0.7" step="0.01" value="0.24"><output id="profileChinValue">0.24</output></label>
+  <label>Orca mélysége <input id="profileCheek" type="range" min="0.12" max="0.8" step="0.01" value="0.42"><output id="profileCheekValue">0.42</output></label>
+ </div>
+ <div class="status" id="fusionStatus">Mélységi profil: becsült alapérték. A fel/le billentett képekből egyelőre nem származtatunk mélységi adatot.</div>
+</div>
 </div>
 </section>
 </div>
@@ -64,6 +75,7 @@ footer{max-width:1220px;margin:26px auto;padding:0 24px 32px;color:#7f8eae;font-
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { generateFaceVariants } from './src/character/face-variants.js';
+import { fuseMultiViewFace, createFusedGeometryParameters } from './src/character/multi-view-face.js';
 import { createFaceModel } from './src/character/face-mesh.js';
 import { createSmokeBody } from './src/character/smoke-body.js';
 import { applyBilateralSymmetry } from './src/character/face-symmetry.js';
@@ -261,9 +273,32 @@ $('#symmetry').addEventListener('click',()=>{
   $('#landmarkStatus').className='status good';
  }catch(error){$('#landmarkStatus').textContent='A szimmetria nem alkalmazható: '+error.message;$('#landmarkStatus').className='status warn';}
 });
+function readSideProfile(){
+ const nose=Number($('#profileNose').value),forehead=Number($('#profileForehead').value),chin=Number($('#profileChin').value),cheek=Number($('#profileCheek').value);
+ const span=.8,ear=.1,noseX=.9,cheekX=noseX-nose*span;
+ return {
+  forehead:{x:noseX-forehead*span,y:.12},
+  noseTip:{x:noseX,y:.43},
+  cheek:{x:cheekX,y:.53},
+  mouth:{x:cheekX+(nose-cheek)*.45,y:.68},
+  chin:{x:cheekX-chin*span,y:.88},
+  ear:{x:ear,y:.53}
+ };
+}
+['Nose','Forehead','Chin','Cheek'].forEach(name=>{
+ const input=$('#profile'+name),output=$('#profile'+name+'Value');
+ input.addEventListener('input',()=>{output.value=Number(input.value).toFixed(2);output.textContent=Number(input.value).toFixed(2);});
+});
 $('#generate').addEventListener('click',()=>{
  try{
-  const variants=generateFaceVariants(landmarks,1);
+  const sideProfile=readSideProfile();
+  const fused=fuseMultiViewFace(landmarks,{leftProfile:sideProfile,rightProfile:sideProfile});
+  const fusedParameters=createFusedGeometryParameters(fused);
+  const variants=generateFaceVariants(landmarks,1).map(variant=>({
+   ...variant,
+   parameters:{...variant.parameters,headDepth:fusedParameters.headDepth,noseProjection3D:fusedParameters.noseProjection3D,chinProjection3D:fusedParameters.chinProjection3D,foreheadProjection3D:fusedParameters.foreheadProjection3D,jawDepth3D:fusedParameters.jawDepth3D}
+  }));
+  $('#fusionStatus').textContent='Elölnézeti arányok + kézzel korrigált oldalprofil összeillesztve. A mélységi értékek szimmetrikus oldalprofil-becslések.';
   renderCandidates(variants);
   $('#landmarkStatus').textContent='Négy geometriai karakterjelölt elkészült. A fotó nem textúra: az arcot a módosítható geometriai paraméterek építik fel.';
   $('#landmarkStatus').className='status good';
