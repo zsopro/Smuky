@@ -76,3 +76,7 @@ A Zöldsziget ütközéskezelése részlépéses, tengelyenkénti mozgásfelold�
 A Zöldsziget állatai önállóan barangolnak, Smuky közeledésére elmenekülnek, és időnként a folyópartra mennek inni.
 
 A Zöldsziget folyójában és tavában úszás, lassított vízi mozgás, fröccsenés-részecskék és felhasználói interakció után engedélyezett csobbanáshang érhető el.
+
+
+### Mobil: egyidejű karaktermozgatás és kameraforgatás
+A bal alsó érintési zónában a virtuális joystick mozgatja a karaktert, a jobb alsó zónában egy második, külön érintés húzza a kamerát. A két Pointer Events pointer külön pointerazonosítót és pointer capture-t használ, így a két művelet párhuzamosan végezhető. A karaktermozgatás nem tiltja le a kamera forgatását.
