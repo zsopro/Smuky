@@ -4,7 +4,7 @@
 ```text
 Camera UI
   └── getUserMedia (browser)
-       └── Capture Session
+       └── Local Classical Face Cues (YCbCr + connected components)\n       └── Capture Session
             ├── five guided poses
             └── local captured images
                  └── Landmark Editor (16 draggable points)
@@ -19,7 +19,7 @@ Camera UI
 - `src/character/face-parameters.js`: normalizált arcpontok validálása és geometriai arányok képzése.
 - `src/character/face-variants.js`: négy determinisztikus, korlátozott geometriai jelölt.
 - `src/character/face-mesh.js`: Three.js injektálásával fejfelület és stilizált 3D arcvonások építése.
-- `src/image/quality-analysis.js`: képpontadatból helyi fényerő-, kontraszt- és élességmérés.
+- `src/image/quality-analysis.js`: képpontadatból helyi fényerő-, kontraszt- és élességmérés.\n- `src/image/face-landmarks.js`: klasszikus bőrszín-szegmentálás és kontrasztos arcrész-jelöltek, csak heurisztikus visszajelzés.
 - `index.html`: a demo UI, kamera és renderelési adapter összekötése.
 
 ## Függőségi szabályok
@@ -29,7 +29,7 @@ Camera UI
 - Nincs AI/ML arcfelismerő vagy külső arcfeldolgozó függőség.
 - A fotófeldolgozás helyben történik; nincs feltöltési API.
 - A mesh builder a Three.js-t paraméterként kapja, nem importálja.
-- A fotó nem kerülhet textúraként a geometriai arcra.
+- A fotó nem kerülhet textúraként a geometriai arcra.\n- A CV-javaslatok nem változtathatják meg automatikusan zöldre a felhasználó által még nem ellenőrzött capture állapotot.
 
 ## Minden új modulnál rögzítendő
 Bemenet/kimenet, publikus interfész, közvetlen függőségek, függő modulok, adatvédelmi besorolás, tesztcsomag és regressziós hatókör.
