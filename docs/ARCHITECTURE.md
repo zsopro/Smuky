@@ -54,3 +54,8 @@ A Zöldsziget különálló világadapterként indul. A Three.js csak a world.ht
 - A pontok képen belüli normalizált koordinátaként tárolódnak, így a felület méretétől függetlenül ugyanazt a mérési modellt adják.
 - Mindkét oldal külön validálódik, majd a `fuseMultiViewFace` külön méri és átlagolja a két profil mélységi jellemzőit.
 - Ez kézi landmark-korrekció; automatikus oldalnézeti anatómiafelismerést továbbra sem állítunk.
+
+## Képkivágás és landmark-koordináták
+- A kamera `object-fit: cover` képkivágását a `getCoverCrop` számítja ki a tényleges videóelem megjelenített mérete alapján; az élő elemzés és a mentett fotó ugyanazt a forrás-kivágást használja.
+- Az előlapi és oldalprofil landmarkjai a ténylegesen megjelenített `<img>` elem határoló téglalapjához viszonyított normalizált koordináták. A kártya/wrapper mérete nem koordináta-referencia.
+- A profilfotó nem kap rögzített maximális magasságot, mert a `contain`/magasságkorlát belső letterbox területet okozhatna a jelölések alatt.
