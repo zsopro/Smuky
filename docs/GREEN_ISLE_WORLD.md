@@ -97,3 +97,14 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - A vezérlő a teljes ablakon figyeli a saját pointer-azonosítójának mozgását, így az érintéskövetés nem szakad meg, ha az ujj a joystick körén kívülre csúszik.
 - Az érintés felengedése, megszakítása és a pointer capture elvesztése minden esetben nullázza a mozgásvektort.
 - A kamera jobb oldali húzásának meglévő logikáját nem módosítottuk.
+
+
+## Szabad mobilos/asztali irányítás, ütközés és terepfizika – új iteráció
+- A mobil joystick lebegő vezérlő: a kijelző bal alsó negyedében bárhol megkezdhető az érintés, a joystick vizuálisan az érintés helyén jelenik meg, és az ujj elmozdulását analóg irányvektorrá alakítja. A megjelenése áttetsző, elengedéskor eltűnik.
+- A jobb oldali képernyőterület továbbra is a kamera orbitját kezeli; a mobilos ugrógomb külön marad. Asztali gépen WASD/nyilak és az alsó-bal egérhúzásos analóg vezérlés használható.
+- A joystick függőleges tengelyének előre/hátra leképezése megfordult a visszajelzés alapján.
+- A karakter a látható fák, kidőlt rönkök, barlangsziklák, tóparti sziklák, házfalak és megemelt platformok ütközőit tiszteletben tartja; a platformok oldala nem járható át, a tetejükre ugrással fel lehet jutni.
+- A sziget széle nem vált ki azonnali visszateleportálást: a terep fokozatosan lesüllyed, a karakter a peremen túl leesik, és csak a pálya alá zuhanás után éled újra.
+- A tó alatti terep sekély medencévé süllyed, így a vízfelület nem lebeg a domboldal felett.
+- A paraméterezett arc hálójának háromszögsorrendje kifelé mutató normálokat ad; ezzel a korábbi belső felület láthatósági hibáját javítjuk.
+- Automatikus ellenőrzések fedik a vezérlőzónát, a tengelyleképezést, a leesést, a platformütközést, a tómedencét és az arc hálóindexelését.
