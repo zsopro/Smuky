@@ -47,3 +47,5 @@ A `src/image/landmark-suggestions.js` kizárólag a projekt saját `face-landmar
 - `index.html` → `generateFaceVariants` → `createFaceModel` (mért geometriai arányokból) + `createSmokeBody` (jóváhagyott füstös teststílus).
 - A `face-mesh.js` Three.js injektálást használ; a fotó képpontjai nem kerülnek anyagba vagy textúrába.
 - A test anyagpalettája jelöltenként külön bőrszín/hajszín/ruhaszín/füstszín értékeket kap.
+
+- `face-parameters.js` → `face-mesh.js`: az `eyeWidth`, `eyeTilt` és `browAsymmetry` paraméterek közvetlenül alakítják a szem- és szemöldökgeometriát.
