@@ -67,6 +67,7 @@ import { generateFaceVariants } from './src/character/face-variants.js';
 import { createFaceModel } from './src/character/face-mesh.js';
 import { analyzeFaceRegion } from './src/image/face-landmarks.js';
 import { getCoverCrop } from './src/capture/cover-crop.js';
+import { assessCaptureFrame } from './src/capture/capture-guidance.js';
 import { createCaptureSession, recordCapture, getCaptureProgress, CAPTURE_STEPS } from './src/capture/capture-session.js';
 
 const $ = selector => document.querySelector(selector);
@@ -129,13 +130,13 @@ function analyzeLiveFrame(){
   drawVisibleVideoFrame(probe,240);
   const result=analyzeFaceRegion(probe.getContext('2d',{willReadFrequently:true}).getImageData(0,0,probe.width,probe.height));
   const badge=$('#visionBadge');
-  if(!result){liveCues=null;badge.textContent='Nem találtam egyértelmű arcterületet a látható képkivágásban. Igazítsd az arcod a keretbe.';badge.className='vision-badge';return;}
+  if(!result){liveCues=null;badge.textContent='Nem találtam egyértelmű arcterületet a látható képkivágásban. Igazítsd az arcod a keretbe.';badge.className='vision-badge';badge.dataset.captureReady='false';return;}
   liveCues=result.cues;
-  const centered=Math.abs(result.center.x-.5)<.14&&result.center.y>.22&&result.center.y<.78;
-  const eyes=result.cues.leftEye.candidate&&result.cues.rightEye.candidate;
-  const mouth=result.cues.mouth.candidate;
-  badge.className='vision-badge'+(result.quality==='usable'&&centered?' good':'');
-  badge.textContent=(result.quality==='usable'?'Arcterület látható':'Bizonytalan arcterület')+' · '+(centered?'középen':'igazítsd középre')+' · '+(eyes?'szemkörnyéki részlet észlelhető':'szemkörnyék nem egyértelmű')+' · '+(mouth?'szájkörnyéki részlet észlelhető':'szájkörnyék nem egyértelmű')+'.';
+  const step=CAPTURE_STEPS[activeStepIndex];
+  const assessment=assessCaptureFrame(result,step?.id||'front');
+  badge.className='vision-badge'+(assessment.ready?' good':'');
+  badge.textContent=assessment.message+' '+assessment.checks.map(item=>(item.ok?'✓ ':'○ ')+item.label).join(' · ');
+  badge.dataset.captureReady=assessment.ready?'true':'false';
  }catch(error){$('#visionBadge').textContent='A látható képkivágás elemzése most nem értékelhető.';}
 }
 function captureCurrent(){
