@@ -35,6 +35,9 @@ export function deriveFaceParameters(landmarks) {
   const cheekWidth = distance(landmarks.leftCheek, landmarks.rightCheek);
   const mouthWidth = distance(landmarks.mouthLeft, landmarks.mouthRight);
   const noseWidth = distance(landmarks.noseLeft, landmarks.noseRight);
+  const noseBaseY = (landmarks.noseLeft.y + landmarks.noseRight.y) / 2;
+  const noseProjection = distance(landmarks.noseTip, { x: (landmarks.noseLeft.x + landmarks.noseRight.x) / 2, y: noseBaseY });
+  const mouthCornerY = (landmarks.mouthLeft.y + landmarks.mouthRight.y) / 2;
   const leftEyeWidth = distance(landmarks.leftEyeOuter, landmarks.leftEyeInner);
   const rightEyeWidth = distance(landmarks.rightEyeInner, landmarks.rightEyeOuter);
   const eyeLineDx = landmarks.rightEyeInner.x - landmarks.leftEyeInner.x;
@@ -51,8 +54,12 @@ export function deriveFaceParameters(landmarks) {
     browAsymmetry: clamp((landmarks.rightBrow.y - landmarks.leftBrow.y) / faceHeight, -0.12, 0.12),
     eyeLevel: clamp((landmarks.faceTop.y - ((landmarks.leftEyeInner.y + landmarks.rightEyeInner.y) / 2)) / faceHeight, 0.2, 0.58),
     noseWidth: clamp(noseWidth / cheekWidth, 0.08, 0.42),
+    noseBridgeWidth: clamp((noseWidth / cheekWidth) * 0.52, 0.045, 0.22),
+    noseProjection: clamp(noseProjection / faceHeight, 0.015, 0.16),
+    noseTipHeight: clamp((noseBaseY - landmarks.noseTip.y) / faceHeight, -0.08, 0.12),
     noseLength: clamp(distance(landmarks.noseTip, { x: (landmarks.noseLeft.x + landmarks.noseRight.x) / 2, y: (landmarks.noseLeft.y + landmarks.noseRight.y) / 2 }) / faceHeight, 0.02, 0.24),
     mouthWidth: clamp(mouthWidth / cheekWidth, 0.18, 0.62),
+    smileCurvature: clamp((mouthCornerY - landmarks.mouthCenter.y) / faceHeight, -0.08, 0.12),
     mouthLevel: clamp((landmarks.faceTop.y - landmarks.mouthCenter.y) / faceHeight, 0.45, 0.9),
     chinLength: clamp(distance(landmarks.mouthCenter, landmarks.chin) / faceHeight, 0.12, 0.5),
     browLevel: clamp((landmarks.faceTop.y - ((landmarks.leftBrow.y + landmarks.rightBrow.y) / 2)) / faceHeight, 0.15, 0.52)
