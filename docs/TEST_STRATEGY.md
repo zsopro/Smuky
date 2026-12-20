@@ -42,3 +42,10 @@ Futtatás: `npm test`.
 - Böngészős elfogadás: több arcpozíciójú, álló/fekvő fotón ellenőrizni kell, hogy a javasolt pontok az arccal együtt mozognak; minden pont kézzel korrigálható marad.
 
 - Szimmetrikus landmark-kiegészítés: egyoldali cue tükrözése, kétoldali cue távolságának átlagolása, hiányzó cue-k esetén sablonos fallback és hibás paraméterek elutasítása.
+
+
+## Smuky karaktervizuál regresszió
+- A face model építsen külön hajtömeget/frufrut, szemet, szemöldököt, orrot, szájat és füleket.
+- A négy jelölt paraméterei maradjanak különbözőek, de mind a négy ugyanazt a füstös testmodult használja.
+- A karakterben ne legyen hagyományos láb vagy cipő; a `smuky-smoke-spirit` teststílus legyen jelen.
+- A fotó kizárólag landmark-bemenet; a generált mesh anyagaiban/UV-jában nem jelenhet meg fotótextúra.
