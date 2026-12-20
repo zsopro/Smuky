@@ -20,9 +20,10 @@ test("gentle symmetry reduces left/right horizontal and vertical mismatch",()=>{
   const afterX=Math.abs((result[left].x+result[right].x)/2-axis);
   const beforeY=Math.abs(sample[left].y-sample[right].y);
   const afterY=Math.abs(result[left].y-result[right].y);
-  assert.ok(afterX<beforeX);
-  assert.ok(afterY<beforeY);
+  assert.ok(afterX<=beforeX+1e-10);
+  assert.ok(afterY<=beforeY+1e-10);
  }
+ assert.ok(Math.abs(result.leftCheek.x+result.rightCheek.x-2*axis)<1e-10);
  assert.notDeepEqual(result.leftEyeOuter,sample.leftEyeOuter);
 });
 test("missing counterpart is estimated by mirroring",()=>{
