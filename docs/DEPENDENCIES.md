@@ -47,3 +47,6 @@ Bemenet/kimenet, publikus interfész, közvetlen függőségek, függő modulok,
 - `src/image/landmark-suggestions.js`: a helyi `analyzeFaceRegion` eredményéből becsült landmarkokat ad; a felhasználó minden pontot kézzel korrigálhat, és nincs külső feldolgozás.
 
 - `src/capture/auto-capture.js`: a capture-guidance döntését stabil képkockákon keresztül szűri; önálló, DOM-mentes állapotgép.
+
+- `src/character/multi-view-face.js`: a front `face-parameters.js` modulra és normalizált, kézzel korrigált oldalprofil-adatra épül. Rendererfüggetlen; becslésként jelöli a hiányzó mélységi információt.
+- `face-mesh.js` a fúziós modellből kapott `headDepth` és `noseProjection3D` értékeket alkalmazza; hiányuk esetén a korábbi front-only geometria változatlanul működik.
