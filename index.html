@@ -69,13 +69,8 @@ footer{max-width:1220px;margin:26px auto;padding:0 24px 32px;color:#7f8eae;font-
  <div><small>Jobb oldalnézeti felvétel · húzd a pontokat</small><div class="profile-wrap" id="rightProfileWrap"><img id="rightProfilePhoto" alt="Jobb oldalnézeti fotó"><div class="profile-dots" id="rightProfileDots"></div></div></div>
 </div>
 <div class="landmark-legend"><span><i class="legend-dot"></i> Szerkeszthető profilpont</span><span>6 pont / oldal · külön mérés</span></div>
-<div class="status" id="profileLandmarkStatus">A fotókon igazítsd a pontokat a homlokhoz, orrhegyhez, orcához, szájhoz, állhoz és fülhöz.</div>\n <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">
-  <label>Orr kiállása <input id="profileNose" type="range" min="0.12" max="0.8" step="0.01" value="0.34"><output id="profileNoseValue">0.34</output></label>
-  <label>Homlok előreívelése <input id="profileForehead" type="range" min="0.12" max="0.8" step="0.01" value="0.28"><output id="profileForeheadValue">0.28</output></label>
-  <label>Áll előreállása <input id="profileChin" type="range" min="0.08" max="0.7" step="0.01" value="0.24"><output id="profileChinValue">0.24</output></label>
-  <label>Orca mélysége <input id="profileCheek" type="range" min="0.12" max="0.8" step="0.01" value="0.42"><output id="profileCheekValue">0.42</output></label>
- </div>
- </div><div class="status" id="fusionStatus">Mélységi profil: becsült alapérték. A fel/le billentett képekből egyelőre nem származtatunk mélységi adatot.</div>
+<div class="status" id="profileLandmarkStatus">A fotókon igazítsd a pontokat a homlokhoz, orrhegyhez, orcához, szájhoz, állhoz és fülhöz.</div>
+ <div class="status" id="fusionStatus">Mélységi profil: becsült alapérték. A fel/le billentett képekből egyelőre nem származtatunk mélységi adatot.</div>
 </div>
 </div>
 </section>
@@ -87,7 +82,7 @@ footer{max-width:1220px;margin:26px auto;padding:0 24px 32px;color:#7f8eae;font-
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { generateFaceVariants } from './src/character/face-variants.js';
-import { fuseMultiViewFace, createFusedGeometryParameters } from './src/character/multi-view-face.js';
+import { fuseMultiViewFace, createFusedGeometryParameters, validateProfile } from './src/character/multi-view-face.js';
 import { createFaceModel } from './src/character/face-mesh.js';
 import { createSmokeBody } from './src/character/smoke-body.js';
 import { applyBilateralSymmetry } from './src/character/face-symmetry.js';
