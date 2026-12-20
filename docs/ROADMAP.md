@@ -90,3 +90,6 @@ A javaslatok továbbra is kézzel ellenőrizendő kezdőpontok; a modul nem áll
 - [x] A szemek szélességének és a szemvonal dőlésének levezetése a javított landmarkokból.
 - [x] A két szemöldök külön magasságeltérésének leképezése a 3D modellre.
 - [ ] Szemhéj- és szemforma-illesztés, orrnyereg és orrcsúcs térbeli formázása.
+
+- [x] Landmark-alapú szemszélesség, szemvonal-dőlés és szemöldök-aszimmetria.
+- [x] Landmark-alapú orrnyereg-/orrcsúcs-geometria és görbített szájvonal első változata (automata anatómiai felismerés nélkül).
