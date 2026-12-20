@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { createFaceMotionTracker } from "../src/capture/face-motion-tracker.js";
 
 const points=Array.from({length:478},()=>({x:.5,y:.5,z:0}));
+points[10]={x:.5,y:.2,z:0};points[152]={x:.5,y:.7,z:0};
+points[234]={x:.3,y:.45,z:0};points[454]={x:.7,y:.45,z:0};
 function result(angle=0){
   const c=Math.cos(angle),s=Math.sin(angle);
   // Column-major rotation around Y.
