@@ -24,8 +24,8 @@ A Smuky elsődleges célja a felismerhető, simított, stilizált 3D karaktergen
 - [x] Kamera leállítása a felvételi folyamat végén és lapelhagyáskor.
 - [x] Előlapi fotó kézi, húzható 16 pontos landmark-korrekciója.
 - [x] Négy különálló simított 3D arcjelölt előnézete és választása.
-- [ ] Automatikus, saját klasszikus CV-alapú arcpont- és fejpozíció-felismerés.
-- [ ] Valós idejű, automatikusan mérhető arc-rész láthatósági állapotok.
+- [~] Első saját klasszikus CV-alapú arcterület- és kontrasztos szem-/szájkörnyéki jelzés (heurisztikus, nem biometrikus landmark).\n- [ ] Megbízható, többféle fény- és bőrtónus mellett működő arcpont- és fejpozíció-felismerés.
+- [~] Élő arcterület-javaslat és középre igazítási visszajelzés.\n- [ ] Valós idejű, automatikusan mérhető, anatómiailag validált arc-rész láthatósági állapotok.
 - [ ] Többnézetes fotók geometriai összeillesztése és a rejtett oldalak becslése.
 - [ ] Képminőség-mérő bekötése az élő felvételi döntésbe.
 
