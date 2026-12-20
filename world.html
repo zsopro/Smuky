@@ -327,7 +327,7 @@ const caveGlow=new THREE.PointLight(0x78edcf,2.2,9);caveGlow.position.set(caveX,
 for(let i=0;i<5;i++){const x=18+i*1.35,z=-29+Math.sin(i*.7)*.4;platform(x,z,'box',{halfWidth:.72,halfDepth:.62},.5+i*.16,wood2);}
 const avatar=new THREE.Group();scene.add(avatar);
 const activeSmukiId=SMUKI_CAST.some(c=>c.id===worldSettings.characterId)?worldSettings.characterId:'bubi';
-const spirit=createSmuki(THREE,activeSmukiId);avatar.add(spirit);avatar.scale.setScalar(.72);
+const spirit=createSmuki(THREE,activeSmukiId),characterRig=new THREE.Group();characterRig.position.y=2.03;characterRig.add(spirit);avatar.add(characterRig);avatar.scale.setScalar(.72);
 avatar.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
 const spawn={x:0,z:17};avatar.position.set(spawn.x,groundAt(spawn.x,spawn.z),spawn.z);
 const keys=new Set();addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)||e.code==='Space')e.preventDefault();keys.add(k);if(e.code==='Space')keys.add('space');});addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());if(e.code==='Space')keys.delete('space');});
@@ -394,7 +394,7 @@ function move(dt){
   const targetAngle=Math.atan2(moveVX,moveVZ),delta=((targetAngle-avatar.rotation.y+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
   avatar.rotation.y+=delta*(1-Math.exp(-dt*12));
  }
- spirit.rotation.z+=(Math.max(-.12,Math.min(.12,-side*.045+(swimming?-.035:0)))-spirit.rotation.z)*(1-Math.exp(-dt*6));
+ characterRig.rotation.z+=(Math.max(-.12,Math.min(.12,-side*.045+(swimming?-.035:0)))-characterRig.rotation.z)*(1-Math.exp(-dt*6));
  if(running&&onGround&&pathKindAt(x,z)==='sand'){dustClock-=dt;if(dustClock<=0){emitDust();dustClock=.065;}}else dustClock=0;
  if(avatar.position.y< -8||Math.hypot(avatar.position.x,avatar.position.z)>65){if(fallLock<=0)respawn();}
  fallLock=Math.max(0,fallLock-dt);
