@@ -64,6 +64,43 @@ function smokeMaterial(T,color,opacity,seed){
   transparent:true,depthWrite:false,side:T.DoubleSide
  });
 }
+
+function createSmokeSpine(T,color,seed){
+ const rings=28,segments=16,positions=[],uvs=[],indices=[];
+ for(let j=0;j<=rings;j++){
+  const v=j/rings,y=-.34-v*1.66,radius=.285*Math.pow(1-v,.82)+.018;
+  const bend=Math.sin(v*5.2+seed)*.07*v;
+  for(let i=0;i<=segments;i++){
+   const a=i/segments*Math.PI*2;
+   positions.push(Math.cos(a)*radius+bend,y,Math.sin(a)*radius);
+   uvs.push(i/segments,v);
+   if(j<rings&&i<segments){const n=j*(segments+1)+i;indices.push(n,n+segments+1,n+1,n+1,n+segments+1,n+segments+2);}
+  }
+ }
+ const geometry=new T.BufferGeometry();
+ geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
+ geometry.setAttribute("uv",new T.Float32BufferAttribute(uvs,2));
+ geometry.setIndex(indices);geometry.computeVertexNormals();
+ const material=new T.ShaderMaterial({
+  uniforms:{uColor:{value:new T.Color(color)},uTime:{value:0},uSeed:{value:seed},uOpacity:{value:.38}},
+  vertexShader:`
+   varying vec2 vUv;uniform float uTime;uniform float uSeed;
+   void main(){vUv=uv;vec3 p=position;float envelope=1.0-vUv.y;
+    p.x+=sin(vUv.y*8.0+uTime*1.8+uSeed)*.035*envelope;
+    p.z+=cos(vUv.y*6.0-uTime*1.5+uSeed)*.025*envelope;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);
+   }`,
+  fragmentShader:`
+   varying vec2 vUv;uniform vec3 uColor;uniform float uTime;uniform float uSeed;uniform float uOpacity;
+   float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+   float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+   void main(){float n=noise(vec2(vUv.x*9.0+uSeed,vUv.y*15.0-uTime*.5));float ends=smoothstep(0.0,.13,vUv.y)*(1.0-smoothstep(.78,1.0,vUv.y));float alpha=uOpacity*ends*(.35+n*.65);if(alpha<.018)discard;gl_FragColor=vec4(uColor*(.82+n*.25),alpha);}
+  `,
+  transparent:true,depthWrite:false,side:T.DoubleSide
+ });
+ const mesh=new T.Mesh(geometry,material);mesh.name="continuous-smoke-spine";return {mesh,material};
+}
+
 export function createSmuki(T,input){
  const s=typeof input==="string"?SMUKI_CAST.find(v=>v.id===input):input;if(!s)throw Error("Unknown Smuki");
  const profile=SMOKE_PROFILES[s.smokeStyle]||SMOKE_PROFILES.curl;
@@ -91,7 +128,7 @@ export function createSmuki(T,input){
  if(s.accessory==="wizard"){const a=new T.Mesh(new T.ConeGeometry(.28,.5,24),m.hair);a.position.set(0,.98,0);head.add(a);const brim=new T.Mesh(new T.CylinderGeometry(.31,.31,.045,24),m.accent);brim.position.y=.74;head.add(brim);}
  if(s.accessory==="stars"){for(let i=0;i<7;i++){const a=i*2.399,o=new T.Mesh(new T.IcosahedronGeometry(.05,0),m.accent);o.position.set(Math.cos(a)*.45,.2+Math.sin(a)*.45,.4);head.add(o);}}
  // Smoke is one continuous lower-body volume: its upper puffs overlap the torso.
- const smoke=new T.Group();smoke.name="signature-smoke-"+profile.style;root.add(smoke);const clouds=[];
+ const smoke=new T.Group();smoke.name="signature-smoke-"+profile.style;root.add(smoke);const spine=createSmokeSpine(T,s.smoke,SMUKI_CAST.findIndex(v=>v.id===s.id)*1.91);smoke.add(spine.mesh);const clouds=[];
  for(let i=0;i<SMOKE_RENDER_CONFIG.cloudCount;i++){const u=i/18,r=.46*(1-u*.72),material=smokeMaterial(T,s.smoke,i%3===0?.34:.66,i*.731+SMUKI_CAST.findIndex(v=>v.id===s.id)*2.17),p=puff(T,smoke,material,0,-.43-u*1.52,0,r*(.86+(i%3)*.1),r*.78,r*.72);clouds.push({p,material,u,r,phase:i*1.43,base:-.43-u*1.52});}
  const wisps=[];for(let i=0;i<SMOKE_RENDER_CONFIG.wispCount;i++){const material=smokeMaterial(T,s.smoke,.3,13+i*2.31),p=puff(T,smoke,material,0,-1.15-i*.12,0,.13,.32,.12);wisps.push({p,material,phase:i*1.57});}
  const torso=puff(T,root,m.accent,0,-.57,.01,.27,.3,.22);
@@ -104,7 +141,7 @@ export function createSmuki(T,input){
   smile.visible=happy||mood==="idle";frown.visible=sad||angry;open.visible=surprised;tongue.visible=happy;
   open.scale.set(surprised?.09:.075,surprised?.11:.02,.025);
   const speed=profile.speed*(happy?1.18:angry?1.35:surprised?1.25:sad?.58:1);
-  const energy=profile.energy*(happy?1.18:angry?1.35:surprised?1.25:sad?.58:1);
+  const energy=profile.energy*(happy?1.18:angry?1.35:surprised?1.25:sad?.58:1);spine.material.uniforms.uTime.value=t*speed;spine.material.uniforms.uOpacity.value=.34*energy;
   clouds.forEach(({p,material,u,r,phase,base},i)=>{
    const w=t*speed,spread=profile.spread,angle=w*1.35+phase+u*2.8;
    let x=0,z=0,y=base;
@@ -128,5 +165,5 @@ export function createSmuki(T,input){
   root.position.y=Math.sin(t*2.2+s.id.length)*.035+(happy?Math.max(0,Math.sin(t*5))*.07:0)-(sad?.045:0);
   root.scale.setScalar(surprised?1+Math.max(0,Math.sin(t*5))*.035:1);
  };
- root.userData.smokeStyle=profile.style;root.userData.update(0);return root;
+ root.userData.smokeStyle=profile.style;root.userData.smokeSpine=spine.mesh;root.userData.update(0);return root;
 }
