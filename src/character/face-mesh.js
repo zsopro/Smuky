@@ -24,7 +24,7 @@ export function createFaceGeometry(THREE, parameters, segments = 48) {
       const cheekBoost = 0.055 * Math.exp(-Math.pow((vertical + 0.08) / 0.22, 2));
       const jawTaper = vertical < -0.2 ? 1 - Math.abs(vertical + 0.2) * 0.32 : 1;
       const rx = width * (taper + cheekBoost) * jawTaper;
-      const zDepth = 0.52 * (1 - 0.12 * Math.abs(vertical));
+      const zDepth = 0.52 * (parameters.headDepth ?? 1) * (1 - 0.12 * Math.abs(vertical));
       positions.push(Math.sin(angle) * rx, vertical * height * 0.5, Math.cos(angle) * zDepth);
       uvs.push(u, 1 - v);
     }
@@ -102,13 +102,13 @@ export function createFaceModel(THREE, parameters, materials = {}, segments = 48
     clamp(faceWidth * p.noseWidth * 0.72, 0.065, 0.15),
     clamp(faceHeight * p.noseLength * 0.72, 0.07, 0.19),
     0.12
-  ), skin, [0, noseY, 0.59]);
+  ), skin, [0, noseY, 0.59 + (p.noseProjection3D ?? 0.42) * 0.12]);
 
   const mouthY = faceHeight * (0.5 - p.mouthLevel);
   const mouthW = clamp(faceWidth * p.mouthWidth * 0.72, 0.13, 0.29);
   addPart(THREE, group, new THREE.BoxGeometry(mouthW, 0.045, 0.035), mouth, [0, mouthY, 0.535]);
 
-  group.userData.faceParameters = { ...p };
+  group.userData.faceParameters = { ...p };\n  group.userData.geometrySource = p.noseProjection3D === undefined ? "front-only-estimate" : "front-plus-side-profile";
   group.userData.faceStyle = "smooth-cartoon";
   return group;
 }
