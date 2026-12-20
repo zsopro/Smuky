@@ -49,3 +49,5 @@ Futtatás: `npm test`.
 - A négy jelölt paraméterei maradjanak különbözőek, de mind a négy ugyanazt a füstös testmodult használja.
 - A karakterben ne legyen hagyományos láb vagy cipő; a `smuky-smoke-spirit` teststílus legyen jelen.
 - A fotó kizárólag landmark-bemenet; a generált mesh anyagaiban/UV-jában nem jelenhet meg fotótextúra.
+
+- Geometriai regresszió: a szemkülső pontok módosítása változtassa a szemszélességet; a két szem magasságkülönbsége változtassa a szemvonal dőlését; a szemöldökpontok eltérése változtassa az aszimmetriát.
