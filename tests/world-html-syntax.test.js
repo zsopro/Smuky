@@ -10,7 +10,7 @@ test("Zöldsziget browser module is syntactically valid JavaScript",()=>{
  const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
  const match=html.match(/<script\s+type="module">([\s\S]*?)<\/script>/i);
  assert.ok(match,"world.html must contain its module script");
- for(const feature of ["function buildHideout","function fallenLog","function pathKindAt","function emitDust","cobbleMat","foliageMotion","spirit.userData.setMotionState"]){
+ for(const feature of ["function buildHideout","function fallenLog","function pathKindAt","function emitDust","cobbleMat","foliageMotion","spirit.userData.setMotionState","state:'wander'","a.state='flee'","a.state='approach_water'","a.state='drinking'","function nearestRiverBank"]){
   assert.ok(html.includes(feature),`world.html must include ${feature}`);
  }
  const dir=mkdtempSync(join(tmpdir(),"smuky-world-"));
@@ -50,4 +50,9 @@ test("player movement resolves collisions in small axis-separated steps",()=>{
  assert.ok(html.includes("if(!blocked(tryX,avatar.position.z,avatar.position.y))"));
  assert.ok(html.includes("if(!blocked(avatar.position.x,tryZ,avatar.position.y))"));
  assert.ok(html.includes("const rocksHit=rockColliders.some"));
+});
+
+test("wildlife has wander, flee and riverbank drinking behavior",()=>{
+ const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
+ for(const feature of ["state:'wander'","a.state='flee'","a.state='approach_water'","a.state='drinking'","function nearestRiverBank","playerDistance<6.2"])assert.ok(html.includes(feature),`wildlife behavior must include ${feature}`);
 });

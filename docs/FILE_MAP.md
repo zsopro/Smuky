@@ -73,3 +73,5 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 | `world.html` | Részlépéses, tengelyenkénti ütközésfeloldás és tóparti szikla-colliderek | Fizikai finomítás |
 
 - `src/character/face-parameters.js` – a landmarkokból a szemek szélességét, szemvonalának dőlését és a szemöldökök kétoldali eltérését is kiszámítja.
+
+| `world.html` | Szarvasok és nyulak barangolás/menekülés/vízparti ivás viselkedésállapotai | Élővilág AI prototípus |
