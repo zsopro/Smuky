@@ -211,11 +211,11 @@ function buildHouse(x,z,scale=1,style='cottage'){
  for(const side of [-1,1])addWall(x+side*w/2,upperY,z,t,h,d,wallMat);
  // Simple paired roof planes meet at a ridge and overlap the upper walls by a full eave.
  for(const side of [-1,1]){
-  const panel=box(x+side*2.12*scale,base+6.72*scale,z,4.85*scale,.28*scale,8.35*scale,roofMat);
+  const panel=box(x+side*2.12*scale,base+7.0*scale,z,4.85*scale,.28*scale,8.35*scale,roofMat);
   panel.rotation.z=side*.43;
  }
  // Ridge cap closes the roof seam; porch is attached to the same house origin.
- box(x,base+7.58*scale,z, .22*scale,.2*scale,8.5*scale,wood);
+ box(x,base+8.0*scale,z,.3*scale,.24*scale,8.5*scale,roofMat);
  box(x,base+.92*scale,z+d/2+.2*scale,1.45*scale,1.8*scale,.14*scale,wood);
  for(const side of [-1,1])cylinder(x+side*2.7*scale,base+.7*scale,z+d/2+.55*scale,.08*scale,.08*scale,1.4*scale,wood,8);
  return {x,z,base,scale,style};
@@ -328,7 +328,7 @@ const caveGlow=new THREE.PointLight(0x78edcf,2.2,9);caveGlow.position.set(caveX,
 for(let i=0;i<5;i++){const x=18+i*1.35,z=-29+Math.sin(i*.7)*.4;platform(x,z,'box',{halfWidth:.72,halfDepth:.62},.5+i*.16,wood2);}
 const avatar=new THREE.Group();scene.add(avatar);
 const activeSmukiId=SMUKI_CAST.some(c=>c.id===worldSettings.characterId)?worldSettings.characterId:'bubi';
-const spirit=createSmuki(THREE,activeSmukiId),characterRig=new THREE.Group();characterRig.position.y=2.03;characterRig.add(spirit);avatar.add(characterRig);avatar.scale.setScalar(.72);
+const spirit=createSmuki(THREE,activeSmukiId),characterRig=new THREE.Group();characterRig.position.y=2.03;characterRig.add(spirit);avatar.add(characterRig);avatar.scale.setScalar(.72);spirit.name='smuky-character-root';
 avatar.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
 const spawn={x:0,z:17};avatar.position.set(spawn.x,groundAt(spawn.x,spawn.z),spawn.z);
 const keys=new Set();addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)||e.code==='Space')e.preventDefault();keys.add(k);if(e.code==='Space')keys.add('space');});addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());if(e.code==='Space')keys.delete('space');});
@@ -337,9 +337,9 @@ let yaw=0,pitch=.48,zoom=8,drag=null,vy=0,onGround=true,score=0,fallLock=0,moveV
 const joystick=document.querySelector('#joystick'),stick=document.querySelector('#stick');let stickPointer=null,stickOrigin={x:0,y:0};
 function updateStick(e){const dx=e.clientX-stickOrigin.x,dy=e.clientY-stickOrigin.y,max=46,len=Math.hypot(dx,dy),scale=len>max?max/len:1;stickInput.x=dx*scale/max;stickInput.y=-dy*scale/max;stick.style.transform='translate3d('+dx*scale+'px,'+dy*scale+'px,0)';}
 function releaseStick(e){if(e&&stickPointer!==null&&e.pointerId!==stickPointer)return;stickPointer=null;stickInput.x=0;stickInput.y=0;joystick.style.display='none';stick.style.transform='translate3d(0,0,0)';}
-renderer.domElement.addEventListener('pointerdown',e=>{if(stickPointer!==null)return;const inMoveZone=e.clientX<innerWidth*.5&&e.clientY>innerHeight*.5;if(inMoveZone){e.preventDefault();stickPointer=e.pointerId;stickOrigin={x:e.clientX,y:e.clientY};joystick.style.left=e.clientX+'px';joystick.style.top=e.clientY+'px';joystick.style.display='block';renderer.domElement.setPointerCapture(e.pointerId);updateStick(e);}else if(e.pointerType==='mouse'||e.clientX>=innerWidth*.5){drag={x:e.clientX,y:e.clientY,id:e.pointerId};renderer.domElement.setPointerCapture(e.pointerId);}});
+let cameraPointer=null;renderer.domElement.style.touchAction='none';renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.pointerType==='pen'){const lower=e.clientY>=innerHeight*.5,moveZone=e.clientX<innerWidth*.5&&lower,cameraZone=e.clientX>=innerWidth*.5&&lower;if(moveZone&&stickPointer===null){e.preventDefault();stickPointer=e.pointerId;stickOrigin={x:e.clientX,y:e.clientY};joystick.style.left=e.clientX+'px';joystick.style.top=e.clientY+'px';joystick.style.display='block';renderer.domElement.setPointerCapture(e.pointerId);updateStick(e);return;}if(cameraZone&&cameraPointer===null){e.preventDefault();cameraPointer=e.pointerId;drag={x:e.clientX,y:e.clientY,id:e.pointerId};renderer.domElement.setPointerCapture(e.pointerId);return;}}else if(drag===null){drag={x:e.clientX,y:e.clientY,id:e.pointerId};renderer.domElement.setPointerCapture(e.pointerId);}});
 renderer.domElement.addEventListener('pointermove',e=>{if(stickPointer===e.pointerId){e.preventDefault();updateStick(e);}else if(drag&&drag.id===e.pointerId){yaw-=(e.clientX-drag.x)*.0065;pitch=THREE.MathUtils.clamp(pitch+(e.clientY-drag.y)*.0055,-.12,1.12);drag={x:e.clientX,y:e.clientY,id:e.pointerId};}},{passive:false});
-addEventListener('pointerup',e=>{if(drag&&drag.id===e.pointerId)drag=null;releaseStick(e);});addEventListener('pointercancel',e=>{if(drag&&drag.id===e.pointerId)drag=null;releaseStick(e);});
+const finishPointer=e=>{if(drag&&drag.id===e.pointerId){drag=null;if(cameraPointer===e.pointerId)cameraPointer=null;}releaseStick(e);};addEventListener('pointerup',finishPointer);addEventListener('pointercancel',finishPointer);addEventListener('lostpointercapture',finishPointer);
 renderer.domElement.addEventListener('wheel',e=>{zoom=THREE.MathUtils.clamp(zoom+e.deltaY*.008,4.8,15);},{passive:true});
 
 const orbPositions=[[-8,-3],[-14,-8],[-20,2],[-7,-14],[5,-9],[12,-21],[23,4],[28,-14],[-30,15],[22,-30]];
@@ -382,13 +382,14 @@ function respawn(){avatar.position.set(spawn.x,groundAt(spawn.x,spawn.z),spawn.z
 function move(dt){
  if(keys.has('e')){keys.delete('e');if(isHidden){isHidden=false;avatar.visible=true;activeHideout=null;message.textContent='Előbújtál a búvóhelyről.';}else{const nearest=hideoutCandidates.map(h=>({...h,d:Math.hypot(avatar.position.x-h.x,avatar.position.z-h.z)})).filter(h=>(hideoutConfig()[h.id]?.enabled!==false)).sort((a,b)=>a.d-b.d)[0];if(nearest&&nearest.d<4.2){isHidden=true;activeHideout=nearest;avatar.visible=false;message.textContent='Elrejtőztél: '+nearest.label+'. Nyomd meg az E gombot az előbújáshoz.';}}}
  if(isHidden){moveVX=0;moveVZ=0;return;}
- const water=waterInfo(avatar.position.x,avatar.position.z),inWater=!!water;swimming=inWater&&water.depth>.28;const wading=inWater&&!swimming;
- const keyForward=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown')),keySide=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),forward=THREE.MathUtils.clamp(keyForward-stickInput.y,-1,1),side=THREE.MathUtils.clamp(keySide+stickInput.x,-1,1),len=Math.hypot(forward,side)||1,speed=(keys.has('shift')?8.3:5.1)*(swimming?.62:wading?.78:1);
+ const movementWater=waterInfo(avatar.position.x,avatar.position.z),movementSwimming=!!movementWater&&movementWater.depth>.28,movementWading=!!movementWater&&!movementSwimming;
+ const keyForward=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown')),keySide=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),forward=THREE.MathUtils.clamp(keyForward-stickInput.y,-1,1),side=THREE.MathUtils.clamp(keySide+stickInput.x,-1,1),len=Math.hypot(forward,side)||1,speed=(keys.has('shift')?8.3:5.1)*(movementSwimming?.62:movementWading?.78:1);
  const targetX=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed/len,targetZ=(Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed/len,blend=1-Math.exp(-dt*10);
- moveVX+=(targetX-moveVX)*blend;moveVZ+=(targetZ-moveVZ)*blend;if(swimming&&water.kind==='river'){moveVX+=water.flowX*.62*dt;moveVZ+=water.flowZ*.62*dt;}
+ moveVX+=(targetX-moveVX)*blend;moveVZ+=(targetZ-moveVZ)*blend;if(movementSwimming&&movementWater.kind==='river'){moveVX+=movementWater.flowX*.62*dt;moveVZ+=movementWater.flowZ*.62*dt;}
  const dx=moveVX*dt,dz=moveVZ*dt,travel=Math.max(Math.abs(dx),Math.abs(dz)),steps=Math.max(1,Math.ceil(travel/.2)),stepX=dx/steps,stepZ=dz/steps;
  for(let i=0;i<steps;i++){const tryX=avatar.position.x+stepX;if(!blocked(tryX,avatar.position.z,avatar.position.y))avatar.position.x=tryX;else moveVX=0;const tryZ=avatar.position.z+stepZ;if(!blocked(avatar.position.x,tryZ,avatar.position.y))avatar.position.z=tryZ;else moveVZ=0;}
- const x=avatar.position.x,z=avatar.position.z,ground=groundAt(x,z),actualSpeed=Math.hypot(moveVX,moveVZ),running=!swimming&&keys.has('shift')&&actualSpeed>6.2;
+ const x=avatar.position.x,z=avatar.position.z,ground=groundAt(x,z),water=waterInfo(x,z),inWater=!!water;swimming=inWater&&water.depth>.28;const wading=inWater&&!swimming,actualSpeed=Math.hypot(moveVX,moveVZ),running=!swimming&&keys.has('shift')&&actualSpeed>6.2;
+ if(!swimming&&avatar.position.y<ground){avatar.position.y=ground;vy=0;onGround=true;}
  if((keys.has('space')||keys.has(' '))&&swimming&&swimKick<=0){swimKick=.55;emitWaterSplash(x,water.surface,z,1.05);playWaterSound(.8);}else if((keys.has('space')||keys.has(' '))&&onGround){vy=8.5;onGround=false;}swimKick=Math.max(0,swimKick-dt);
  const previous=avatar.position.y;
  if(swimming){const swimBase=water.surface-.48-water.depth*.52+swimKick*1.05;avatar.position.y+=(swimBase-avatar.position.y)*(1-Math.exp(-dt*4.5));vy=0;onGround=false;}else{vy-=19*dt;const next=previous+vy*dt;const landing=findLandingHeight(x,z,previous,next,vy,platforms,ground);if(landing!==null){avatar.position.y=landing;vy=0;onGround=true;}else{avatar.position.y=next;onGround=false;}}
