@@ -44,4 +44,10 @@ test("building window glazing is opaque and double sided", () => {
   assert.match(html, /material\.side=THREE\.DoubleSide/);
 });
 
-test("player movement resolves collisions in small axis-separated steps",()=>{\n const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");\n assert.ok(html.includes("Math.ceil(travel/.2)"));\n assert.ok(html.includes("if(!blocked(tryX,avatar.position.z,avatar.position.y))"));\n assert.ok(html.includes("if(!blocked(avatar.position.x,tryZ,avatar.position.y))"));\n assert.ok(html.includes("const rocksHit=rockColliders.some"));\n});\n
+test("player movement resolves collisions in small axis-separated steps",()=>{
+ const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
+ assert.ok(html.includes("Math.ceil(travel/.2)"));
+ assert.ok(html.includes("if(!blocked(tryX,avatar.position.z,avatar.position.y))"));
+ assert.ok(html.includes("if(!blocked(avatar.position.x,tryZ,avatar.position.y))"));
+ assert.ok(html.includes("const rocksHit=rockColliders.some"));
+});
