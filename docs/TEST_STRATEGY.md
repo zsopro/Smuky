@@ -39,3 +39,5 @@ Futtatás: `npm test`.
 
 - Füstlény-test: felsőtest és két kéz jelenléte, hagyományos lábak hiánya, füstpuffok és animációs állapot véges/determinisztikus működése.
 - Arcszimmetria: a párok középvonalra tükrözése, enyhe korrekció, hiányzó ellenoldali pont becslése, hibás blend érték elutasítása.
+
+- Landmark-javaslat: arcterületbe helyezett 16 pont, erős szem-/szájkörnyéki cue-k felhasználása, hiányzó arcterület elutasítása.
