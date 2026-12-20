@@ -66,3 +66,5 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 - `src/character/face-mesh.js` – sűrűbb, simított fejfelület, a mért arányokhoz kötött állkapocs/arcforma, külön hajtömeg és frufru, szemgolyó/írisz/pupilla, szemöldök, orr, száj és fülek. A fotó nem textúra.
 - `src/character/smoke-body.js` – a jóváhagyott lebegő Smuky-test: rövid felsőtest, karok és animálható füstfarok; hagyományos lábak nélkül.
 - `index.html` – négy színpalettával jeleníti meg a geometriai jelölteket a füstös Smuky-testtel.
+
+| `world.html` | Részlépéses, tengelyenkénti ütközésfeloldás és tóparti szikla-colliderek | Fizikai finomítás |
