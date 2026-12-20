@@ -36,3 +36,6 @@ Futtatás: `npm test`.
 - Csak ereszkedéskor lehet platform tetejére érkezni; felfelé haladáskor nincs platformra pattintás.
 - A platform csak a landing sugarán belül fogható meg.
 - Böngészős kézi teszt: WASD/nyilak, ugrás, egér- és érintéses kamera, mobil iránygombok, mind a nyolc fénygömb begyűjtése.
+
+- Füstlény-test: felsőtest és két kéz jelenléte, hagyományos lábak hiánya, füstpuffok és animációs állapot véges/determinisztikus működése.
+- Arcszimmetria: a párok középvonalra tükrözése, enyhe korrekció, hiányzó ellenoldali pont becslése, hibás blend érték elutasítása.
