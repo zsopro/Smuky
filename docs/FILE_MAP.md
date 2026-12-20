@@ -38,3 +38,6 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 | `src/character/face-symmetry.js` | Enyhe kétoldali landmark-szimmetria és hiányzó pont tükrözése | Első változat |
 | `tests/smoke-body.test.js` | Füstlény-test felépítésének és animációjának tesztjei | Új |
 | `tests/face-symmetry.test.js` | Szimmetria-korrekció és tükrözés tesztjei | Új |
+
+| `src/image/landmark-suggestions.js` | Arcterület-javaslatból 16 szerkeszthető landmark kiinduló becslése | Heurisztikus, kézi ellenőrzést igényel |
+| `tests/landmark-suggestions.test.js` | Landmark-javaslatok elhelyezésének és cue-illesztésének tesztjei | Új |
