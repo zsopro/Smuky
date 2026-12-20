@@ -49,6 +49,8 @@ export function createSmokeBody(THREE, materials = {}, options = {}) {
       [puff.sx, 0.88, puff.sz])
   );
 
+  const arms = group.children.filter(part => part.name === "smuky-arm-left" || part.name === "smuky-arm-right");
+  const armRest = arms.map(arm => arm.rotation.z);
   const wisps = [];
   if (THREE.CatmullRomCurve3 && THREE.Vector3 && THREE.TubeGeometry) {
     for (let i = 0; i < 3; i++) {
@@ -69,15 +71,33 @@ export function createSmokeBody(THREE, materials = {}, options = {}) {
   group.userData.hasConventionalLegs = false;
   group.userData.vaporParts = vaporParts;
   group.userData.wisps = wisps;
+  group.userData.arms = arms;
+  let motion = { speed: 0, running: false, airborne: false };
+  group.userData.setMotionState = (state = {}) => {
+    motion = {
+      speed: Number.isFinite(state.speed) ? Math.max(0, Math.min(1, state.speed)) : 0,
+      running: state.running === true,
+      airborne: state.airborne === true
+    };
+  };
   group.userData.update = (time = 0) => {
     const t = Number.isFinite(time) ? time : 0;
+    const activity = motion.running ? 1 : motion.speed;
+    const lift = motion.airborne ? 1.35 : 1;
     vaporParts.forEach((part, index) => {
-      part.position.x = (index % 2 ? 0.035 : -0.025) + Math.sin(t * 1.7 + index * 0.9) * 0.035;
-      part.scale.y = 0.88 + Math.sin(t * 2 + index) * 0.045;
+      const phase = t * (1.7 + activity * 2.8) + index * 0.9;
+      part.position.x = (index % 2 ? 0.035 : -0.025) + Math.sin(phase) * (0.035 + activity * 0.055);
+      part.position.z = Math.cos(phase * 0.72) * (0.018 + activity * 0.035);
+      part.scale.x = (index % 2 ? 1.28 : 1.15) * (1 + activity * 0.09);
+      part.scale.y = (0.88 + Math.sin(t * (2 + activity * 4) + index) * 0.045) * lift;
+    });
+    arms.forEach((arm, index) => {
+      const side = index === 0 ? 1 : -1;
+      arm.rotation.z = armRest[index] + Math.sin(t * (motion.running ? 12 : 5) + index * Math.PI) * activity * 0.22 * side;
     });
     wisps.forEach((part, index) => {
-      part.rotation.y = Math.sin(t * 1.4 + index * 2) * 0.16;
-      part.rotation.z = Math.cos(t * 1.2 + index) * 0.12;
+      part.rotation.y = Math.sin(t * (1.4 + activity * 2) + index * 2) * (0.16 + activity * 0.2);
+      part.rotation.z = Math.cos(t * (1.2 + activity * 2.4) + index) * (0.12 + activity * 0.16);
     });
   };
   return group;

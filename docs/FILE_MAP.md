@@ -53,3 +53,8 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 
 - `src/image/landmark-symmetry.js` – kétoldali arcvonás-jelöltek szimmetrikus kiegészítése az észlelt arcközép körül; nincs külső függőség.
 - `tests/landmark-symmetry.test.js` – egyoldali jelzés tükrözése, kétoldali átlagolás, sablonos visszaesés és hibás bemenet tesztje.
+
+
+| `src/character/smoke-body.js` | Újrahasznosítható füsttest sebesség-, futás- és ugrásfüggő animációja, kar- és pára-mozgás | Bővített, külön tesztelt API |
+| `tests/smoke-body.test.js` | Füsttest mozgásállapot API és animáció regressziós tesztjei | Új |
+| `world.html` | A karakter mozgásállapotának átadása és animált folyami vízgyűrűk | Zöldsziget mozgás/víz iteráció |

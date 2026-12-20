@@ -75,3 +75,10 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - Tíz fénygömb egyenként gyűjthető.
 - Mobil érintőgombokkal irányítható.
 - A világfizika unit tesztjei sikeresek.
+
+
+## Mozgás és vízfelszín – új iteráció
+- A füsttest külön, újrahasznosítható mozgásállapot API-t kap: sebesség, futás és levegőben tartózkodás alapján változik a pára örvénylése, nyúlása és a karok lendülése.
+- A Zöldsziget a játékos tényleges mozgásállapotát továbbítja a füsttestnek; a karakter nem csak egyenletesen lebeg, hanem mozgás közben aktívabb, ugráskor megnyújtott füstöt mutat.
+- A folyó felszínén négy finoman pulzáló, áttetsző vízgyűrű jelenik meg, amelyek a hullámzó vízfelülettel együtt mozognak.
+- Ezek látvány- és animációs elemek; nem jelentenek még vízbe lépést, úszást vagy sodrást.
