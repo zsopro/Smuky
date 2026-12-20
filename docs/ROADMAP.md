@@ -55,3 +55,6 @@ A Smuky elsődleges célja a felismerhető, simított, stilizált 3D karaktergen
 - [ ] Profil, gyűjtemény, mentés és nagyobb világ.
 
 A zöld felvételi státusz jelenleg a nézet kézi rögzítését és felhasználói megerősítését jelenti, nem automatikus arcfelismerést. A roadmap csak a ténylegesen implementált felületi és tesztfunkciókat jelöli késznek.
+
+- [x] Nézetenkénti, konzervatív élő útmutatás középre igazításra, arcméretre, szem- és szájkörnyéki kontrasztokra.
+- [ ] Megbízható yaw/pitch becslés változó fényben és több bőrtónuson; a mostani heurisztika csak javaslat, nem pontos fejpozíció-mérés.
