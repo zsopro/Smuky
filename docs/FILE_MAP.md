@@ -28,3 +28,8 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 
 | `src/capture/capture-guidance.js` | Nézetenkénti középre igazítási, méret- és arcrész-jelzés | Első konzervatív változat |
 | `tests/capture-guidance.test.js` | Front/oldal/fel-le útmutatási állapotok tesztjei | Új |
+
+| world.html | Zöldsziget önálló 3D világdemo, mozgás, kamera, ugrás és gyűjthetők | Első prototípus |
+| src/world/world-physics.js | Terepmagasság, pályahatár és platformra érkezés | Rendererfüggetlen, unit tesztelt |
+| tests/world-physics.test.js | Világmozgás és platformfizika tesztek | Új |
+| docs/GREEN_ISLE_WORLD.md | Világkoncepció, területek, vezérlés és elfogadási kritériumok | Első változat |
