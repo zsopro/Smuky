@@ -76,3 +76,41 @@ A füst tehetetlensége a karakter lassú oldalirányú sodródásából és for
 - A renderkeret továbbra is konfigurálható, de a mobil GPU-terhelést valós készüléken kell mérni.
 
 A füst láthatóságának növelése szándékos vizuális irány, nem „láthatatlanná tétel”. A végleges értéket a karakterstúdióban, világos és sötét háttéren is ellenőrizni kell.
+
+
+## Karaktermozgás és alsó törzsből induló füst
+
+A karakter testének nagyjából felső kétharmada maradjon jól olvasható; a füst a törzs alsó harmadánál induljon. A folytonos füstgerinc kezdőpontja ezért lejjebb került, a test alsó részével átfedve.
+
+### Akcióvezérlés
+A karakter példány `userData.setAction(type, at)` metódussal vezérelhető:
+- `idle`: nyugodt lebegés.
+- `run`: gyorsabb testrezgés, előredőlés és hátranyúló, erősebb füstcsóva.
+- `jump`: egy lendületes ugrás, megnyúló füstgerinccel.
+- `doubleJump`: két egymást követő füstös emelkedési impulzus, a második csúcsa magasabb.
+
+Az `at` paraméter ugyanabban az időalapban értendő, mint az `update(time, mood)` hívás. A játékmenetnek az akció kezdetekor kell meghívnia a `setAction` metódust.
+
+### Mimika
+A szomorú és mérges hangulat külön szájat kapott:
+- szomorú: lefelé forduló száj, befelé/enyhén felfelé emelkedő belső szemöldökrész;
+- mérges: feszes, határozott száj és erősen befelé dőlő szemöldök.
+
+### Füstmozgás
+A futás és ugrás növeli a füst animációs sebességét és intenzitását. Ugráskor a füstgerinc megnyúlik és a gomolyok felfelé sodródnak; futáskor a csóvák hátrafelé húzódnak. A karakter sodródásából és fordulásából származtatott tehetetlenség megmarad.
+
+A jelenlegi mozgás akcióvezérelt prototípus; a játék tényleges input- és fizikai rendszerével való összekötés külön integrációs lépés. Böngészős vizuális és Androidos teljesítményteszt szükséges a végleges elfogadáshoz.
+
+
+## Character studio movement controls
+
+The character studio exposes four action controls for the selected Smuki: idle, run, jump, and double jump. The UI calls `userData.setAction(type, performance.now() / 1000)`; this clock matches the seconds-based timestamp passed to `userData.update(time, mood)` in the animation loop. Selecting a different character resets its action to idle. The double jump uses two distinct lift pulses and a slightly higher peak than the single jump.
+
+These controls are a character-studio demonstration, not yet a full gameplay input/physics system. Browser WebGL visual checks and Android device performance checks are still required.
+
+
+## Smoke motion refinement
+
+The smoke plume was revised after visual review showed a narrow, trembling column rather than soft billowing smoke. The central spine now has substantially lower opacity and slower deformation. Adjacent cloud puffs share a slow buoyant drift with overlapping, low-frequency motion; their scale pulses and rotations are reduced. Detached wisps are broader and drift away gently rather than oscillating rapidly. This aims for a cohesive volumetric plume while preserving character-specific drift and run/jump response.
+
+Visual acceptance still requires checking the deployed WebGL scene at normal playback speed on desktop and Android. The automated test validates source-level motion settings only.

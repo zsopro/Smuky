@@ -31,7 +31,7 @@ main{max-width:1320px;margin:26px auto;padding:0 24px}.intro{margin-bottom:20px}
  <div id="viewport" aria-label="Forgatható 3D Smuki karakter nézet"><div class="hint">Húzd az egeret vagy az ujjad a forgatáshoz · Görgess a nagyításhoz</div></div>
  <div class="controls"><strong>Mozgás és hangulat</strong><div class="control-row" id="moodControls">
   <button class="btn active" data-mood="idle">Lebegés</button><button class="btn" data-mood="happy">Öröm</button><button class="btn" data-mood="sad">Szomorúság</button><button class="btn" data-mood="surprised">Meglepetés</button><button class="btn" data-mood="angry">Harag</button>
- </div><div class="control-row"><button class="btn" id="autoRotate" type="button">Automatikus forgatás: ki</button></div></div>
+ </div><div class="control-row" id="actionControls"><button class="btn active" data-action="idle" type="button">Állás</button><button class="btn" data-action="run" type="button">Futás</button><button class="btn" data-action="jump" type="button">Ugrás</button><button class="btn" data-action="doubleJump" type="button">Dupla ugrás</button></div><div class="control-row"><button class="btn" id="autoRotate" type="button">Automatikus forgatás: ki</button></div></div>
 </section>
 <aside class="side-panel"><h2>Az öt mintakarakter</h2><div class="character-list" id="characterList"></div><div class="info"><strong id="characterDescription">Bubi kerek, barátságos, csillaggal a mellkasán.</strong><p id="motionDescription">Próbáld ki a mimikát és a testbe simuló, gyorsan örvénylő füstöt.</p><span class="tag" id="rarityTag">ALAPKARAKTER</span></div><p class="footer-note">Prototípus: procedurális 3D modellek és shaderes füst. A mobilos teljesítmény eszközönkénti ellenőrzése még szükséges. Nincs fotófeltöltés vagy külső karakterkép.</p></aside>
 </div>
@@ -69,7 +69,7 @@ new ResizeObserver(resize).observe(mount);resize();
 function showCharacter(spec){
  if(current){scene.remove(current);current.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>m.dispose());}});}
  current=createSmuki(THREE,spec);current.position.y=-.12;scene.add(current);
- currentMood='idle';document.querySelectorAll('[data-mood]').forEach(b=>b.classList.toggle('active',b.dataset.mood==='idle'));
+ currentMood='idle';current.userData.setAction('idle',performance.now()/1000);document.querySelectorAll('[data-action]').forEach(b=>b.classList.toggle('active',b.dataset.action==='idle'));document.querySelectorAll('[data-mood]').forEach(b=>b.classList.toggle('active',b.dataset.mood==='idle'));
  document.querySelector('#selectedName').textContent=spec.name;
  document.querySelector('#selectedRole').textContent=spec.role+' · '+spec.group+' karakter';
  document.querySelector('#characterDescription').textContent=currentDescription(spec);
@@ -90,6 +90,12 @@ for(const spec of SMUKI_CAST){
 }
 function select(id){const spec=SMUKI_CAST.find(x=>x.id===id);if(!spec)return;showCharacter(spec);document.querySelectorAll('.character').forEach(b=>b.classList.toggle('active',b.dataset.id===id));}
 document.querySelectorAll('[data-mood]').forEach(button=>button.addEventListener('click',()=>{currentMood=button.dataset.mood;document.querySelectorAll('[data-mood]').forEach(b=>b.classList.toggle('active',b===button));}));
+document.querySelectorAll('[data-action]').forEach(button=>button.addEventListener('click',()=>{
+ const action=button.dataset.action;
+ if(!current?.userData?.setAction)return;
+ current.userData.setAction(action,performance.now()/1000);
+ document.querySelectorAll('[data-action]').forEach(b=>b.classList.toggle('active',b===button));
+}));
 document.querySelector('#autoRotate').addEventListener('click',e=>{autoRotate=!autoRotate;e.currentTarget.textContent='Automatikus forgatás: '+(autoRotate?'be':'ki');controls.autoRotate=autoRotate;controls.autoRotateSpeed=1.15;});
 document.querySelector('#resetView').addEventListener('click',()=>{camera.position.set(0,.15,7.6);controls.target.set(0,-.28,0);controls.update();});
 function animate(ms){requestAnimationFrame(animate);const t=ms/1000,dt=Math.min(.05,(ms-last)/1000||0);last=ms;if(current)current.userData.update(t,currentMood);controls.update();renderer.render(scene,camera);}

@@ -30,3 +30,53 @@ test("procedural smoke renderer keeps a bounded mobile-friendly geometry budget"
   assert.ok(SMOKE_RENDER_CONFIG.smokeVisibility > 1);
   assert.ok(SMOKE_RENDER_CONFIG.inertia > 0 && SMOKE_RENDER_CONFIG.inertia <= 0.25);
 });
+
+test("movement renderer exposes lower-body smoke origin and richer locomotion", async () => {
+  const { SMOKE_RENDER_CONFIG } = await import("../src/character/smuki-cast.js");
+  assert.equal(SMOKE_RENDER_CONFIG.continuousSpine, true);
+  assert.ok(SMOKE_RENDER_CONFIG.inertia >= 0.18);
+  const fs = await import("node:fs");
+  const source = fs.readFileSync(new URL("../src/character/smuki-cast.js", import.meta.url), "utf8");
+  assert.match(source, /setAction/);
+  assert.match(source, /doubleJump/);
+  assert.match(source, /sadMouth/);
+  assert.match(source, /angryMouth/);
+  assert.match(source, /jumpPulse/);
+  assert.match(source, /locomotion/);
+});
+
+
+test("movement actions are callable and the character studio exposes all demo controls", async () => {
+  const fs = await import("node:fs");
+  const source = fs.readFileSync(new URL("../src/character/smuki-cast.js", import.meta.url), "utf8");
+  const studio = fs.readFileSync(new URL("../character-studio.html", import.meta.url), "utf8");
+  assert.match(source, /root\.userData\.setAction=\(type,at=0\)/);
+  assert.match(source, /const allowed=\["idle","run","jump","doubleJump"\]/);
+  assert.match(source, /action\.type==="doubleJump"\?1\.4:1\.15/);
+  for (const action of ["idle", "run", "jump", "doubleJump"]) {
+    assert.match(studio, new RegExp('data-action="' + action + '"'));
+  }
+  assert.match(studio, /performance\.now\(\)\/1000/);
+});
+
+
+test("smoke motion uses slow coherent billows rather than high-frequency independent wobble", async () => {
+  const fs = await import("node:fs");
+  const source = fs.readFileSync(new URL("../src/character/smuki-cast.js", import.meta.url), "utf8");
+  assert.match(source, /Coherent buoyant flow/);
+  assert.match(source, /rise=w\*\.34\+u\*2\.4/);
+  assert.match(source, /uTime\*\.42/);
+  assert.match(source, /uTime\*\.38/);
+  assert.ok(source.includes("uOpacity.value=(.045*energy"));
+});
+
+
+test("lower-body smoke wraps around the character in three dimensions", async () => {
+  const fs = await import("node:fs");
+  const source = fs.readFileSync(new URL("../src/character/smuki-cast.js", import.meta.url), "utf8");
+  assert.ok(source.includes("y=-.72-v*1.62"));
+  assert.ok(source.includes("angle=i*2.399963"));
+  assert.ok(source.includes("Math.cos(angle)*radialDrift"));
+  assert.ok(source.includes("Math.sin(angle)*radialDrift"));
+  assert.ok(source.includes("uOpacity.value=(.045*energy"));
+});
