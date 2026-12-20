@@ -64,10 +64,20 @@ export function createFaceModel(THREE,p,materials={},segments=56){
   addPart(THREE,group,new THREE.SphereGeometry(.055,14,10),skin,[side*w*.99,-.015,.075],[.7,.85,.35]);
  }
  const noseY=eyeY-h*clamp(p.noseLength*.78,.035,.16);
- addPart(THREE,group,new THREE.SphereGeometry(1,18,14),skin,[0,noseY,.57],
-  [clamp(w*p.noseWidth*.36,.055,.105),clamp(h*p.noseLength*.42,.055,.105),.09]);
+ const bridgeWidth=clamp(w*(p.noseBridgeWidth??p.noseWidth*.52)*.34,.025,.075);
+ const noseDepth=clamp((p.noseProjection??p.noseLength)*.72,.025,.12);
+ addPart(THREE,group,new THREE.CapsuleGeometry(bridgeWidth*.42,clamp(h*p.noseLength*.48,.035,.13),4,10),skin,
+  [0,noseY+.035,.555],[1,1,noseDepth/.075]);
+ const tipY=noseY-h*(p.noseTipHeight??0)*.35;
+ addPart(THREE,group,new THREE.SphereGeometry(1,18,14),skin,[0,tipY,.58],
+  [clamp(w*p.noseWidth*.34,.045,.095),clamp(h*p.noseLength*.2,.035,.075),clamp(noseDepth,.04,.12)]);
  const mouthY=h*(.5-p.mouthLevel),mouthW=clamp(w*p.mouthWidth*.72,.12,.28);
- addPart(THREE,group,new THREE.CapsuleGeometry(.018,mouthW*.78,3,10),mouth,[0,mouthY,.535],[1,1,1],[0,0,Math.PI/2]);
+ const smile=clamp(p.smileCurvature??0,-.08,.12);
+ // Five small rounded segments form a real geometric smile/frown curve.
+ for(let i=0;i<5;i++){
+  const t=(i-2)/2,x=t*mouthW*.5,y=mouthY-h*smile*(1-t*t);
+  addPart(THREE,group,new THREE.SphereGeometry(1,12,10),mouth,[x,y,.535],[mouthW*.105,.014,.014]);
+ }
  // A subtle lower lip adds depth without painting any part of the source photo.
  addPart(THREE,group,new THREE.SphereGeometry(1,16,10),skin,[0,mouthY-.045,.53],[mouthW*.34,.018,.018]);
  group.userData.faceParameters={...p};group.userData.faceStyle="smuky-smooth-cartoon";return group;
