@@ -1,30 +1,42 @@
-# Architektúra – tervezett felépítés
+# Architektúra – saját algoritmusú karaktergenerátor
+
+## Alapelv
+A Smuky karaktergeneráló motorja nem használ AI/ML-alapú arcfelismerést, generatív modellt vagy külső arcfeldolgozó szolgáltatást. Helyi, determinisztikus képfeldolgozásból, felhasználó által ellenőrizhető arcpontokból és parametrikus geometriából építkezik.
 
 ## Rétegek
-- **Character Core:** technológiafüggetlen karakteradatok, validáció, verziózás.
-- **Image Input:** képbetöltés, méret- és formátumellenőrzés, előfeldolgozás.
-- **Face Identity:** későbbi arcjellemző-megőrzés és AI/rekonstrukció adapter.
-- **Character Builder:** fej, test, ruha és anyagok összeállítása.
-- **Rendering Adapter:** Three.js-alapú böngészős megjelenítés.
-- **Animation:** animációs állapotok és mozgásvezérlés.
+- **Character Core:** technológiafüggetlen, verziózott karakteradatok és validáció.
+- **Capture & Guidance:** kameraengedély, vezetett felvétel, gyors és többnézetes mód.
+- **Image Quality:** helyi fényerő-, kontraszt- és élességmérés; nem azonosít személyt.
+- **Landmark Editor:** arcpontok kézi/vezetett elhelyezése és ellenőrzése.
+- **Face Geometry Engine:** arányok származtatása, négy kontrollált változat és 3D fejgeometria.
+- **Body Engine:** egységes stilizált test, végtagok és kéz.
+- **Appearance Engine:** bőr-, haj-, szemöldök-, ruha- és kiegészítő-anyagok.
+- **Rendering Adapter:** Three.js-alapú megjelenítés.
+- **Animation:** alap karakterállapotok és mozgás.
 - **Persistence:** helyi mentés, verziózás, export/import.
-- **Export Adapter:** későbbi glTF/GLB export.
-- **Demo App:** bemutató felület; nem tartalmazhat játék-specifikus üzleti logikát.
+- **Game Adapter:** a karaktergenerátortól különálló játéklogika.
 
 ## Adatfolyam
-1. Kép kiválasztása.
-2. Helyi ellenőrzés és előkészítés.
-3. Későbbi Face Identity adapter: karakterazonosságot őrző rekonstrukció.
-4. Karakterépítés egységes testtel és variálható ruhával.
-5. 3D megjelenítés.
-6. Helyi mentés vagy export.
+1. Gyors vagy pontos fotózási mód kiválasztása.
+2. Helyi képkészítés és minőségi ellenőrzés.
+3. Arc kivágása/igazítása és arcpontok ellenőrzése.
+4. Normalizált arányok származtatása.
+5. Négy, egymáshoz közeli geometriai jelölt generálása.
+6. Felhasználói kiválasztás és finomhangolás.
+7. 3D fej + egységes test + megjelenés összeállítása.
+8. Helyi mentés vagy export.
+
+## Korlátok
+Egyetlen 2D fotóból a rejtett oldalak és valódi mélységek nem mérhetők közvetlenül. A gyors mód ezért becslést ad; a pontos mód több nézetből dolgozik. Az automatikus, megbízható arcpont-észlelés saját klasszikus képfeldolgozó algoritmust igényel, és amíg ez nincs igazolva, kézi arcpont-ellenőrzés szükséges. A rendszer nem állíthatja, hogy az arcfelismerés már teljesen automatikus.
 
 ## Architektúra-szabályok
 - A Core nem importálhat UI- vagy renderer-kódot.
-- A Demo App csak publikus modulinterfészeket használhat.
-- Külső AI-szolgáltató kizárólag adapteren keresztül kapcsolódhat be.
-- Személyes fotó nem kerülhet naplóba vagy analitikai eseménybe.
-- Adapterhiba kezelhető, érthető állapotot adjon.
+- A Face Geometry Engine nem függhet a játéktól.
+- A képfeldolgozás böngészőben, helyben történik.
+- A fotó nem kerülhet hálózati kérésbe, naplóba vagy analitikába.
+- A bizonytalan mérések confidence/quality jelzést kapnak, és felhasználói ellenőrzést kérnek.
+- Minden geometriai jelölt reprodukálható seed és bemeneti paraméterek mellett.
+- Minden új modulhoz unit és integrációs teszt tartozik.
 
-## Javasolt technológiai irány
-TypeScript + Vite + Three.js; későbbi mobilcsomagolásra Capacitor vizsgálható. Ez javaslat, nem végleges döntés.
+## Technológiai irány
+JavaScript ES modules + Three.js; a Core és a mérési algoritmusok rendererfüggetlenek maradnak. TypeScriptre váltás később külön döntés.
