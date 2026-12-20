@@ -65,3 +65,5 @@ A kamera függőlegesen is dönthető, a mobilos karakterirányítást analóg j
 
 ### Zöldsziget – irányítás és terepfizika
 A bal alsó képernyőnegyedből indítható lebegő, áttetsző joystick, jobb oldali kamerahúzás, asztali WASD/nyilak és egérrel indítható analóg vezérlés. A világ tárgyainak ütközése, fokozatos szigetszéli leesés, süllyesztett tómeder és kifelé néző arcgeometria regressziós tesztekkel védett.
+
+A Zöldsziget lebegő joystickja a bal alsó képernyőnegyed bármely pontjáról indítható.
