@@ -107,3 +107,10 @@ A jelenlegi mozgás akcióvezérelt prototípus; a játék tényleges input- és
 The character studio exposes four action controls for the selected Smuki: idle, run, jump, and double jump. The UI calls `userData.setAction(type, performance.now() / 1000)`; this clock matches the seconds-based timestamp passed to `userData.update(time, mood)` in the animation loop. Selecting a different character resets its action to idle. The double jump uses two distinct lift pulses and a slightly higher peak than the single jump.
 
 These controls are a character-studio demonstration, not yet a full gameplay input/physics system. Browser WebGL visual checks and Android device performance checks are still required.
+
+
+## Smoke motion refinement
+
+The smoke plume was revised after visual review showed a narrow, trembling column rather than soft billowing smoke. The central spine now has substantially lower opacity and slower deformation. Adjacent cloud puffs share a slow buoyant drift with overlapping, low-frequency motion; their scale pulses and rotations are reduced. Detached wisps are broader and drift away gently rather than oscillating rapidly. This aims for a cohesive volumetric plume while preserving character-specific drift and run/jump response.
+
+Visual acceptance still requires checking the deployed WebGL scene at normal playback speed on desktop and Android. The automated test validates source-level motion settings only.
