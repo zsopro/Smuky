@@ -28,6 +28,9 @@ test("world provides vertical orbit camera, touch joystick and only one inn inst
   assert.match(html, /pitch=THREE\.MathUtils\.clamp/);
   assert.match(html, /id="joystick"/);
   assert.match(html, /function updateStick/);
+  assert.ok(html.includes("position:fixed;left:14px;right:14px"));
+  assert.ok(html.includes("stickPointer===e.pointerId"));
+  assert.ok(html.includes("if(stickPointer!==null)return"));
   assert.equal((html.match(/buildHouse\(15,0,1\.05,'inn'\)/g) || []).length, 1);
 });
 test("building window glazing is opaque and double sided", () => {
