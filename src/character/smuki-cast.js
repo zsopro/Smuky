@@ -131,8 +131,8 @@ export function createSmuki(T,input){
  if(s.accessory==="stars"){for(let i=0;i<7;i++){const a=i*2.399,o=new T.Mesh(new T.IcosahedronGeometry(.05,0),m.accent);o.position.set(Math.cos(a)*.45,.2+Math.sin(a)*.45,.4);head.add(o);}}
  // Smoke is one continuous lower-body volume: its upper puffs overlap the torso.
  const smoke=new T.Group();smoke.name="signature-smoke-"+profile.style;root.add(smoke);const spine=createSmokeSpine(T,s.smoke,SMUKI_CAST.findIndex(v=>v.id===s.id)*1.91);smoke.add(spine.mesh);const clouds=[];
- for(let i=0;i<SMOKE_RENDER_CONFIG.cloudCount;i++){const u=i/(SMOKE_RENDER_CONFIG.cloudCount-1),r=.46*(1-u*.72),material=smokeMaterial(T,s.smoke,i%3===0?.34:.66,i*.731+SMUKI_CAST.findIndex(v=>v.id===s.id)*2.17),p=puff(T,smoke,material,0,-.43-u*1.52,0,r*(.86+(i%3)*.1),r*.78,r*.72);clouds.push({p,material,u,r,phase:i*1.43,base:-.43-u*1.52});}
- const wisps=[];for(let i=0;i<SMOKE_RENDER_CONFIG.wispCount;i++){const material=smokeMaterial(T,s.smoke,.36,13+i*2.31),p=puff(T,smoke,material,0,-1.08-(i%6)*.19,0,.105+(i%3)*.025,.29+(i%4)*.045,.095);wisps.push({p,material,phase:i*1.57,branch:i%3});}
+ for(let i=0;i<SMOKE_RENDER_CONFIG.cloudCount;i++){const u=i/(SMOKE_RENDER_CONFIG.cloudCount-1),r=.55*(1-u*.43),material=smokeMaterial(T,s.smoke,i%3===0?.34:.66,i*.731+SMUKI_CAST.findIndex(v=>v.id===s.id)*2.17),p=puff(T,smoke,material,0,-.43-u*1.52,0,r*(.86+(i%3)*.1),r*.78,r*.72);clouds.push({p,material,u,r,phase:i*1.43,base:-.43-u*1.52});}
+ const wisps=[];for(let i=0;i<SMOKE_RENDER_CONFIG.wispCount;i++){const material=smokeMaterial(T,s.smoke,.27,13+i*2.31),p=puff(T,smoke,material,0,-1.08-(i%6)*.19,0,.14+(i%3)*.025,.22+(i%4)*.025,.13);wisps.push({p,material,phase:i*1.57,branch:i%3});}
  const torso=puff(T,root,m.accent,0,-.57,.01,.27,.3,.22);
  // Action timestamps use the same seconds-based clock as update(time, mood).
  let action={type:"idle",startedAt:0};
@@ -170,26 +170,42 @@ export function createSmuki(T,input){
   smoke.position.x=-driftVelocityX*SMOKE_RENDER_CONFIG.inertia;
   smoke.position.z=-driftVelocityZ*SMOKE_RENDER_CONFIG.inertia;
   smoke.rotation.y=-Math.cos(t*.61+s.id.length)*.61*.13*SMOKE_RENDER_CONFIG.inertia*3.2;
-  spine.material.uniforms.uTime.value=t*speed*locomotion;spine.material.uniforms.uOpacity.value=(.42*energy+jumpPulse*.2+(running?.16:0))*SMOKE_RENDER_CONFIG.smokeVisibility;
+  spine.material.uniforms.uTime.value=t*speed*locomotion;spine.material.uniforms.uOpacity.value=(.13*energy+jumpPulse*.08+(running?.06:0))*SMOKE_RENDER_CONFIG.smokeVisibility;
+  // Coherent buoyant flow: neighboring puffs drift together instead of vibrating independently.
   clouds.forEach(({p,material,u,r,phase,base},i)=>{
-   const w=t*speed*locomotion,spread=profile.spread,angle=w*1.35+phase+u*2.8;
-   let x=0,z=0,y=base+jumpPulse*(.18+u*.3);
-   if(profile.style==="curl"){x=Math.sin(w*1.2+phase)*(.035+u*.2)*energy+Math.sin(w*.55+phase*1.7)*u*.09;y+=Math.sin(w*1.9+phase)*(.035+u*.06)*energy;z=Math.cos(w*.9+phase)*(.035+u*.12);}
-   else if(profile.style==="ribbon"){x=Math.sin(w*.8+u*5)*(.035+u*.18)*energy+Math.sin(w*1.4+phase)*.025;y+=Math.sin(w*1.1+u*4)*(.025+u*.035);z=Math.cos(w*.65+u*4)*(.025+u*.09);}
-   else if(profile.style==="burst"){const burst=Math.max(0,Math.sin(w*2.5+phase));x=Math.sin(w*2.2+phase)*(.045+u*.23)*energy;y+=Math.sin(w*3+phase)*(.025+u*.09)+burst*u*.12;z=Math.cos(w*1.8+phase)*(.04+u*.13); }
-   else if(profile.style==="spiral"){const radius=(.025+u*.2)*spread*energy;x=Math.cos(angle)*radius;z=Math.sin(angle)*radius;y+=Math.sin(angle*1.5)*.045;}
-   else {const orbit=angle*.72+phase*.4,radius=(.04+u*.2)*spread*energy;x=Math.cos(orbit)*radius;z=Math.sin(orbit)*radius;y+=Math.sin(w*.7+phase)*.045;}
-   const pulse=1+Math.sin(w*2+phase)*.1*energy;p.position.set(x,y,z);p.scale.set(r*pulse,r*.78*pulse,r*.72*pulse);p.rotation.z=Math.sin(w+phase)*(.14+u*.28);
-   material.uniforms.uTime.value=t;material.uniforms.uOpacity.value=((i%3===0?.46:.82)*(1-u*.2)+jumpPulse*.12+(running?.12:0))*SMOKE_RENDER_CONFIG.smokeVisibility;
+   const w=t*speed*(running?1.12:1)*(jumping?1.08:1);
+   const rise=w*.34+u*2.4+phase*.045;
+   const broad=Math.sin(rise+profile.spread)*(.045+u*.27)*energy;
+   const cross=Math.sin(rise*.63+1.7+phase*.025)*(.035+u*.19);
+   const curl=Math.sin(rise*.48+phase*.11)*(.025+u*.09);
+   let styleX=0,styleZ=0;
+   if(profile.style==="curl")styleX=Math.sin(rise*.72+u*1.8)*.055;
+   else if(profile.style==="ribbon")styleZ=Math.sin(rise*.58+u*2.1)*.07;
+   else if(profile.style==="burst")styleX=Math.sin(rise*.9+u*2.6)*.09;
+   else if(profile.style==="spiral"){styleX=Math.sin(rise*.52+u*2.2)*.08;styleZ=Math.cos(rise*.52+u*2.2)*.06;}
+   else {styleX=Math.sin(rise*.4+u*2.8)*.065;styleZ=Math.cos(rise*.4+u*2.8)*.06;}
+   const x=broad+curl+styleX+(running?-.12*u:0);
+   const z=cross+styleZ;
+   const y=base+Math.sin(rise*.7+phase*.08)*(.035+u*.055)+jumpPulse*(.14+u*.2);
+   const pulse=1+Math.sin(w*.52+u*2.3+phase*.07)*.045;
+   p.position.set(x,y,z);
+   p.scale.set(r*pulse*(1+u*.12),r*.88*pulse,r*.84*pulse*(1+u*.08));
+   p.rotation.z=Math.sin(rise*.38+phase*.06)*(.08+u*.12);
+   material.uniforms.uTime.value=t*.32+u*.8;
+   material.uniforms.uOpacity.value=((i%3===0?.52:.76)*(1-u*.12)+jumpPulse*.1+(running?.1:0))*SMOKE_RENDER_CONFIG.smokeVisibility;
   });
+  // A few broad, soft wisps peel away from the main plume and slowly dissolve.
   wisps.forEach(({p,material,phase},i)=>{
-   const w=t*speed*locomotion*1.7+phase,side=(profile.style==="ribbon"?Math.sin(w*.65+i*.23)*(.28+i*.018):Math.sin(w+i*.31)*(.17+i*.035)*energy)+(running?-.12:0);
-   p.position.set(side,-.98-(i%6)*.2+Math.cos(w*1.2+i*.4)*(.16+i*.012),profile.style==="spiral"?Math.cos(w+i*.5)*(.14+i*.018):Math.sin(w*.8+i*.27)*(.1+i*.012));
-   p.rotation.z=profile.style==="spiral"?w*.7:Math.sin(w)*.9;
-   p.scale.set(.085+Math.abs(Math.sin(w))*(.12+i*.006),.19+Math.abs(Math.cos(w*1.3))*(.2+i*.012),.085+i*.004);
-   material.uniforms.uTime.value=t;material.uniforms.uOpacity.value=(.28+Math.max(0,Math.sin(w))*.32+jumpPulse*.2+(running?.18:0))*SMOKE_RENDER_CONFIG.smokeVisibility;
+   const w=t*speed*.42+phase*.18;
+   const side=Math.sin(w*.55+i*.31)*(.18+i*.012)+(running?-.2:0);
+   const lift=Math.cos(w*.42+i*.23)*(.08+i*.008);
+   p.position.set(side,-.92-(i%6)*.2+lift,Math.sin(w*.48+i*.27)*(.13+i*.009));
+   p.rotation.z=Math.sin(w*.34+i*.2)*.42;
+   p.scale.set(.12+Math.abs(Math.sin(w*.3+i*.2))*(.13+i*.004),.16+Math.abs(Math.cos(w*.27+i*.3))*(.12+i*.008),.12+i*.004);
+   material.uniforms.uTime.value=t*.28;
+   material.uniforms.uOpacity.value=(.18+Math.max(0,Math.sin(w*.32+i*.15))*.16+jumpPulse*.12+(running?.12:0))*SMOKE_RENDER_CONFIG.smokeVisibility;
   });
-  smoke.rotation.z=profile.style==="spiral"?Math.sin(t*speed)*.13:Math.sin(t*speed*.8)*.08*energy;
+  smoke.rotation.z=profile.style==="spiral"?Math.sin(t*speed*.28)*.055:Math.sin(t*speed*.22)*.025*energy;
   torso.scale.y=happy?1+Math.max(0,Math.sin(t*6))*.12:1;
   root.position.y=Math.sin(t*2.2+s.id.length)*.035+(happy?Math.max(0,Math.sin(t*5))*.07:0)-(sad?.045:0)+jumpHeight+(running?Math.abs(runPulse)*.035:0);
   root.rotation.z=Math.sin(t*2.2+s.id.length)*.025+(running?Math.sin(t*17)*.055:0)+(jumping?-jumpPulse*.08:0);
