@@ -1,42 +1,37 @@
 # Architektúra – saját algoritmusú karaktergenerátor
 
 ## Alapelv
-A Smuky karaktergeneráló motorja nem használ AI/ML-alapú arcfelismerést, generatív modellt vagy külső arcfeldolgozó szolgáltatást. Helyi, determinisztikus képfeldolgozásból, felhasználó által ellenőrizhető arcpontokból és parametrikus geometriából építkezik.
+A Smuky karaktergeneráló motorja nem használ AI/ML-alapú arcfelismerést vagy külső arcfeldolgozó szolgáltatást. Helyi képfeldolgozásból, felhasználó által ellenőrizhető arcpontokból és parametrikus geometriából építkezik.
 
 ## Rétegek
-- **Character Core:** technológiafüggetlen, verziózott karakteradatok és validáció.
-- **Capture & Guidance:** kameraengedély, vezetett felvétel, gyors és többnézetes mód.
+- **Capture & Guidance:** kameraengedély, előlapi/hátlapi kamera váltás, öt irányított felvétel és helyi képrögzítés.
+- **Capture Session:** a felvételi lépések állapotgépe; narancssárga/zöld állapotot ad.
+- **Landmark Editor:** 16 kézzel mozgatható pont a frontális képen.
 - **Image Quality:** helyi fényerő-, kontraszt- és élességmérés; nem azonosít személyt.
-- **Landmark Editor:** arcpontok kézi/vezetett elhelyezése és ellenőrzése.
 - **Face Geometry Engine:** arányok származtatása, négy kontrollált változat és 3D fejgeometria.
-- **Body Engine:** egységes stilizált test, végtagok és kéz.
-- **Appearance Engine:** bőr-, haj-, szemöldök-, ruha- és kiegészítő-anyagok.
+- **Body / Appearance:** első egyszerű test és cserélhető anyagok.
 - **Rendering Adapter:** Three.js-alapú megjelenítés.
-- **Animation:** alap karakterállapotok és mozgás.
-- **Persistence:** helyi mentés, verziózás, export/import.
-- **Game Adapter:** a karaktergenerátortól különálló játéklogika.
+- **Persistence / Game Adapter:** későbbi helyi mentés és a játéktól független karakter API.
 
 ## Adatfolyam
-1. Gyors vagy pontos fotózási mód kiválasztása.
-2. Helyi képkészítés és minőségi ellenőrzés.
-3. Arc kivágása/igazítása és arcpontok ellenőrzése.
-4. Normalizált arányok származtatása.
-5. Négy, egymáshoz közeli geometriai jelölt generálása.
-6. Felhasználói kiválasztás és finomhangolás.
-7. 3D fej + egységes test + megjelenés összeállítása.
-8. Helyi mentés vagy export.
+1. A felhasználó explicit gombnyomással kameraengedélyt kér.
+2. Szelfi módban elindul a kamera; váltható a másik elérhető kamera.
+3. A felület öt nézetet kér: front, bal, jobb, enyhén fel és le.
+4. A felhasználó minden nézetet kézzel rögzít és megerősít.
+5. A frontfotón 16 landmarkot kézzel pontosít.
+6. A geometriai motor négy eltérő paraméterezésű arcot épít.
+7. A felhasználó kiválaszt egy jelöltet.
+
+## Státuszjelentés jelentése
+A narancssárga azt jelenti, hogy az adott nézet még nincs rögzítve. A zöld azt jelenti, hogy a felhasználó az adott nézetet elkészítette és megerősítette. Ez nem automatikus arcrész-észlelés. A kamera irányára vonatkozó instrukciót a felvételi lépés adja; a fejpozíció automatikus becslése még nincs kész.
 
 ## Korlátok
-Egyetlen 2D fotóból a rejtett oldalak és valódi mélységek nem mérhetők közvetlenül. A gyors mód ezért becslést ad; a pontos mód több nézetből dolgozik. Az automatikus, megbízható arcpont-észlelés saját klasszikus képfeldolgozó algoritmust igényel, és amíg ez nincs igazolva, kézi arcpont-ellenőrzés szükséges. A rendszer nem állíthatja, hogy az arcfelismerés már teljesen automatikus.
+Egyetlen 2D fotóból a rejtett oldalak és valódi mélységek nem mérhetők közvetlenül. A többnézetes képek jelenleg külön felvételek, még nem olvadnak össze térbeli rekonstrukcióvá. A 16 landmark kezdőpozíciója sablon; generálás előtt kézi igazítás szükséges. Az automatikus arcpont-észlelés saját klasszikus képfeldolgozó algoritmust igényel.
 
 ## Architektúra-szabályok
-- A Core nem importálhat UI- vagy renderer-kódot.
-- A Face Geometry Engine nem függhet a játéktól.
+- A geometriai Core nem importálhat UI- vagy renderer-kódot.
 - A képfeldolgozás böngészőben, helyben történik.
 - A fotó nem kerülhet hálózati kérésbe, naplóba vagy analitikába.
-- A bizonytalan mérések confidence/quality jelzést kapnak, és felhasználói ellenőrzést kérnek.
-- Minden geometriai jelölt reprodukálható seed és bemeneti paraméterek mellett.
+- A bizonytalan mérésekhez kézi ellenőrzés szükséges.
+- Minden geometriai jelölt reprodukálható bemeneti paraméterek mellett.
 - Minden új modulhoz unit és integrációs teszt tartozik.
-
-## Technológiai irány
-JavaScript ES modules + Three.js; a Core és a mérési algoritmusok rendererfüggetlenek maradnak. TypeScriptre váltás később külön döntés.
