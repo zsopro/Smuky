@@ -47,3 +47,9 @@
 - A 16 landmark kiinduló pozíciója az észlelt arcterülethez igazodik; a kontrasztos szem-/szájcue-k finomíthatják a pontokat.
 - Minden javasolt pont szerkeszthető marad; bizonytalan detektálásnál kézi sablonra esik vissza.
 - Tesztek az arcpont-javaslatokra.
+
+## Vezetett kamera – stabil automatikus rögzítés
+- A frontális és oldalnézeti lépés megfelelő, három egymást követő élő képelemzési képkocka után automatikusan fotót készít.
+- Sikeres rögzítés után a felvételi folyamat automatikusan a következő fejpozíciót kéri.
+- A fel/le billentés továbbra is kézi felvételt kér, amíg nincs megbízható pitch-becslés.
+- A kézi felvétel gomb minden aktív lépésnél megmarad.
