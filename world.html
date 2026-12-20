@@ -19,6 +19,7 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { terrainHeight, clampWorldPosition, findLandingHeight } from './src/world/world-physics.js';
+import { createSmokeBody } from './src/character/smoke-body.js';
 
 const mount=document.querySelector('#game'),message=document.querySelector('#message'),scoreEl=document.querySelector('#score');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd5dc);scene.fog=new THREE.Fog(0x9bd5dc,34,90);
@@ -56,11 +57,12 @@ platform(-7,1,1.1,1.05,wood,'box');platform(-10,-2,1.05,.75,woodLight);platform(
 function mushroom(x,z,s=1){const y=terrainY(x,z);cylinder(x,y+.48*s,z,.22*s,.28*s,.95*s,cream,8);const cap=new THREE.Mesh(new THREE.SphereGeometry(.85*s,12,8,0,Math.PI*2,0,Math.PI*.52),roof);add(cap,x,y+1.02*s,z);platforms.push({x,z,r:.78*s,h:1.12*s,top:y+1.12*s,mesh:cap});}
 mushroom(-18,1,1.2);mushroom(-21,4,.9);mushroom(25,15,1.2);
 // Character avatar, intentionally a placeholder until the Character Core is connected.
-const avatar=new THREE.Group();scene.add(avatar);const skin=mat(0xf0c39d),hair=mat(0x50372b),shirt=mat(0x35a9a0),pants=mat(0x34445b),eye=mat(0x20232b);
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(.36,.52,5,10),shirt);body.position.y=1.02;avatar.add(body);
+const avatar=new THREE.Group();scene.add(avatar);const skin=mat(0xf0c39d),hair=mat(0x50372b),shirt=mat(0x35a9a0),eye=mat(0x20232b);
 const head=new THREE.Mesh(new THREE.BoxGeometry(.78,.78,.72),skin);head.position.y=1.88;avatar.add(head);
 const hairTop=new THREE.Mesh(new THREE.BoxGeometry(.82,.22,.76),hair);hairTop.position.set(0,2.34,0);avatar.add(hairTop);
-for(const x of [-.19,.19]){const e=new THREE.Mesh(new THREE.BoxGeometry(.09,.1,.05),eye);e.position.set(x,1.98,.38);avatar.add(e);const leg=new THREE.Mesh(new THREE.BoxGeometry(.19,.62,.2),pants);leg.position.set(x,.43,0);avatar.add(leg);const foot=new THREE.Mesh(new THREE.BoxGeometry(.24,.13,.36),wood);foot.position.set(x,.13,.08);avatar.add(foot);const arm=new THREE.Mesh(new THREE.BoxGeometry(.16,.57,.17),skin);arm.position.set(x*2,1.12,0);avatar.add(arm);}
+for(const x of [-.19,.19]){const e=new THREE.Mesh(new THREE.BoxGeometry(.09,.1,.05),eye);e.position.set(x,1.98,.38);avatar.add(e);}
+const spiritBody=createSmokeBody(THREE,{skin,shirt,smoke: new THREE.MeshStandardMaterial({color:0x70d7cf,transparent:true,opacity:.8,roughness:.9})},{shirtColor:0x35a9a0,smokeColor:0x70d7cf});
+spiritBody.position.y=2.05;avatar.add(spiritBody);
 avatar.position.set(0,terrainY(0,18),18);avatar.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
 const keys=new Set();addEventListener('keydown',e=>{keys.add(e.key.toLowerCase());if(e.code==='Space'){keys.add('space');e.preventDefault();}});addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());if(e.code==='Space')keys.delete('space');});
 document.querySelectorAll('[data-key]').forEach(btn=>{const key=btn.dataset.key;btn.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(key);btn.setPointerCapture(e.pointerId);});const up=()=>keys.delete(key);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',up);});
@@ -75,7 +77,7 @@ function move(dt){const forward=Number(keys.has('w')||keys.has('arrowup'))-Numbe
  if(forward||side)avatar.rotation.y=Math.atan2(dx,dz);
 }
 function updateCamera(){const target=avatar.position.clone().add(new THREE.Vector3(0,1.35,0));const offset=new THREE.Vector3(Math.sin(yaw)*zoom,zoom*.48,Math.cos(yaw)*zoom);camera.position.lerp(target.clone().add(offset),.12);camera.lookAt(target);}
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);move(dt);updateCamera();const t=clock.elapsedTime;orbs.forEach((o,i)=>{o.rotation.y+=dt*1.5;o.position.y+=Math.sin(t*2+i)*.0015;if(!collected.has(i)&&avatar.position.distanceTo(o.position)<1.35){collected.add(i);scene.remove(o);score++;scoreEl.textContent='✦ '+score+' / 8';message.textContent=score===8?'Megtaláltad az összes fénygömböt! A sziget minden titka a tiéd.':'Szép találat! Még '+(8-score)+' fénygömb vár rád.';}});renderer.render(scene,camera);}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);move(dt);updateCamera();const t=clock.elapsedTime;spiritBody.userData.update(t);orbs.forEach((o,i)=>{o.rotation.y+=dt*1.5;o.position.y+=Math.sin(t*2+i)*.0015;if(!collected.has(i)&&avatar.position.distanceTo(o.position)<1.35){collected.add(i);scene.remove(o);score++;scoreEl.textContent='✦ '+score+' / 8';message.textContent=score===8?'Megtaláltad az összes fénygömböt! A sziget minden titka a tiéd.':'Szép találat! Még '+(8-score)+' fénygömb vár rád.';}});renderer.render(scene,camera);}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 document.querySelector('#loading').style.display='none';animate();
 </script></body></html>
