@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { deriveFaceParameters, validateLandmarks } from "../src/character/face-parameters.js";
 import { generateFaceVariants } from "../src/character/face-variants.js";
+import { createFaceGeometry, createFaceModel } from "../src/character/face-mesh.js";
 
 const sample = {
   faceTop:{x:.5,y:.08}, chin:{x:.5,y:.91},
@@ -12,6 +13,33 @@ const sample = {
   noseTip:{x:.5,y:.59}, noseLeft:{x:.44,y:.55}, noseRight:{x:.56,y:.55},
   mouthLeft:{x:.39,y:.7}, mouthRight:{x:.61,y:.7}, mouthCenter:{x:.5,y:.7}
 };
+
+function mockThree() {
+  class Geometry {
+    constructor(...args) { this.args = args; this.attributes = {}; this.userData = {}; }
+    setAttribute(name, value) { this.attributes[name] = value; }
+    setIndex(value) { this.index = value; }
+    computeVertexNormals() { this.normalsComputed = true; }
+  }
+  class Group {
+    constructor() { this.children = []; this.userData = {}; }
+    add(child) { this.children.push(child); }
+  }
+  class Mesh {
+    constructor(geometry, material) {
+      this.geometry = geometry; this.material = material;
+      this.position = { set: (...v) => { this.position.value = v; } };
+      this.scale = { set: (...v) => { this.scale.value = v; } };
+    }
+  }
+  class Material { constructor(options) { this.options = options; } }
+  return {
+    BufferGeometry: Geometry,
+    Float32BufferAttribute: class { constructor(array, size) { this.array = array; this.itemSize = size; } },
+    BoxGeometry: Geometry, SphereGeometry: Geometry, Group, Mesh,
+    MeshStandardMaterial: Material
+  };
+}
 
 test("accepts a complete normalized landmark set", () => {
   assert.equal(validateLandmarks(sample).valid, true);
@@ -26,7 +54,22 @@ test("generates four distinct but bounded candidates", () => {
   assert.equal(variants.length, 4);
   assert.equal(new Set(variants.map(v => v.id)).size, 4);
   for (const v of variants) assert.ok(v.parameters.faceWidth >= .48 && v.parameters.faceWidth <= 1.05);
+  assert.equal(new Set(variants.map(v => JSON.stringify(v.parameters))).size, 4);
 });
 test("rejects incomplete landmarks", () => {
   assert.throws(() => deriveFaceParameters({}), /Invalid face landmarks/);
+});
+test("creates finite indexed head geometry with computed normals", () => {
+  const THREE = mockThree();
+  const geometry = createFaceGeometry(THREE, deriveFaceParameters(sample), 24);
+  assert.ok(geometry.attributes.position.array.every(Number.isFinite));
+  assert.ok(geometry.index.every(i => i >= 0 && i < geometry.attributes.position.array.length / 3));
+  assert.equal(geometry.normalsComputed, true);
+});
+test("builds a complete stylized face with separate eyes, brows, nose, mouth and ears", () => {
+  const THREE = mockThree();
+  const model = createFaceModel(THREE, deriveFaceParameters(sample));
+  assert.equal(model.children.length, 12);
+  assert.equal(model.userData.faceStyle, "smooth-cartoon");
+  assert.ok(model.children.every(part => part.geometry && part.material));
 });
