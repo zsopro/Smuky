@@ -32,3 +32,9 @@
 - Az élő képelemzés és a fotórögzítés közös teljes-képkocka rajzoló függvényt használ; a mentett fotó nem kaphat eltérő képkivágást.
 - A teljes képkockát megőrző méretezés külön modulba került, regressziós tesztekkel.
 \n\n## 0.5.3 – Közös kamera-preview és fotórögzítés\n- A kamera előnézete most a rögzítéssel közös canvasból jelenik meg; megszűnik a közvetlen videoelem és a külön canvas eltérő renderelési útvonala.\n- Az élő képelemzés a látható preview canvasból dolgozik, annak aránytartó kicsinyítésével.\n- A fotó ugyanabból a canvasból készül, amelyet a felhasználó látott.\n- A guide overlay az `object-fit: contain` által ténylegesen elfoglalt képtéglalaphoz igazodik, így a letterbox sávok nem tolhatják el a vizsgálati pontokat.\n- Új unit tesztek az álló/fekvő források és a preview letterbox geometriájára.\n- A telefonos, valós kamerás vizuális elfogadás még szükséges.\n
+
+## 2026-12-20 – Arcpont-kezdőbecslés javítása
+- A fix képkocka-százalékokra épülő 16 pontos sablon helyett az induló pontok az észlelt arcterülethez igazodnak.
+- A szemkörnyéki sötét kontrasztcue csak ellenőrzött, arc-dobozon belüli tartományban használható.
+- Sikertelen arcterület-javaslat esetén a felület figyelmeztet, és kézi korrekciót kér.
+- Új regressziós tesztek az arcdobozhoz kötött pontokra.
