@@ -52,3 +52,6 @@ A karakterlabor mellett külön fejlesztési ágon elindult az első játékvil�
 A karakterlabor négy jelöltjének előnézete mostantól a Smuky saját lebegő szellemtest-koncepcióját használja: nagy személyes fej, kis felsőtest és kezek, hagyományos lábak nélkül, rétegzett és animálható füstfarokkal. A `src/character/smoke-body.js` újrahasznosítható Three.js adapter. Az arcpontokhoz enyhe, állítható kétoldali szimmetria-korrekció is elérhető.
 
 A frontfotó betöltésekor a helyi klasszikus képelemző megpróbál arcterületet javasolni, és ennek keretén belül automatikusan elhelyezi a 16 szerkeszthető kiinduló arcpontot. Sikertelen javaslat esetén a kézi sablon marad. A pontok minden esetben ellenőrizhetők és húzhatók.
+
+### Automatikus, stabil nézetrögzítés
+A kamera a frontális és a bal/jobb oldalnézeti lépésnél három egymást követő megfelelő képelemzési eredmény után automatikusan készít helyi fotót, majd továbblép a következő útmutatásra. A fel/le billentési lépések továbbra is kézi rögzítést igényelnek, mert a jelenlegi klasszikus 2D heurisztika nem választja szét megbízhatóan a fej pitch mozgását és a kamera dőlését. A kézi felvétel minden lépésnél elérhető marad.
