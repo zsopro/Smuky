@@ -68,7 +68,7 @@ function smokeMaterial(T,color,opacity,seed){
 function createSmokeSpine(T,color,seed){
  const rings=28,segments=16,positions=[],uvs=[],indices=[];
  for(let j=0;j<=rings;j++){
-  const v=j/rings,y=-.48-v*1.48,radius=.31*Math.pow(1-v,.82)+.018;
+  const v=j/rings,y=-.72-v*1.62,radius=.23*Math.pow(1-v,.82)+.012;
   const bend=Math.sin(v*5.2+seed)*.07*v;
   for(let i=0;i<=segments;i++){
    const a=i/segments*Math.PI*2;
@@ -129,9 +129,9 @@ export function createSmuki(T,input){
  if(s.accessory==="goggles"){for(const x of [-.22,.22]){const a=new T.Mesh(new T.TorusGeometry(.13,.03,8,24),m.hair);a.position.set(x,.62,.48);head.add(a);}}
  if(s.accessory==="wizard"){const a=new T.Mesh(new T.ConeGeometry(.28,.5,24),m.hair);a.position.set(0,.98,0);head.add(a);const brim=new T.Mesh(new T.CylinderGeometry(.31,.31,.045,24),m.accent);brim.position.y=.74;head.add(brim);}
  if(s.accessory==="stars"){for(let i=0;i<7;i++){const a=i*2.399,o=new T.Mesh(new T.IcosahedronGeometry(.05,0),m.accent);o.position.set(Math.cos(a)*.45,.2+Math.sin(a)*.45,.4);head.add(o);}}
- // Smoke is one continuous lower-body volume: its upper puffs overlap the torso.
+ // Smoke replaces legs: the plume begins below the torso and wraps around the full 3D body.
  const smoke=new T.Group();smoke.name="signature-smoke-"+profile.style;root.add(smoke);const spine=createSmokeSpine(T,s.smoke,SMUKI_CAST.findIndex(v=>v.id===s.id)*1.91);smoke.add(spine.mesh);const clouds=[];
- for(let i=0;i<SMOKE_RENDER_CONFIG.cloudCount;i++){const u=i/(SMOKE_RENDER_CONFIG.cloudCount-1),r=.55*(1-u*.43),material=smokeMaterial(T,s.smoke,i%3===0?.34:.66,i*.731+SMUKI_CAST.findIndex(v=>v.id===s.id)*2.17),p=puff(T,smoke,material,0,-.43-u*1.52,0,r*(.86+(i%3)*.1),r*.78,r*.72);clouds.push({p,material,u,r,phase:i*1.43,base:-.43-u*1.52});}
+ for(let i=0;i<SMOKE_RENDER_CONFIG.cloudCount;i++){const u=i/(SMOKE_RENDER_CONFIG.cloudCount-1),r=.62*(1-u*.25),angle=i*2.399963,radial=.22+.24*Math.sin(Math.PI*u),material=smokeMaterial(T,s.smoke,i%3===0?.34:.66,i*.731+SMUKI_CAST.findIndex(v=>v.id===s.id)*2.17),p=puff(T,smoke,material,Math.cos(angle)*radial,-.72-u*1.62,Math.sin(angle)*radial,r*(.9+(i%3)*.08),r*.82,r*.78);clouds.push({p,material,u,r,phase:i*1.43,base:-.72-u*1.62,angle,radial});}
  const wisps=[];for(let i=0;i<SMOKE_RENDER_CONFIG.wispCount;i++){const material=smokeMaterial(T,s.smoke,.27,13+i*2.31),p=puff(T,smoke,material,0,-1.08-(i%6)*.19,0,.14+(i%3)*.025,.22+(i%4)*.025,.13);wisps.push({p,material,phase:i*1.57,branch:i%3});}
  const torso=puff(T,root,m.accent,0,-.57,.01,.27,.3,.22);
  // Action timestamps use the same seconds-based clock as update(time, mood).
@@ -170,7 +170,7 @@ export function createSmuki(T,input){
   smoke.position.x=-driftVelocityX*SMOKE_RENDER_CONFIG.inertia;
   smoke.position.z=-driftVelocityZ*SMOKE_RENDER_CONFIG.inertia;
   smoke.rotation.y=-Math.cos(t*.61+s.id.length)*.61*.13*SMOKE_RENDER_CONFIG.inertia*3.2;
-  spine.material.uniforms.uTime.value=t*speed*locomotion;spine.material.uniforms.uOpacity.value=(.13*energy+jumpPulse*.08+(running?.06:0))*SMOKE_RENDER_CONFIG.smokeVisibility;
+  spine.material.uniforms.uTime.value=t*speed*locomotion;spine.material.uniforms.uOpacity.value=(.045*energy+jumpPulse*.035+(running?.025:0))*SMOKE_RENDER_CONFIG.smokeVisibility;
   // Coherent buoyant flow: neighboring puffs drift together instead of vibrating independently.
   clouds.forEach(({p,material,u,r,phase,base},i)=>{
    const w=t*speed*(running?1.12:1)*(jumping?1.08:1);
@@ -184,8 +184,9 @@ export function createSmuki(T,input){
    else if(profile.style==="burst")styleX=Math.sin(rise*.9+u*2.6)*.09;
    else if(profile.style==="spiral"){styleX=Math.sin(rise*.52+u*2.2)*.08;styleZ=Math.cos(rise*.52+u*2.2)*.06;}
    else {styleX=Math.sin(rise*.4+u*2.8)*.065;styleZ=Math.cos(rise*.4+u*2.8)*.06;}
-   const x=broad+curl+styleX+(running?-.12*u:0);
-   const z=cross+styleZ;
+   const radialDrift=radial*(1+.12*Math.sin(rise*.42+phase*.04));
+   const x=broad+curl+styleX+Math.cos(angle)*radialDrift+(running?-.12*u:0);
+   const z=cross+styleZ+Math.sin(angle)*radialDrift;
    const y=base+Math.sin(rise*.7+phase*.08)*(.035+u*.055)+jumpPulse*(.14+u*.2);
    const pulse=1+Math.sin(w*.52+u*2.3+phase*.07)*.045;
    p.position.set(x,y,z);
