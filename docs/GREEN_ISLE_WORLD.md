@@ -1,45 +1,55 @@
 # Zöldsziget – első bejárható világ
 
 ## Irány és hangulat
-A Zöldsziget egy barátságos, mesefilmes, stilizált 3D sziget. Nem voxel/pixelvilág: lekerekített, egyszerű, alacsony poligonszámú formák, lágy fények, élénk, de természetes színek. A karakterek is simított, játékos arányúak lesznek, így a karakterlabor stílusa és a világ egységes marad.
+Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal, lágy fényekkel, természetes, de élénk színekkel. A Smuky karakter lebegő füsttesttel, nem hagyományos lábakkal jelenik meg.
 
 ## Területek
-- **Kezdőrét:** biztonságos, nyitott induló terület, jól látható fő ösvénnyel.
-- **Mohás erdő:** sűrűbb fák, virágok, rejtett fénygömbök.
-- **Tópart:** sekély türkiz víz, átléphető kövek és kis ugrókövek.
-- **Farönk-ösvény:** egymásra fűzött ugrófelületek.
-- **Kis falu:** színes házikók, udvarok és tájékozódási pontok.
-- **Gombás domb:** nagy gombakalapok és magasabb platformok.
-- **Kilátóperem:** távoli szigetpanoráma és a későbbi bővítés felé vezető kapu.
+- Kezdőrét és fő ösvény.
+- Mohás erdő és virágos tisztások.
+- Türkiz tópart, átléphető kövek.
+- Farönk- és sziklaugró útvonalak.
+- Színes kis falu.
+- Gombás domb, emelt platformok.
+- Sziklás kilátó és fa híd.
+- Rejtett barlangbejárat és eldugott fénygömb.
 
-## Navigáció és játékmenet
-- Harmadik személyű, szabad mozgás a sziget járható részén.
-- WASD/nyilak a billentyűzeten; érintőképernyőn képernyőgombok.
-- Ugrás SPACE-szel vagy a nagy érintőgombbal.
-- Egérhúzással forgatható követő kamera, görgővel állítható távolság.
-- Emelt farönkök, tuskók, kövek és gombák tetejére lehet felugrani.
-- Nyolc fénygömb ad egyszerű felfedezési célt és HUD-visszajelzést.
+## Játékmenet
+- Harmadik személyű mozgás, WASD/nyilak vagy mobil érintőgombok.
+- Ugrás SPACE-szel vagy a nagy mobilgombbal.
+- Egérrel vagy érintéssel forgatható követő kamera, görgővel zoom.
+- Tíz fénygömb gyűjthető.
+- A sziget szélén vagy a mélybe esve a játékos visszakerül a kezdőrétre.
 
-## Első prototípus technikai kerete
-- world.html: önálló, karakterlabortól elkülönített világdemo.
-- src/world/world-physics.js: rendererfüggetlen terepmagasság, pályahatár és platformra érkezés segédfüggvények.
-- A világ jelenlegi játékosfigurája ideiglenes placeholder; később a karakter Core-ból betöltött kiválasztott karakter váltja.
-- A mozgás jelenleg egyszerűsített, síkbeli terepmagasságot használ. A vízbe lépés, összetett lejtőfizika, animációk, ütközőfalak és mentés későbbi iteráció.
-- A Three.js CDN-ről töltődik be, ezért internetkapcsolat kell; kameraengedély nem szükséges.
+## Geometria és látható határok – kötelező szabály
+- Minden platform colliderének alakja és mérete a kirajzolt felső felülethez igazodik: kör alakú platform, téglalap alakú doboz, illetve hosszanti farönk.
+- Nem engedhető meg, hogy a játékos a látható kő/farönk szélén kívül álljon egy nagyobb, láthatatlan ütközőn.
+- A terep és az objektumok anyagai UV-koordinátás, ismételhető textúrát használnak; a textúra az oldalfelületeken is látható, nem csak a felső lapon.
+- A platformra érkezést a karakter láb-/talppontjának előző és következő magassága, valamint a platform valós felső footprintje alapján kell ellenőrizni.
+- Új platformtípus csak saját footprint-teszttel vehető fel.
 
-## Következő világfejlesztési lépések
-1. Járható területek és ösvények vizuális finomítása, ütközési határok.
-2. Ugrásérzet, levegőirányítás, platformperemek és leesés/újraéledés.
-3. Karakter Core integráció és járás/ugrás animáció.
-4. Interaktív tárgyak, ajtók, NPC-k és egyszerű feladatok.
-5. Mobil kamerakezelés, teljesítmény- és eszköztesztek.
-6. Világszegmensek és további biomok.
+## Karakter
+- A játékvilág a `createSmokeBody` újrahasznosítható füsttest-adaptert használja.
+- A fej az újrahasznosítható `createFaceModel` karakter Core adapterből épül, ideiglenes, játékbeli alapparaméterekkel.
+- A karakterlaborból kiválasztott arc és megjelenés mentett betöltése külön integrációs feladat; a jelenlegi fej nem a felhasználó fényképéből automatikusan származtatott karakter.
+
+## Fizika és biztonságos visszaállás
+- A terepmagasság determinisztikus, több domborzati kiemelkedéssel.
+- A sziget határán túl vagy a pálya alá esve respawn történik.
+- A fák egyszerű kör alapú blokkolása jelenleg közelítés; a későbbi iterációban pontosabb törzs- és terepütközés szükséges.
+
+## Fájlok
+- `world.html`: önálló 3D világdemó.
+- `src/world/world-physics.js`: terepmagasság, szigethatár, platform-footprint és érkezés.
+- `tests/world-physics.test.js`: terep- és platformgeometria tesztek.
 
 ## Elfogadási kritériumok
-- A világ betölt HTTPS-en/localhoston.
-- A játékos szabadon járhat a kezdőrét és a sziget fő útvonalain.
-- A kamera követi a játékost, körbeforgatható és zoomolható.
-- Ugrással legalább egy farönk-, kő- és gombaplatform teteje elérhető.
-- A nyolc fénygömb egyenként gyűjthető, a számláló pontos.
-- Mobil érintőgombokkal is irányítható.
-- A mozgássegéd modul tesztjei lefutnak.
+- Betölt HTTPS-en/localhoston.
+- A játékos a kezdőrét és a fő ösvényeket bejárhatja.
+- Kamera követi, forgatható és zoomolható.
+- Ugrással a kör, doboz és farönk platformok teteje elérhető.
+- A látható platformhatár és a collider footprint egyezik.
+- A tereptárgyak textúrája a látható oldalfelületeken is folyamatos.
+- Leeséskor a játékos visszaéledik.
+- Tíz fénygömb egyenként gyűjthető.
+- Mobil érintőgombokkal irányítható.
+- A világfizika unit tesztjei sikeresek.
