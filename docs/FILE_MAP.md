@@ -33,3 +33,8 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 | src/world/world-physics.js | Terepmagasság, pályahatár és platformra érkezés | Rendererfüggetlen, unit tesztelt |
 | tests/world-physics.test.js | Világmozgás és platformfizika tesztek | Új |
 | docs/GREEN_ISLE_WORLD.md | Világkoncepció, területek, vezérlés és elfogadási kritériumok | Első változat |
+
+| `src/character/smoke-body.js` | Újrahasznosítható lebegő füstlény-test és füstfarok animáció | Első prototípus |
+| `src/character/face-symmetry.js` | Enyhe kétoldali landmark-szimmetria és hiányzó pont tükrözése | Első változat |
+| `tests/smoke-body.test.js` | Füstlény-test felépítésének és animációjának tesztjei | Új |
+| `tests/face-symmetry.test.js` | Szimmetria-korrekció és tükrözés tesztjei | Új |
