@@ -24,7 +24,14 @@ export function createFaceGeometry(THREE, parameters, segments = 48) {
       const cheekBoost = 0.055 * Math.exp(-Math.pow((vertical + 0.08) / 0.22, 2));
       const jawTaper = vertical < -0.2 ? 1 - Math.abs(vertical + 0.2) * 0.32 : 1;
       const rx = width * (taper + cheekBoost) * jawTaper;
-      const zDepth = 0.52 * (parameters.headDepth ?? 1) * (1 - 0.12 * Math.abs(vertical));
+      const depthScale=parameters.headDepth??1;
+      const chinDepth=parameters.chinProjection3D??0.28;
+      const foreheadDepth=parameters.foreheadProjection3D??0.68;
+      const jawDepth=parameters.jawDepth3D??0.43;
+      const lowerFace=clamp((-vertical+.05)/1.05,0,1);
+      const upperFace=clamp((vertical+.05)/1.05,0,1);
+      const profileShape=1+(chinDepth-.28)*.16*lowerFace+(foreheadDepth-.68)*.1*upperFace+(jawDepth-.43)*.08*lowerFace;
+      const zDepth = 0.52 * depthScale * profileShape * (1 - 0.12 * Math.abs(vertical));
       positions.push(Math.sin(angle) * rx, vertical * height * 0.5, Math.cos(angle) * zDepth);
       uvs.push(u, 1 - v);
     }
