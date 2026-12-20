@@ -59,3 +59,9 @@ A Zöldsziget különálló világadapterként indul. A Three.js csak a world.ht
 - A kamera `object-fit: cover` képkivágását a `getCoverCrop` számítja ki a tényleges videóelem megjelenített mérete alapján; az élő elemzés és a mentett fotó ugyanazt a forrás-kivágást használja.
 - Az előlapi és oldalprofil landmarkjai a ténylegesen megjelenített `<img>` elem határoló téglalapjához viszonyított normalizált koordináták. A kártya/wrapper mérete nem koordináta-referencia.
 - A profilfotó nem kap rögzített maximális magasságot, mert a `contain`/magasságkorlát belső letterbox területet okozhatna a jelölések alatt.
+
+## Kamera előnézet és rögzített képkocka – egységes forrás
+- A kamera előnézet `object-fit: contain` módot használ; nem vágja le a videó széleit.
+- A mentett fotó a videó teljes natív képkockájából készül, azonos képaránnyal. A szelfi tükrözése a rögzített képen is megtörténik.
+- Az élő képelemzés és a mentés ugyanazt a `drawVisibleVideoFrame` útvonalat használja. A kisebb elemző képkocka csak aránytartó átméretezés, nem eltérő kivágás.
+- A `src/capture/frame-dimensions.js` közös, tesztelt méretezést biztosít. A landmark szerkesztő a mentett fotó természetes képarányát jeleníti meg.
