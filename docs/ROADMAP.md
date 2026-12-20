@@ -99,3 +99,10 @@ A játékvilág fejlesztése a karaktergenerátor mellett, külön modulban fut;
 - [ ] Külön-külön szerkeszthető bal és jobb profil-landmark overlay a rögzített fotókon.
 - [ ] A pitch képekből homlok/áll alatti mélységi adatok kinyerése.
 - [ ] Automatikus oldalprofil-landmark javaslat és kézi megerősítés.
+
+## C03 – Profil-landmark szerkesztés
+- [x] Bal és jobb oldalnézeti fotók megjelenítése.
+- [x] 6-6 húzható landmark mindkét képen.
+- [x] Külön validáció és kétoldali geometriai fúzió.
+- [ ] Képbetöltés utáni automatikus profilpont-javaslat, felhasználói megerősítéssel.
+- [ ] Kétoldali aszimmetria megőrzése a fejmeshben, nem csak közös átlagolt profilként.
