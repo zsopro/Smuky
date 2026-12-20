@@ -49,6 +49,9 @@ test("derives bounded face parameters", () => {
   const p = deriveFaceParameters(sample);
   for (const value of Object.values(p)) assert.ok(Number.isFinite(value));
   assert.ok(p.faceWidth >= .48 && p.faceWidth <= 1.05);
+  assert.ok(p.eyeWidth >= .12 && p.eyeWidth <= .34);
+  assert.ok(p.eyeTilt >= -.22 && p.eyeTilt <= .22);
+  assert.ok(p.browAsymmetry >= -.12 && p.browAsymmetry <= .12);
 });
 test("generates four distinct but bounded candidates", () => {
   const variants = generateFaceVariants(sample, 7);
@@ -85,4 +88,17 @@ test("builds four render-ready face candidates with stable identities", () => {
   assert.deepEqual(models.map(model => model.name), variants.map(variant => variant.id));
   assert.equal(new Set(models.map(model => JSON.stringify(model.userData.faceParameters))).size, 4);
   assert.throws(() => createFaceCandidateModels(THREE, variants.slice(0, 3)), /Exactly four/);
+});
+
+test("eye width, eye-line tilt and brow asymmetry respond to adjusted landmarks", () => {
+  const baseline = deriveFaceParameters(sample);
+  const adjusted = structuredClone(sample);
+  adjusted.leftEyeOuter.x -= .035;
+  adjusted.rightEyeOuter.x += .035;
+  adjusted.rightEyeInner.y += .035;
+  adjusted.rightBrow.y += .025;
+  const changed = deriveFaceParameters(adjusted);
+  assert.notEqual(changed.eyeWidth, baseline.eyeWidth);
+  assert.notEqual(changed.eyeTilt, baseline.eyeTilt);
+  assert.notEqual(changed.browAsymmetry, baseline.browAsymmetry);
 });
