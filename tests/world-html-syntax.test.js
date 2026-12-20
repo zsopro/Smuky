@@ -30,7 +30,12 @@ test("world provides vertical orbit camera, touch joystick and only one inn inst
   assert.match(html, /function updateStick/);
   assert.ok(html.includes("position:fixed;left:0;top:0"));
   assert.ok(html.includes("stickPointer===e.pointerId"));
-  assert.ok(html.includes("if(stickPointer!==null)return"));\n  assert.ok(html.includes("inMoveZone=e.clientX<innerWidth*.5&&e.clientY>innerHeight*.5"));\n  assert.ok(html.includes("background:#c9fff022"));\n  assert.ok(html.includes("avatar.position.y< -8"));\n  assert.ok(!html.includes("clampWorldPosition"));\n  assert.ok(html.includes("forward-stickInput.y"));
+  assert.ok(html.includes("if(stickPointer!==null)return"));
+  assert.ok(html.includes("inMoveZone=e.clientX<innerWidth*.5&&e.clientY>innerHeight*.5"));
+  assert.ok(html.includes("background:#c9fff022"));
+  assert.ok(html.includes("avatar.position.y< -8"));
+  assert.ok(!html.includes("clampWorldPosition"));
+  assert.ok(html.includes("forward-stickInput.y"));
   assert.equal((html.match(/buildHouse\(15,0,1\.05,'inn'\)/g) || []).length, 1);
 });
 test("building window glazing is opaque and double sided", () => {
