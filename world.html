@@ -186,15 +186,17 @@ function buildHouse(x,z,scale=1,style='cottage'){
  box(x,upperBase-.1*scale,z,w-.5*scale,.2*scale,d-.5*scale,wood);
  platforms.push({x,z,shape:'box',halfWidth:(w-.5*scale)/2,halfDepth:(d-.5*scale)/2,top:upperBase});
  // Two genuine upper window openings, each framed by a sill and lintel.
- for(const side of [-1,1]){
-  const wx=x+side*2.35*scale,ww=1.45*scale,wh=1.25*scale;
-  addWall(wx,upperY,z+d/2,ww,h-wh-.22*scale,t,wallMat);
-  addWall(wx,upperBase+.12*scale,z+d/2,ww,.24*scale,t,wallMat);
-  addWall(wx,upperBase+h-.12*scale,z+d/2,ww,.24*scale,t,wallMat);
-  const glass=new THREE.Mesh(new THREE.PlaneGeometry(ww*.9,wh*.82),new THREE.MeshStandardMaterial({color:0x8bcbd0,roughness:.35,side:THREE.DoubleSide}));
+ const windowWidth=1.45*scale,windowHeight=1.25*scale,windowCenters=[x-2.35*scale,x+2.35*scale];
+ // Solid piers between and beside the windows prevent the facade from appearing as floating panels.
+ addWall(x-w/2+(w-(2.35*scale+windowWidth/2))/2,upperY,z+d/2,2.35*scale-windowWidth/2,h,t,wallMat);
+ addWall(x,upperY,z+d/2,4.7*scale-windowWidth,h,t,wallMat);
+ addWall(x+w/2-(w-(2.35*scale+windowWidth/2))/2,upperY,z+d/2,2.35*scale-windowWidth/2,h,t,wallMat);
+ for(const wx of windowCenters){
+  addWall(wx,upperBase+.12*scale,z+d/2,windowWidth,.24*scale,t,wallMat);
+  addWall(wx,upperBase+h-.12*scale,z+d/2,windowWidth,.24*scale,t,wallMat);
+  const glass=new THREE.Mesh(new THREE.PlaneGeometry(windowWidth*.9,windowHeight*.82),new THREE.MeshStandardMaterial({color:0x8bcbd0,roughness:.35,side:THREE.DoubleSide}));
   add(glass,wx,upperBase+1.55*scale,z+d/2+.16*scale);
-  // A broad sill remains visible while the opening is large enough for a jump-out.
-  box(wx,upperBase+.92*scale,z+d/2+.12*scale,ww,.12*scale,.22*scale,wood);
+  box(wx,upperBase+.92*scale,z+d/2+.12*scale,windowWidth,.12*scale,.22*scale,wood);
  }
  // Upper rear and side walls share the same footprint and elevation as the lower shell.
  addWall(x,upperY,z-d/2,w,h,t,wallMat);
