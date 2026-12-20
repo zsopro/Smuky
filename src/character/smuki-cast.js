@@ -6,6 +6,7 @@ export const SMUKI_CAST = Object.freeze([
 {id:"galaxis",name:"Galaxis",role:"A különleges",group:"Ritka",body:"orb",skin:0x5c5b91,accent:0x9de8ef,smoke:0x7774c9,hair:0x35345f,accessory:"stars",smokeStyle:"orbit",description:"Éjkék, csillagfényes lény."}
 ]);
 export const SMUKI_MOODS=Object.freeze([{id:"idle",label:"Lebegés"},{id:"happy",label:"Öröm"},{id:"sad",label:"Szomorúság"},{id:"surprised",label:"Meglepetés"},{id:"angry",label:"Harag"}]);
+export const SMOKE_RENDER_CONFIG=Object.freeze({cloudCount:19,wispCount:5,shader:"animated-fbm",mobileFriendly:true});
 export const SMOKE_PROFILES=Object.freeze({
  curl:{speed:1.9,energy:1.05,spread:.7,style:"curl",description:"Játékos, kunkorodó gomolygás."},
  ribbon:{speed:1.05,energy:.72,spread:.58,style:"ribbon",description:"Lágy, szalagszerűen hullámzó füst."},
@@ -91,8 +92,8 @@ export function createSmuki(T,input){
  if(s.accessory==="stars"){for(let i=0;i<7;i++){const a=i*2.399,o=new T.Mesh(new T.IcosahedronGeometry(.05,0),m.accent);o.position.set(Math.cos(a)*.45,.2+Math.sin(a)*.45,.4);head.add(o);}}
  // Smoke is one continuous lower-body volume: its upper puffs overlap the torso.
  const smoke=new T.Group();smoke.name="signature-smoke-"+profile.style;root.add(smoke);const clouds=[];
- for(let i=0;i<19;i++){const u=i/18,r=.46*(1-u*.72),material=smokeMaterial(T,s.smoke,i%3===0?.34:.66,i*.731+SMUKI_CAST.findIndex(v=>v.id===s.id)*2.17),p=puff(T,smoke,material,0,-.43-u*1.52,0,r*(.86+(i%3)*.1),r*.78,r*.72);clouds.push({p,material,u,r,phase:i*1.43,base:-.43-u*1.52});}
- const wisps=[];for(let i=0;i<5;i++){const material=smokeMaterial(T,s.smoke,.3,13+i*2.31),p=puff(T,smoke,material,0,-1.15-i*.12,0,.13,.32,.12);wisps.push({p,material,phase:i*1.57});}
+ for(let i=0;i<SMOKE_RENDER_CONFIG.cloudCount;i++){const u=i/18,r=.46*(1-u*.72),material=smokeMaterial(T,s.smoke,i%3===0?.34:.66,i*.731+SMUKI_CAST.findIndex(v=>v.id===s.id)*2.17),p=puff(T,smoke,material,0,-.43-u*1.52,0,r*(.86+(i%3)*.1),r*.78,r*.72);clouds.push({p,material,u,r,phase:i*1.43,base:-.43-u*1.52});}
+ const wisps=[];for(let i=0;i<SMOKE_RENDER_CONFIG.wispCount;i++){const material=smokeMaterial(T,s.smoke,.3,13+i*2.31),p=puff(T,smoke,material,0,-1.15-i*.12,0,.13,.32,.12);wisps.push({p,material,phase:i*1.57});}
  const torso=puff(T,root,m.accent,0,-.57,.01,.27,.3,.22);
  root.userData.update=(time,mood="idle")=>{
   const t=Number.isFinite(time)?time:0,happy=mood==="happy",sad=mood==="sad",surprised=mood==="surprised",angry=mood==="angry";
