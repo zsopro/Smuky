@@ -50,3 +50,5 @@ Bemenet/kimenet, publikus interfész, közvetlen függőségek, függő modulok,
 
 - `src/character/multi-view-face.js`: a front `face-parameters.js` modulra és normalizált, kézzel korrigált oldalprofil-adatra épül. Rendererfüggetlen; becslésként jelöli a hiányzó mélységi információt.
 - `face-mesh.js` a fúziós modellből kapott `headDepth` és `noseProjection3D` értékeket alkalmazza; hiányuk esetén a korábbi front-only geometria változatlanul működik.
+
+- Az oldalprofil-szerkesztő a `multi-view-face.js` `validateProfile` függvényét használja; a két fotó koordinátáit külön adja át a fúziós modulnak.
