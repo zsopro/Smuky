@@ -60,3 +60,7 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 | `world.html` | A karakter mozgásállapotának átadása és animált folyami vízgyűrűk | Zöldsziget mozgás/víz iteráció |
 
 | `world.html` | Függőleges kameraorbit, analóg mobil joystick, épületduplikáció és ablakfelület javítása | Zöldsziget irányítás/geometria |
+
+| `world.html` | Bal alsó negyedből indítható lebegő joystick, asztali analóg egérvezérlés, objektumütközések és fokozatos leesés | Új irányítási/fizikai iteráció |
+| `src/world/world-physics.js` | Süllyesztett tómederrel kiegészített terepmagasság | Terepmodell bővítve |
+| `src/character/face-mesh.js` | Kifelé néző, helyes háromszögsorrendű arcgeometria | Normálirány javítva |
