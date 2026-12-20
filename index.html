@@ -68,6 +68,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { generateFaceVariants } from './src/character/face-variants.js';
 import { createFaceModel } from './src/character/face-mesh.js';
 import { analyzeFaceRegion } from './src/image/face-landmarks.js';
+import { suggestFaceLandmarks } from './src/image/landmark-suggestions.js';
 import { assessCaptureFrame } from './src/capture/capture-guidance.js';
 import { createCaptureSession, recordCapture, getCaptureProgress, CAPTURE_STEPS } from './src/capture/capture-session.js';
 
@@ -200,7 +201,28 @@ function buildLandmarkDots(){
   dot.addEventListener('pointerup',()=>dragging=false);dot.addEventListener('pointercancel',()=>dragging=false);host.append(dot);
  });
 }
-$('#frontPhoto').addEventListener('load',buildLandmarkDots);
+function initializeLandmarksFromPhoto(){
+ const photo=$('#frontPhoto');
+ if(!photo.naturalWidth||!photo.naturalHeight)return;
+ const source=document.createElement('canvas');source.width=photo.naturalWidth;source.height=photo.naturalHeight;
+ const context=source.getContext('2d',{willReadFrequently:true});context.drawImage(photo,0,0);
+ try{
+  const proposal=suggestFaceLandmarks(context.getImageData(0,0,source.width,source.height));
+  if(proposal.available){
+   for(const key of landmarkKeys)landmarks[key]={...proposal.landmarks[key]};
+   $('#landmarkStatus').textContent=proposal.reason+' Az észlelt arcterülethez igazítottuk a 16 kezdőpontot.';
+   $('#landmarkStatus').className='status warn';
+  }else{
+   $('#landmarkStatus').textContent=proposal.reason+' A pontok csak sablonként jelennek meg; igazítsd őket kézzel.';
+   $('#landmarkStatus').className='status warn';
+  }
+ }catch(error){
+  $('#landmarkStatus').textContent='Az automatikus kezdőpont-javaslat nem sikerült. A pontok kézzel továbbra is mozgathatók.';
+  $('#landmarkStatus').className='status warn';
+ }
+ buildLandmarkDots();
+}
+$('#frontPhoto').addEventListener('load',initializeLandmarksFromPhoto);
 
 function makeMaterials(){
  return {
