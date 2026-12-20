@@ -52,6 +52,9 @@ test("derives bounded face parameters", () => {
   assert.ok(p.eyeWidth >= .12 && p.eyeWidth <= .34);
   assert.ok(p.eyeTilt >= -.22 && p.eyeTilt <= .22);
   assert.ok(p.browAsymmetry >= -.12 && p.browAsymmetry <= .12);
+  assert.ok(p.noseBridgeWidth >= .045 && p.noseBridgeWidth <= .22);
+  assert.ok(p.noseProjection >= .015 && p.noseProjection <= .16);
+  assert.ok(p.smileCurvature >= -.08 && p.smileCurvature <= .12);
 });
 test("generates four distinct but bounded candidates", () => {
   const variants = generateFaceVariants(sample, 7);
@@ -74,10 +77,25 @@ test("creates finite indexed head geometry with computed normals", () => {
 test("builds a complete stylized face with separate eyes, brows, nose, mouth and ears", () => {
   const THREE = mockThree();
   const model = createFaceModel(THREE, deriveFaceParameters(sample));
-  assert.equal(model.children.length, 23);
+  assert.equal(model.children.length, 28);
   assert.equal(model.userData.faceStyle, "smuky-smooth-cartoon");
   assert.ok(model.children.some(part => part.material.options?.color === 0x493326));
   assert.ok(model.children.every(part => part.geometry && part.material));
+});
+
+test("nose and mouth landmarks change bridge, tip and smile geometry", () => {
+  const baseline = deriveFaceParameters(sample);
+  const adjusted = structuredClone(sample);
+  adjusted.noseTip.y -= .055;
+  adjusted.noseTip.x += .018;
+  adjusted.noseLeft.x -= .025;
+  adjusted.noseRight.x += .025;
+  adjusted.mouthCenter.y += .045;
+  const changed = deriveFaceParameters(adjusted);
+  assert.notEqual(changed.noseProjection, baseline.noseProjection);
+  assert.notEqual(changed.noseBridgeWidth, baseline.noseBridgeWidth);
+  assert.notEqual(changed.noseTipHeight, baseline.noseTipHeight);
+  assert.notEqual(changed.smileCurvature, baseline.smileCurvature);
 });
 
 test("builds four render-ready face candidates with stable identities", () => {
