@@ -115,7 +115,8 @@ export function createFaceModel(THREE, parameters, materials = {}, segments = 48
   const mouthW = clamp(faceWidth * p.mouthWidth * 0.72, 0.13, 0.29);
   addPart(THREE, group, new THREE.BoxGeometry(mouthW, 0.045, 0.035), mouth, [0, mouthY, 0.535]);
 
-  group.userData.faceParameters = { ...p };\n  group.userData.geometrySource = p.noseProjection3D === undefined ? "front-only-estimate" : "front-plus-side-profile";
+  group.userData.faceParameters = { ...p };
+  group.userData.geometrySource = p.noseProjection3D === undefined ? "front-only-estimate" : "front-plus-side-profile";
   group.userData.faceStyle = "smooth-cartoon";
   return group;
 }
