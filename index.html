@@ -309,22 +309,6 @@ $('#symmetry').addEventListener('click',()=>{
   $('#landmarkStatus').className='status good';
  }catch(error){$('#landmarkStatus').textContent='A szimmetria nem alkalmazható: '+error.message;$('#landmarkStatus').className='status warn';}
 });
-function readSideProfile(){
- const nose=Number($('#profileNose').value),forehead=Number($('#profileForehead').value),chin=Number($('#profileChin').value),cheek=Number($('#profileCheek').value);
- const span=.8,ear=.1,noseX=.9,cheekX=noseX-nose*span;
- return {
-  forehead:{x:noseX-forehead*span,y:.12},
-  noseTip:{x:noseX,y:.43},
-  cheek:{x:cheekX,y:.53},
-  mouth:{x:cheekX+(nose-cheek)*.45,y:.68},
-  chin:{x:cheekX-chin*span,y:.88},
-  ear:{x:ear,y:.53}
- };
-}
-['Nose','Forehead','Chin','Cheek'].forEach(name=>{
- const input=$('#profile'+name),output=$('#profile'+name+'Value');
- input.addEventListener('input',()=>{output.value=Number(input.value).toFixed(2);output.textContent=Number(input.value).toFixed(2);});
-});
 $('#generate').addEventListener('click',()=>{
  try{
   const sideProfile=readSideProfile();
