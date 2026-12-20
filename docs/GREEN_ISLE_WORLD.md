@@ -158,3 +158,10 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - A fejlesztői admin minden búvóhely használhatóságát külön kapcsolja, és globálisan a piros helyjelölőket is elrejtheti.
 - A beállítások böngészőnkénti localStorage-ban élnek, nem szerveroldali admin jogosultságok.
 - Javítva a vízi úszás animáció állapotának megosztása: az animációs ciklus által olvasott swimming állapot most közös változó.
+
+
+### Stabilizálási javítások: karakter, víz, ház és érintés
+- A Zöldsziget egyetlen `createSmuki` karaktergyökeret használ; a régi procedurális Character Core arc és külön statikus hajsapka nem kerül mellé, így nincs duplázott fej és a haj a karakter fej-csoportjához tartozik.
+- A vízállapotot a ténylegesen megtett mozgás után újra lekérdezzük. Vízből kilépéskor, ha a karakter a talajszint alá került, a talajkontaktus és a függőleges sebesség azonnal helyreáll.
+- A mobil joystick és kameraforgatás külön pointerazonosítót kezel; a két érintés külön pointer capture-rel párhuzamosan használható a bal és jobb alsó képernyőnegyedben.
+- A kétszintes ház felső homlokzati ablakainak oldalsó falpilléreit a tényleges nyílásszélességből számítjuk, a tető eresze és gerince pedig a felső fal tetejéhez igazodik.
