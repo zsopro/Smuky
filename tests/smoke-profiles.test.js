@@ -23,6 +23,7 @@ test("each smoke profile has a distinct motion identity", () => {
 
 test("procedural smoke renderer keeps a bounded mobile-friendly geometry budget", () => {
   assert.equal(SMOKE_RENDER_CONFIG.shader, "animated-fbm");
+  assert.equal(SMOKE_RENDER_CONFIG.continuousSpine, true);
   assert.equal(SMOKE_RENDER_CONFIG.mobileFriendly, true);
   assert.ok(SMOKE_RENDER_CONFIG.cloudCount >= 12 && SMOKE_RENDER_CONFIG.cloudCount <= 24);
   assert.ok(SMOKE_RENDER_CONFIG.wispCount >= 3 && SMOKE_RENDER_CONFIG.wispCount <= 6);

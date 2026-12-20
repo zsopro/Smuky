@@ -42,3 +42,16 @@ A `SMOKE_RENDER_CONFIG` korlátozza a prototípus geometriakeretét (19 fő gomo
 - A füst ne takarja el az arcot és a karakter fő sziluettjét.
 - A mozgás ne okozzon villódzást vagy túlzott áttetszőségi rétegezést.
 - Mobilon a felbontás és a geometriakeret maradjon korlátozott.
+
+
+## Folytonos test–füst átmenet
+
+A következő prototípus egy kúpos, enyhén görbülő, folyamatos füstgerincet ad a karakter alsó teste alá. Ez a réteg köti össze a törzset a különálló, zajos felületű gomolyokkal, így a füst nem kizárólag egymástól elkülönülő gömbökből áll.
+
+- 28 hosszanti gyűrűből és 16 keresztmetszeti szegmensből álló alacsony poligonszámú felület.
+- Időfüggő oldalirányú deformáció.
+- Zajvezérelt átlátszóság és a gerinc végein lágy kifutás.
+- A füstgerinc intenzitása együtt változik a karakter hangulatával.
+- A gerinc a füstcsoport része, ezért együtt forog és mozog a karakter saját füstprofiljával.
+
+Ez továbbra is stilizált, nem fizikai fluid szimuláció. A végleges vizuális elfogadáshoz WebGL böngészős ellenőrzés és valós Android eszközös FPS-mérés szükséges.
