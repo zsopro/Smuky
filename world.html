@@ -114,14 +114,14 @@ for(let i=0;i<56;i++){const x=Math.sin(i*7.1)*34,z=Math.cos(i*5.7)*32,y=groundAt
 function hut(x,z,s=1){const y=groundAt(x,z);box(x,y+.85*s,z,2.6*s,1.7*s,2.2*s,cream);const r=new THREE.Mesh(new THREE.ConeGeometry(2.05*s,1.45*s,4),roof);r.rotation.y=Math.PI/4;add(r,x,y+2.42*s,z);box(x,y+.6*s,z+1.12*s,.68*s,1.15*s,.12*s,wood);box(x-.62*s,y+1.15*s,z+1.13*s,.42*s,.42*s,.08*s,water);box(x+.62*s,y+1.15*s,z+1.13*s,.42*s,.42*s,.08*s,water);}
 hut(17,11,1);hut(21,14,.78);hut(13,15,.72);hut(25,10,.65);
 const wallColliders=[];
-function addWall(x,y,z,sx,sy,sz,material){
+function addWall(x,y,z,sx,sy,sz,material,collide=true){
  const mesh=box(x,y,z,sx,sy,sz,material);
- wallColliders.push({x,z,halfX:sx/2+.12,halfZ:sz/2+.12,minY:y-sy/2,maxY:y+sy/2});
+ if(collide)wallColliders.push({x,z,halfX:sx/2+.12,halfZ:sz/2+.12,minY:y-sy/2,maxY:y+sy/2});
  return mesh;
 }
 function buildHouse(x,z,scale=1,style='cottage'){
  const base=groundAt(x,z),w=8*scale,d=7*scale,h=2.8*scale,t=.28*scale;
- const floorMat=makeMat('#9b7656','bark','#d7b18b'),wallMat=style==='inn'?makeMat('#f2d5a0','plaster','#fff0c8'):cream;
+ const wallMat=style==='inn'?makeMat('#f2d5a0','plaster','#fff0c8'):cream,glass=new THREE.MeshStandardMaterial({color:0x9ce8f0,transparent:true,opacity:.22,roughness:.18,metalness:.08});
  const roofMat=style==='inn'?makeMat('#7652a0','roof','#b79bd0'):roof;
  const floorTop=base+.22*scale;
  const floor=box(x,base+.1*scale,z,w-.45*scale,.2*scale,d-.45*scale,wood2);
@@ -133,10 +133,10 @@ function buildHouse(x,z,scale=1,style='cottage'){
  addWall(x,base+h-.18*scale,z+d/2,w*.22,.36*scale,t,wallMat);
  for(const side of [-1,1]){
   const wx=x+side*w*.29;
-  addWall(wx,base+.42*scale,z+d/2,w*.2,.84*scale,t,wallMat);
-  addWall(wx,base+2.42*scale,z+d/2,w*.2,.76*scale,t,wallMat);
+  addWall(wx,base+.42*scale,z+d/2,w*.2,.84*scale,t,wallMat,false);
+  addWall(wx,base+2.42*scale,z+d/2,w*.2,.76*scale,t,wallMat,false);
   // Window frames and blue glass are visual only; the opening remains traversable.
-  box(wx,base+1.62*scale,z+d/2+.035*scale,1.22*scale,1.3*scale,.045*scale,water);
+  box(wx,base+1.62*scale,z+d/2+.035*scale,1.22*scale,1.3*scale,.045*scale,glass);
   box(wx,base+1.62*scale,z+d/2+.07*scale,1.34*scale,.09*scale,.1*scale,wood);
   box(wx,base+1.62*scale,z+d/2+.07*scale,1.34*scale,.09*scale,.1*scale,wood);
   box(wx,base+1.62*scale,z+d/2+.07*scale,.09*scale,1.42*scale,.1*scale,wood);
@@ -146,16 +146,16 @@ function buildHouse(x,z,scale=1,style='cottage'){
  for(const side of [-1,1]){
   addWall(x+side*w*.36,wallY,z-d/2,w*.28,h,t,wallMat);
  }
- addWall(x,base+.38*scale,z-d/2,w*.22,.76*scale,t,wallMat);
- addWall(x,base+2.55*scale,z-d/2,w*.22,.5*scale,t,wallMat);
- box(x,base+1.55*scale,z-d/2-.04*scale,1.55*scale,1.5*scale,.05*scale,water);
+ addWall(x,base+.38*scale,z-d/2,w*.22,.76*scale,t,wallMat,false);
+ addWall(x,base+2.55*scale,z-d/2,w*.22,.5*scale,t,wallMat,false);
+ box(x,base+1.55*scale,z-d/2-.04*scale,1.55*scale,1.5*scale,.05*scale,glass);
  // Side walls with a central window opening.
  for(const side of [-1,1]){
   addWall(x+side*w/2,wallY,z-d*.36,w===0?0:t,h,d*.28,wallMat);
   addWall(x+side*w/2,wallY,z+d*.36,t,h,d*.28,wallMat);
-  addWall(x+side*w/2,base+.4*scale,z,t,.8*scale,d*.22,wallMat);
-  addWall(x+side*w/2,base+2.48*scale,z,t,.64*scale,d*.22,wallMat);
-  box(x+side*(w/2+.035*scale),base+1.62*scale,z, .05*scale,1.25*scale,1.35*scale,water);
+  addWall(x+side*w/2,base+.4*scale,z,t,.8*scale,d*.22,wallMat,false);
+  addWall(x+side*w/2,base+2.48*scale,z,t,.64*scale,d*.22,wallMat,false);
+  box(x+side*(w/2+.035*scale),base+1.62*scale,z, .05*scale,1.25*scale,1.35*scale,glass);
  }
  // Upper floor, with a stairwell kept open at the back-left corner.
  const upperY=base+3.18*scale;
@@ -175,21 +175,21 @@ function buildHouse(x,z,scale=1,style='cottage'){
  addWall(x,base+3.18*scale+h-.18*scale,z+d/2,w*.22,.36*scale,t,wallMat);
  for(const side of [-1,1]){
   const wx=x+side*w*.29;
-  addWall(wx,base+3.6*scale,z+d/2,w*.2,.84*scale,t,wallMat);
-  addWall(wx,base+5.6*scale,z+d/2,w*.2,.76*scale,t,wallMat);
-  box(wx,base+4.8*scale,z+d/2+.035*scale,1.22*scale,1.3*scale,.045*scale,water);
+  addWall(wx,base+3.6*scale,z+d/2,w*.2,.84*scale,t,wallMat,false);
+  addWall(wx,base+5.6*scale,z+d/2,w*.2,.76*scale,t,wallMat,false);
+  box(wx,base+4.8*scale,z+d/2+.035*scale,1.22*scale,1.3*scale,.045*scale,glass);
  }
  // Side upper walls; the open central window is a deliberate escape route.
  for(const side of [-1,1]){
   addWall(x+side*w/2,upperWallY,z-d*.36,t,h,d*.28,wallMat);
   addWall(x+side*w/2,upperWallY,z+d*.36,t,h,d*.28,wallMat);
-  addWall(x+side*w/2,base+3.58*scale,z,t,.8*scale,d*.22,wallMat);
-  addWall(x+side*w/2,base+5.55*scale,z,t,.7*scale,d*.22,wallMat);
-  box(x+side*(w/2+.04*scale),base+4.75*scale,z,.05*scale,1.3*scale,1.3*scale,water);
+  addWall(x+side*w/2,base+3.58*scale,z,t,.8*scale,d*.22,wallMat,false);
+  addWall(x+side*w/2,base+5.55*scale,z,t,.7*scale,d*.22,wallMat,false);
+  box(x+side*(w/2+.04*scale),base+4.75*scale,z,.05*scale,1.3*scale,1.3*scale,glass);
  }
  const roofMesh=new THREE.Mesh(new THREE.ConeGeometry(w*.77,2.2*scale,4),roofMat);roofMesh.rotation.y=Math.PI/4;add(roofMesh,x,base+6.15*scale,z);
  // Porch, door leaf and lanterns make the entrance readable.
- box(x,base+.95*scale,z+d/2+.2*scale,1.15*scale,1.8*scale,.12*scale,wood);
+ const door=box(x-.68*scale,base+.95*scale,z+d/2+.2*scale,1.15*scale,1.8*scale,.12*scale,wood);door.rotation.y=-.72;
  box(x-.43*scale,base+2.1*scale,z+d/2+.25*scale,.12*scale,.12*scale,.12*scale,makeMat('#ffd66e','metal','#fff1ad'));
  for(const side of [-1,1]){cylinder(x+side*2.7*scale,base+.7*scale,z+d/2+.55*scale,.08*scale,.08*scale,1.4*scale,wood,8);}
  return {x,z,base,scale,style};
