@@ -10,7 +10,7 @@
 header{max-width:1220px;margin:auto;padding:22px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff12}.brand{font-weight:850;font-size:23px;letter-spacing:.04em}.brand span{color:var(--cyan)}header small{color:var(--muted)}
 main{max-width:1220px;margin:30px auto;padding:0 24px}.intro{max-width:820px;margin-bottom:24px}.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:800}h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:8px 0 12px}p{color:var(--muted)}
 .panel{background:linear-gradient(145deg,#17213b,#11182b);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 18px 50px #0003}.panel h2{font-size:18px;margin:0 0 10px}.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);gap:18px}
-.camera-box{position:relative;background:#050914;border-radius:14px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}.camera-box video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none}.camera-box video.on{display:block}.camera-box canvas{display:none}.camera-placeholder{padding:25px;text-align:center;color:var(--muted)}.camera-placeholder b{display:block;color:white;margin-bottom:6px}
+.camera-box{position:relative;background:#050914;border-radius:14px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}.camera-box video{width:100%;height:100%;object-fit:contain;transform:scaleX(-1);display:none}.camera-box video.on{display:block}.camera-box canvas{display:none}.camera-placeholder{padding:25px;text-align:center;color:var(--muted)}.camera-placeholder b{display:block;color:white;margin-bottom:6px}
 .guide{position:absolute;inset:0;pointer-events:none;display:none}.guide.on{display:block}.guide svg{width:100%;height:100%}.face-oval{fill:none;stroke:var(--orange);stroke-width:2.5;stroke-dasharray:8 7}.guide-line{stroke:#ffad4580;stroke-width:1.5;stroke-dasharray:5 6}.guide-label{fill:#fff;font-size:13px;font-weight:700;paint-order:stroke;stroke:#0b1020;stroke-width:3px}.vision-badge{position:absolute;left:12px;right:12px;bottom:12px;padding:9px 11px;border-radius:10px;background:#101827dd;border:1px solid #8a642e;color:#ffd39a;font-size:12px;backdrop-filter:blur(8px)}.vision-badge.good{border-color:#247d60;color:#9af0ca}
 .controls{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.btn{border:1px solid #405174;background:#202d49;color:white;border-radius:11px;padding:11px 14px;font-weight:750;cursor:pointer}.btn.primary{background:linear-gradient(100deg,var(--cyan),#a1f3df);color:#07141a;border:0}.btn:disabled{opacity:.38;cursor:not-allowed}.btn.subtle{background:transparent}
 .step-title{font-size:18px;font-weight:800;margin:16px 0 4px}.instruction{color:#c3cee4;margin:0 0 12px}.status{margin-top:12px;padding:11px 13px;border-radius:10px;background:#0b1225;color:#bac7df;font-size:13px}.status.good{color:#8cebd9}.status.warn{color:#ffd39a}
@@ -66,7 +66,6 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { generateFaceVariants } from './src/character/face-variants.js';
 import { createFaceModel } from './src/character/face-mesh.js';
 import { analyzeFaceRegion } from './src/image/face-landmarks.js';
-import { getCoverCrop } from './src/capture/cover-crop.js';
 import { assessCaptureFrame } from './src/capture/capture-guidance.js';
 import { createCaptureSession, recordCapture, getCaptureProgress, CAPTURE_STEPS } from './src/capture/capture-session.js';
 
@@ -108,19 +107,20 @@ async function startCamera(){
   cameraStatus.textContent=messages[error.name]||('A kamera nem indítható: '+error.message);cameraStatus.className='status warn';
  }
 }
-function getVisibleVideoCrop(){
- const box=video.getBoundingClientRect();
- return getCoverCrop(video.videoWidth,video.videoHeight,box.width,box.height);
-}
+/**
+ * Preview is object-fit:contain. Capture the complete intrinsic frame so the
+ * saved photo and visible image share identical source bounds and aspect ratio.
+ */
 function drawVisibleVideoFrame(target, maxWidth=0){
- const crop=getVisibleVideoCrop();
- const scale=maxWidth>0?Math.min(1,maxWidth/crop.sw):1;
- const width=Math.max(1,Math.round(crop.sw*scale));
- const height=Math.max(1,Math.round(crop.sh*scale));
+ const sourceWidth=video.videoWidth,sourceHeight=video.videoHeight;
+ if(!sourceWidth||!sourceHeight)throw new Error('A kamera képkockája még nem érhető el.');
+ const scale=maxWidth>0?Math.min(1,maxWidth/sourceWidth):1;
+ const width=Math.max(1,Math.round(sourceWidth*scale));
+ const height=Math.max(1,Math.round(sourceHeight*scale));
  target.width=width;target.height=height;
  const ctx=target.getContext('2d',{willReadFrequently:true});
  if(facingMode==='user'){ctx.translate(width,0);ctx.scale(-1,1);}
- ctx.drawImage(video,crop.sx,crop.sy,crop.sw,crop.sh,0,0,width,height);
+ ctx.drawImage(video,0,0,sourceWidth,sourceHeight,0,0,width,height);
  return target;
 }
 function analyzeLiveFrame(){
