@@ -20,3 +20,9 @@
 
 ## 0.1.0 – Első prototípus
 - Statikus fotófeltöltő és procedurális 3D bemutató.
+
+## 0.5.2 – Nézetenkénti élő útmutatás
+- A klasszikus képelemző lokalizált kontrasztjelölteket ad vissza a szem-, szemöldök-, orr- és szájkörnyékről.
+- Új capture-guidance modul: frontális nézetnél középre igazítás, arcméret, két szemkörnyék és szájkörnyék ellenőrzése; oldalnézetnél óvatos aszimmetria-javaslat.
+- Fel/le fejbillentést nem hagy jóvá automatikusan, mert a jelenlegi 2D heurisztika nem tudja megbízhatóan elkülöníteni a kamera dőlésétől.
+- Az útmutatás és a heurisztikus jelzések helyben futnak; a felhasználó továbbra is kézzel készíti és erősíti meg a felvételeket.
