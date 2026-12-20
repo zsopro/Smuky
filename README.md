@@ -1,1 +1,1 @@
-# Smooky
+# Smuky
