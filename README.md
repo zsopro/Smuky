@@ -17,7 +17,8 @@ Moduláris, újrahasznosítható, saját algoritmusokra épülő karaktergenerá
 - Normalizált, kézzel igazítható arclandmark-adatmodell.
 - Arányokból származtatott arcparaméterek.
 - Determinisztikus, négyváltozatos jelöltgenerálás.
-- Parametrikus 3D fejfelület alapja.
+- Parametrikus 3D fejfelület és különálló geometriai arcvonások (szemek, íriszek, pupillák, szemöldökök, orr, száj, fülek).
+- Simított, mesefilmes arcmodell, cserélhető anyagokkal; a fotó nem kerül textúraként a kész arcra.
 - Helyi fény-, kontraszt- és élességvizsgálat a fotóminőséghez.
 - Node beépített tesztfuttatóval futtatható unit tesztek.
 
