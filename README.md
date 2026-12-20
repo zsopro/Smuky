@@ -76,3 +76,6 @@ A Zöldsziget ütközéskezelése részlépéses, tengelyenkénti mozgásfelold�
 A Zöldsziget állatai önállóan barangolnak, Smuky közeledésére elmenekülnek, és időnként a folyópartra mennek inni.
 
 A Zöldsziget folyójában és tavában úszás, lassított vízi mozgás, fröccsenés-részecskék és felhasználói interakció után engedélyezett csobbanáshang érhető el.
+
+
+A Zöldsziget legutóbbi javítása eltávolította a duplikált hajmodellt, 0,78-as méretre állította a játékost, újraillesztette a fogadóház szerkezetét, kiterjesztette a fénygömbök felvételi tartományát a teljes karakterre, és megszüntette a folyóháló normálvektorainak képkockánkénti újraszámítását.

@@ -164,81 +164,52 @@ function addWall(x,y,z,sx,sy,sz,material,collide=true){
 }
 function buildHouse(x,z,scale=1,style='cottage'){
  const base=groundAt(x,z),w=8*scale,d=7*scale,h=2.8*scale,t=.28*scale;
- const wallMat=style==='inn'?makeMat('#f2d5a0','plaster','#fff0c8'):cream,glass=new THREE.MeshStandardMaterial({color:0x8bcbd0,transparent:false,opacity:1,roughness:.3,metalness:.02,side:THREE.DoubleSide});
+ const wallMat=style==='inn'?makeMat('#f2d5a0','plaster','#fff0c8'):cream;
  const roofMat=style==='inn'?makeMat('#7652a0','roof','#b79bd0'):roof;
  const floorTop=base+.22*scale;
- const floor=box(x,base+.1*scale,z,w-.45*scale,.2*scale,d-.45*scale,wood2);
- platforms.push({x,z,shape:'box',halfWidth:(w-.45*scale)/2,halfDepth:(d-.45*scale)/2,top:floorTop,mesh:floor});
- const wallY=base+h/2;
- // Front wall: a real doorway and two open windows, with no invisible wall across them.
+ box(x,base+.1*scale,z,w-.3*scale,.2*scale,d-.3*scale,wood2);
+ platforms.push({x,z,shape:'box',halfWidth:(w-.3*scale)/2,halfDepth:(d-.3*scale)/2,top:floorTop});
+ const addFacade=(levelBase,doorway=false)=>{
+  const y=levelBase+h/2;
+  // Continuous front facade: two substantial piers and a correctly sized lintel.
+  const opening=doorway?1.9*scale:2.1*scale;
+  addWall(x-w/2+(w-opening)/4,y,z+d/2,(w-opening)/2,h,t,wallMat);
+  addWall(x+w/2-(w-opening)/4,y,z+d/2,(w-opening)/2,h,t,wallMat);
+  addWall(x,levelBase+h-.16*scale,z+d/2,opening,.32*scale,t,wallMat);
+  // A single, centered rear wall and two solid side walls keep the shell closed.
+  addWall(x,y,z-d/2,w,h,t,wallMat);
+  for(const side of [-1,1])addWall(x+side*w/2,y,z,t,h,d,wallMat);
+ };
+ addFacade(base,true);
+ // Upper storey is aligned directly above the lower shell, not offset from a second origin.
+ const upperBase=base+3.18*scale,upperY=upperBase+h/2;
+ box(x,upperBase-.1*scale,z,w-.5*scale,.2*scale,d-.5*scale,wood);
+ platforms.push({x,z,shape:'box',halfWidth:(w-.5*scale)/2,halfDepth:(d-.5*scale)/2,top:upperBase});
+ // Two genuine upper window openings, each framed by a sill and lintel.
+ const windowWidth=1.45*scale,windowHeight=1.25*scale,windowCenters=[x-2.35*scale,x+2.35*scale];
+ // Solid piers between and beside the windows prevent the facade from appearing as floating panels.
+ addWall(x-w/2+(w-(2.35*scale+windowWidth/2))/2,upperY,z+d/2,2.35*scale-windowWidth/2,h,t,wallMat);
+ addWall(x,upperY,z+d/2,4.7*scale-windowWidth,h,t,wallMat);
+ addWall(x+w/2-(w-(2.35*scale+windowWidth/2))/2,upperY,z+d/2,2.35*scale-windowWidth/2,h,t,wallMat);
+ for(const wx of windowCenters){
+  addWall(wx,upperBase+.12*scale,z+d/2,windowWidth,.24*scale,t,wallMat);
+  addWall(wx,upperBase+h-.12*scale,z+d/2,windowWidth,.24*scale,t,wallMat);
+  const glass=new THREE.Mesh(new THREE.PlaneGeometry(windowWidth*.9,windowHeight*.82),new THREE.MeshStandardMaterial({color:0x8bcbd0,roughness:.35,side:THREE.DoubleSide}));
+  add(glass,wx,upperBase+1.55*scale,z+d/2+.16*scale);
+  box(wx,upperBase+.92*scale,z+d/2+.12*scale,windowWidth,.12*scale,.22*scale,wood);
+ }
+ // Upper rear and side walls share the same footprint and elevation as the lower shell.
+ addWall(x,upperY,z-d/2,w,h,t,wallMat);
+ for(const side of [-1,1])addWall(x+side*w/2,upperY,z,t,h,d,wallMat);
+ // Simple paired roof planes meet at a ridge and overlap the upper walls by a full eave.
  for(const side of [-1,1]){
-  addWall(x+side*w*.15,wallY,z+d/2,w*.1,h,t,wallMat);
-  addWall(x+side*w*.46,wallY,z+d/2,w*.08,h,t,wallMat);
+  const panel=box(x+side*2.12*scale,base+6.72*scale,z,4.85*scale,.28*scale,8.35*scale,roofMat);
+  panel.rotation.z=side*.43;
  }
- addWall(x,base+h-.18*scale,z+d/2,w*.22,.36*scale,t,wallMat);
- for(const side of [-1,1]){
-  const wx=x+side*w*.29;
-  addWall(wx,base+.42*scale,z+d/2,w*.2,.84*scale,t,wallMat,false);
-  addWall(wx,base+2.42*scale,z+d/2,w*.2,.76*scale,t,wallMat,false);
-  // Window frames and blue glass are visual only; the opening remains traversable.
-  box(wx,base+1.62*scale,z+d/2+.035*scale,1.58*scale,1.22*scale,.055*scale,glass);
-  box(wx,base+1.62*scale,z+d/2+.07*scale,1.34*scale,.09*scale,.1*scale,wood);
-  box(wx,base+1.62*scale,z+d/2+.07*scale,1.34*scale,.09*scale,.1*scale,wood);
-  box(wx,base+1.62*scale,z+d/2+.07*scale,.09*scale,1.42*scale,.1*scale,wood);
-  box(wx,base+1.62*scale,z+d/2+.07*scale,.09*scale,1.42*scale,.1*scale,wood);
- }
- // Rear wall windows are also open, with lower sill and upper lintel.
- for(const side of [-1,1]){
-  addWall(x+side*w*.36,wallY,z-d/2,w*.28,h,t,wallMat);
- }
- addWall(x,base+.38*scale,z-d/2,w*.22,.76*scale,t,wallMat,false);
- addWall(x,base+2.55*scale,z-d/2,w*.22,.5*scale,t,wallMat,false);
- box(x,base+1.55*scale,z-d/2-.04*scale,1.78*scale,1.3*scale,.06*scale,glass);
- // Side walls with a central window opening.
- for(const side of [-1,1]){
-  addWall(x+side*w/2,wallY,z-d*.36,w===0?0:t,h,d*.28,wallMat);
-  addWall(x+side*w/2,wallY,z+d*.36,t,h,d*.28,wallMat);
-  addWall(x+side*w/2,base+.4*scale,z,t,.8*scale,d*.22,wallMat,false);
-  addWall(x+side*w/2,base+2.48*scale,z,t,.64*scale,d*.22,wallMat,false);
-  box(x+side*(w/2+.035*scale),base+1.62*scale,z, .06*scale,1.22*scale,1.48*scale,glass);
- }
- // Upper floor, with a stairwell kept open at the back-left corner.
- const upperY=base+3.18*scale;
- const upper=box(x,upperY-.1*scale,z,w-.5*scale,.2*scale,d-.5*scale,wood);
- platforms.push({x,z,shape:'box',halfWidth:(w-.5*scale)/2,halfDepth:(d-.5*scale)/2,top:upperY,mesh:upper});
- // Stair treads climb from the entrance-side floor toward the upper landing.
- for(let i=0;i<7;i++){
-  const stepX=x-w*.29+i*.28*scale,stepZ=z-d*.28+i*.38*scale;
-  const stepTop=base+.38*scale+i*.42*scale;
-  const tread=box(stepX,stepTop-.11*scale,stepZ,.92*scale,.22*scale,.66*scale,wood2);
-  platforms.push({x:stepX,z:stepZ,shape:'box',halfWidth:.46*scale,halfDepth:.33*scale,top:stepTop,mesh:tread});
- }
- // Second-storey outer walls repeat the door/window pattern; window gaps allow a jump outside.
- const upperWallY=base+3.18*scale+h/2;
- for(const side of [-1,1]){
-  addWall(x+side*w*.15,upperWallY,z+d/2,w*.1,h,t,wallMat);
-  addWall(x+side*w*.46,upperWallY,z+d/2,w*.08,h,t,wallMat);
- }
- addWall(x,base+3.18*scale+h-.18*scale,z+d/2,w*.22,.36*scale,t,wallMat);
- for(const side of [-1,1]){
-  const wx=x+side*w*.29;
-  addWall(wx,base+3.6*scale,z+d/2,w*.2,.84*scale,t,wallMat,false);
-  addWall(wx,base+5.6*scale,z+d/2,w*.2,.76*scale,t,wallMat,false);
-  box(wx,base+4.8*scale,z+d/2+.035*scale,1.58*scale,1.22*scale,.055*scale,glass);
- }
- // Side upper walls; the open central window is a deliberate escape route.
- for(const side of [-1,1]){
-  addWall(x+side*w/2,upperWallY,z-d*.36,t,h,d*.28,wallMat);
-  addWall(x+side*w/2,upperWallY,z+d*.36,t,h,d*.28,wallMat);
-  addWall(x+side*w/2,base+3.58*scale,z,t,.8*scale,d*.22,wallMat,false);
-  addWall(x+side*w/2,base+5.55*scale,z,t,.7*scale,d*.22,wallMat,false);
-  box(x+side*(w/2+.04*scale),base+4.75*scale,z,.06*scale,1.25*scale,1.48*scale,glass);
- }
- const roofMesh=new THREE.Mesh(new THREE.ConeGeometry(w*.77,2.2*scale,4),roofMat);roofMesh.rotation.y=Math.PI/4;add(roofMesh,x,base+6.15*scale,z);
- // Porch, door leaf and lanterns make the entrance readable.
- const door=box(x-.68*scale,base+.95*scale,z+d/2+.2*scale,1.15*scale,1.8*scale,.12*scale,wood);door.rotation.y=-.72;
- box(x-.43*scale,base+2.1*scale,z+d/2+.25*scale,.12*scale,.12*scale,.12*scale,makeMat('#ffd66e','metal','#fff1ad'));
- for(const side of [-1,1]){cylinder(x+side*2.7*scale,base+.7*scale,z+d/2+.55*scale,.08*scale,.08*scale,1.4*scale,wood,8);}
+ // Ridge cap closes the roof seam; porch is attached to the same house origin.
+ box(x,base+7.58*scale,z, .22*scale,.2*scale,8.5*scale,wood);
+ box(x,base+.92*scale,z+d/2+.2*scale,1.45*scale,1.8*scale,.14*scale,wood);
+ for(const side of [-1,1])cylinder(x+side*2.7*scale,base+.7*scale,z+d/2+.55*scale,.08*scale,.08*scale,1.4*scale,wood,8);
  return {x,z,base,scale,style};
 }
 buildHouse(15,0,1.05,'inn');
@@ -341,9 +312,9 @@ const skin=new THREE.MeshStandardMaterial({color:0xf0c7a6,roughness:.82}),shirt=
 const faceParams={faceWidth:.82,faceHeight:.72,eyeSpacing:.38,eyeLevel:.37,noseWidth:.2,noseLength:.13,mouthWidth:.36,mouthLevel:.72,chinLength:.28,browLevel:.27,headDepth:1,chinProjection3D:.3,foreheadProjection3D:.68,jawDepth3D:.43,noseProjection3D:.42};
 const face=createFaceModel(THREE,faceParams,{skin,hair:new THREE.MeshStandardMaterial({color:0x50372b}),eyeWhite:new THREE.MeshStandardMaterial({color:0xfffdf7}),iris:new THREE.MeshStandardMaterial({color:0x4b7180}),pupil:new THREE.MeshStandardMaterial({color:0x20242a}),brow:new THREE.MeshStandardMaterial({color:0x50372b}),mouth:new THREE.MeshStandardMaterial({color:0x9c5a57})});
 face.position.set(0,2.03,0);face.scale.set(1.12,1.12,1.08);avatar.add(face);
-const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.53,20,14,0,Math.PI*2,0,Math.PI*.48),new THREE.MeshStandardMaterial({color:0x50372b,roughness:.9}));hairCap.position.set(0,2.55,-.03);hairCap.scale.set(1.05,.72,1);avatar.add(hairCap);
+// Hair geometry is created once by createFaceModel; no second cap is attached here.
 const spirit=createSmokeBody(THREE,{skin,shirt,smoke},{shirtColor:0x35a9a0,smokeColor:0x78e0d4});spirit.position.y=2.03;avatar.add(spirit);
-avatar.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+avatar.scale.setScalar(.78);avatar.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
 const spawn={x:0,z:17};avatar.position.set(spawn.x,groundAt(spawn.x,spawn.z),spawn.z);
 const keys=new Set();addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)||e.code==='Space')e.preventDefault();keys.add(k);if(e.code==='Space')keys.add('space');});addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());if(e.code==='Space')keys.delete('space');});
 document.querySelectorAll('[data-key]').forEach(btn=>{const k=btn.dataset.key;btn.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k);btn.setPointerCapture(e.pointerId);});const up=()=>keys.delete(k);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',up);});
@@ -418,7 +389,7 @@ function move(dt){
  fallLock=Math.max(0,fallLock-dt);
 }
 function updateCamera(){const target=avatar.position.clone().add(new THREE.Vector3(0,1.35,0));const horizontal=Math.cos(pitch)*zoom,offset=new THREE.Vector3(Math.sin(yaw)*horizontal,Math.sin(pitch)*zoom,Math.cos(yaw)*horizontal);camera.position.lerp(target.clone().add(offset),.13);camera.lookAt(target);}
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);move(dt);updateCamera();const time=clock.elapsedTime;updateDust(dt);updateWaterSplashes(dt);spirit.userData.update(time);const rp=riverGeo.attributes.position;for(let i=0;i<rp.count;i++){rp.setY(i,riverBase[i*3+1]+Math.sin(time*1.7+riverBase[i*3]*.23+riverBase[i*3+2]*.17)*.055);}rp.needsUpdate=true;riverGeo.computeVertexNormals();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);move(dt);updateCamera();const time=clock.elapsedTime;updateDust(dt);updateWaterSplashes(dt);spirit.userData.update(time);const rp=riverGeo.attributes.position;for(let i=0;i<rp.count;i++){rp.setY(i,riverBase[i*3+1]+Math.sin(time*1.7+riverBase[i*3]*.23+riverBase[i*3+2]*.17)*.055);}rp.needsUpdate=true;
 riverRipples.forEach(r=>{const pulse=(Math.sin(time*1.45+r.phase)+1)*.5;r.mesh.scale.setScalar(.72+pulse*.85);r.mesh.position.y=r.origin.y+.025+Math.sin(time*1.8+r.phase)*.018;r.material.opacity=.12+pulse*.22;});
 wildlife.forEach(a=>{
  const p=a.group.position,dx=avatar.position.x-p.x,dz=avatar.position.z-p.z,playerDistance=Math.hypot(dx,dz);
@@ -448,7 +419,7 @@ wildlife.forEach(a=>{
 birds.forEach(b=>{const t=time*.22+b.phase;b.g.position.set(b.origin.x+Math.sin(t)*2.1,b.origin.y+Math.sin(time*.9+b.phase)*1.2,b.origin.z+Math.cos(t)*2.1);b.left.rotation.z=Math.sin(time*10+b.phase)*.65;b.right.rotation.z=-Math.sin(time*10+b.phase)*.65;b.g.rotation.y=Math.atan2(Math.cos(t),-Math.sin(t));});
 butterflies.forEach(b=>{const t=time*.65+b.phase,x=b.origin.x+Math.sin(t)*1.15,z=b.origin.z+Math.cos(t*.8)*.9;b.g.position.set(x,groundAt(x,z)+1.1+Math.sin(time*2+b.phase)*.28,z);b.a.rotation.y=Math.sin(time*13+b.phase)*.5;b.b.rotation.y=-Math.sin(time*13+b.phase)*.5;});
 foliageMotion.forEach(f=>{f.mesh.rotation.z=f.baseZ+Math.sin(time*.72+f.phase)*.035;f.mesh.rotation.x=f.baseX+Math.cos(time*.61+f.phase)*.025;});
-orbs.forEach(({mesh,light},i)=>{mesh.rotation.y+=dt*1.6;mesh.position.y+=Math.sin(time*2+i)*.0018;light.intensity=.55+Math.sin(time*3+i)*.16;if(!collected.has(i)&&avatar.position.distanceTo(mesh.position)<1.35){collected.add(i);scene.remove(mesh);scene.remove(light);score++;scoreEl.textContent='✦ '+score+' / '+orbs.length;message.textContent=score===orbs.length?'Megtaláltad mind a tíz fénygömböt! A Zöldsziget minden titkát felfedezted.':'Szép találat! Még '+(orbs.length-score)+' fénygömb vár rád.';}});renderer.render(scene,camera);}
+orbs.forEach(({mesh,light},i)=>{mesh.rotation.y+=dt*1.6;mesh.position.y+=Math.sin(time*2+i)*.0018;light.intensity=.55+Math.sin(time*3+i)*.16;if(!collected.has(i)&&Math.hypot(mesh.position.x-avatar.position.x,mesh.position.y-(avatar.position.y+1.22),mesh.position.z-avatar.position.z)<1.62){collected.add(i);scene.remove(mesh);scene.remove(light);score++;scoreEl.textContent='✦ '+score+' / '+orbs.length;message.textContent=score===orbs.length?'Megtaláltad mind a tíz fénygömböt! A Zöldsziget minden titkát felfedezted.':'Szép találat! Még '+(orbs.length-score)+' fénygömb vár rád.';}});renderer.render(scene,camera);}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 document.querySelector('#loading').style.display='none';animate();
 </script></body></html>

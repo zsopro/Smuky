@@ -131,3 +131,12 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - Belépéskor nagyobb, úszás közben időszakos kisebb vízfröccsenés-részecskék jelennek meg.
 - Rövid szintetizált csobbanáshang szólal meg; az AudioContext csak felhasználói érintés vagy billentyűzetes interakció után jön létre.
 - Az úszó mozgás, a fröccsenés-részecskék és a hang regressziós ellenőrzést kapott. A sodrás, mélységváltozás és parton kimászás további iteráció tárgya.
+
+
+## Karakter, épület és gyűjthető tárgyak – hibajavítás
+- A világdemóban az arc/haj geometriát kizárólag a `createFaceModel` állítja elő; a külön, második hajsapka megszűnt.
+- A játékos egységesen 0,78-as méretskálát kap, így könnyebben fér be a házakba és az ajtónyílásokon.
+- A fő fogadóház falai közös alapmagasságból épülnek, az emeleti födém és falak azonos alaprajzhoz igazodnak; a tető két egymásba futó nyeregtető-síkból és gerincből áll.
+- A fénygömbök felvétele a teljes, kisebb karaktert körülvevő 3D ütközési tartományt használja, ezért a fejjel történő érintkezés is érvényes.
+- A folyó hálójának normálvektorai nem számolódnak újra minden képkockában; a vízfelület vertex-animációja megmarad, de csökken a CPU-terhelés.
+- Automatizált regressziós ellenőrzés védi az egyszeres hajgenerálást, a játékos méretét, az épületillesztést, a teljes karakteres felvételt és a folyóanimáció optimalizálását.
