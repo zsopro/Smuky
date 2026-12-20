@@ -79,3 +79,6 @@ A Zöldsziget folyójában és tavában úszás, lassított vízi mozgás, fröc
 
 
 A Zöldsziget legutóbbi javítása eltávolította a duplikált hajmodellt, 0,78-as méretre állította a játékost, újraillesztette a fogadóház szerkezetét, kiterjesztette a fénygömbök felvételi tartományát a teljes karakterre, és megszüntette a folyóháló normálvektorainak képkockánkénti újraszámítását.
+
+
+A Zöldsziget új verziója az öt kipróbált Smuki mintakarakterből Bubit tölti be alapértelmezetten, támogatja a vízmélységhez igazodó gázolást/úszást, folyósodrást és vízi ugrófröccsenést, nagyobb felfedezhető területet, valamint adminból kapcsolható búvóhely-jelölőket.
