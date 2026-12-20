@@ -38,3 +38,9 @@ Egyetlen 2D fotóból a rejtett oldalak és valódi mélységek nem mérhetők k
 
 ## Capture Guidance – C02 továbbfejlesztés
 A `face-landmarks.js` a bőrszín-szegmentált arcterületből a szem-, szemöldök-, orr- és szájkörnyéki kontrasztos régiók arányát és normalizált súlypontját is visszaadja. A `capture-guidance.js` ezt nézetenkénti, konzervatív visszajelzéssé alakítja: frontális nézetnél középre igazítást, méretet, két szemkörnyéket és szájkörnyéket ellenőriz; bal/jobb nézetnél a szemkörnyéki aszimmetriát csak tájékoztató jelként használja. A fel/le billentést ez a 2D heurisztika nem hagyja automatikusan jóvá, mert nem tudja megbízhatóan elválasztani a kamera dőlésétől és mimikától.
+
+## Kamera előnézet és rögzített képkocka – egységes forrás
+- A kamera előnézet `object-fit: contain` módot használ; nem vágja le a videó széleit.
+- A mentett fotó a videó teljes natív képkockájából készül, azonos képaránnyal. A szelfi tükrözése a rögzített képen is megtörténik.
+- Az élő képelemzés és a mentés ugyanazt a `drawVisibleVideoFrame` útvonalat használja. A kisebb elemző képkocka csak aránytartó átméretezés, nem eltérő kivágás.
+- A `src/capture/frame-dimensions.js` közös, tesztelt méretezést biztosít. A landmark szerkesztő a mentett fotó természetes képarányát jeleníti meg.
