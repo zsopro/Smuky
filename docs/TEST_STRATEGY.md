@@ -5,7 +5,7 @@
 - Mesh csúcspontok, indexek és normálok.
 - Arcvonásokat tartalmazó 3D csoport felépítése.
 - Ötnézetes capture session: kezdeti narancssárga állapot, megerősített nézetek zöldre váltása, hibás és meg nem erősített bemenet elutasítása.
-- Képminőség-elemzés érvényes és hibás képadaton.\n- Klasszikus arcterület-elemzés hibás bemeneten, üres háttéren és mesterséges portré tesztképen.
+- Képminőség-elemzés érvényes és hibás képadaton.\n- Klasszikus arcterület-elemzés hibás bemeneten, üres háttéren és mesterséges portré tesztképen.\n- Kamera `object-fit: cover` képkivágásának ellenőrzése álló, fekvő és azonos képarányú forrásokra.
 
 Futtatás: `npm test`.
 
