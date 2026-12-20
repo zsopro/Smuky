@@ -28,9 +28,9 @@ function smokeMaterial(T,color,opacity,seed){
    float hash31(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
    void main(){
     vLocal=position;vUvSmoke=uv;
-    float n=hash31(position*3.1+vec3(uSeed,uTime*.22,uSeed*.7));
-    float wave=sin(position.y*9.0+uTime*2.0+uSeed)*.035;
-    vec3 displaced=position*(1.0+(n-.5)*.11+wave);
+    float n=hash31(position*2.1+vec3(uSeed,uTime*.035,uSeed*.7));
+    float wave=sin(position.y*4.2+uTime*.42+uSeed)*.012;
+    vec3 displaced=position*(1.0+(n-.5)*.045+wave);
     gl_Position=projectionMatrix*modelViewMatrix*vec4(displaced,1.0);
    }`,
   fragmentShader:`
@@ -86,8 +86,8 @@ function createSmokeSpine(T,color,seed){
   vertexShader:`
    varying vec2 vUv;uniform float uTime;uniform float uSeed;
    void main(){vUv=uv;vec3 p=position;float envelope=1.0-vUv.y;
-    p.x+=sin(vUv.y*8.0+uTime*1.8+uSeed)*.035*envelope;
-    p.z+=cos(vUv.y*6.0-uTime*1.5+uSeed)*.025*envelope;
+    p.x+=sin(vUv.y*5.0+uTime*.38+uSeed)*.018*envelope;
+    p.z+=cos(vUv.y*4.0-uTime*.31+uSeed)*.014*envelope;
     gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);
    }`,
   fragmentShader:`
