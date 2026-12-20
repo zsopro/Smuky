@@ -2,35 +2,33 @@
 
 Moduláris, újrahasznosítható, saját algoritmusokra épülő karaktergeneráló rendszer és későbbi 3D kalandjáték.
 
-> Jelenlegi állapot: korai böngészős karakterbemutató és a karaktergeneráló motor első, tesztelhető alapmoduljai. A teljes fotóvezérelt arcrekonstrukció és a játszható világ még fejlesztés alatt áll.
-
 ## Alapirány
-- AI/ML-alapú arcfeldolgozás és külső arcfelismerő szolgáltatás nem része a tervnek.
-- Saját, determinisztikus képfeldolgozás és geometriai paraméterezés készül.
-- A fotó a karakter jellemzőinek mérésére szolgál; nem egyszerűen textúraként kerül a 3D fejre.
-- A karakterek egységes, stilizált, alacsonyabb mesefilmes testarányokat kapnak.
-- Négy közeli geometriai változat készül, amelyek közül a felhasználó választ, majd finomíthat.
-- A fotók feldolgozása helyben történik; szerverre feltöltés nem cél.
-- A karaktergenerátor a játéktól független, más projektekben is újrahasznosítható.
+- Simított, stilizált, mesefilmes 3D karakterek.
+- Nincs AI/ML-alapú arcfeldolgozás vagy külső arcfelismerő szolgáltatás.
+- A fotó mérési forrás; nem kerül textúraként a kész arcra.
+- A karaktergenerátor a játéktól független, újrahasznosítható motor.
 
-## Aktuális fejlesztési alap
-- Normalizált, kézzel igazítható arclandmark-adatmodell.
-- Arányokból származtatott arcparaméterek.
-- Determinisztikus, négyváltozatos jelöltgenerálás.
-- Parametrikus 3D fejfelület és különálló geometriai arcvonások (szemek, íriszek, pupillák, szemöldökök, orr, száj, fülek).
-- Simított, mesefilmes arcmodell, cserélhető anyagokkal; a fotó nem kerül textúraként a kész arcra.
-- Helyi fény-, kontraszt- és élességvizsgálat a fotóminőséghez.
-- Node beépített tesztfuttatóval futtatható unit tesztek.
+## Demo funkciói
+- Kameraengedély kérése explicit gombnyomásra.
+- Szelfikamera, előlapi/hátlapi kamera váltása.
+- Öt vezetett nézet: szemből, balra, jobbra, enyhén felfelé és lefelé.
+- Arcrész-lista narancssárga (még nincs rögzítve) és zöld (a nézetet elkészítetted és megerősítetted) állapottal.
+- Frontfotón 16 kézzel mozgatható landmark.
+- Négy különálló, forgatható simított 3D arcjelölt és kiválasztás.
+
+**Fontos:** a zöld jelzés jelenleg a nézet kézi rögzítését és megerősítését jelenti, nem automatikus szem-/orr-/száj-felismerést. A 16 landmark kezdőpozíciója csak sablon, ezért generálás előtt kézi pontosítás szükséges. Az automatikus, saját klasszikus CV-alapú arckövetés még fejlesztendő.
 
 ## Demo
-A GitHub Pages bekapcsolása után: https://zsopro.github.io/Smuky/
+Ha a GitHub Pages aktív: https://zsopro.github.io/Smuky/
 
-A jelenlegi `index.html` korai vizuális prototípus, amely még fotótextúrát illeszt egy egyszerű fejre. Nem szabad összekeverni az új, geometriai alapú motorral. A két megoldás közötti átállás külön fejlesztési feladat.
+A kamera használatához HTTPS vagy localhost szükséges. A fotók és kameraképek a böngésző memóriájában maradnak; nincs képfeltöltési végpont. A Three.js könyvtár CDN-ről töltődik be.
 
 ## Tesztelés
 ```bash
 npm test
 ```
+
+A GitHub Actions minden main push és pull request esetén futtatja a Node unit teszteket.
 
 ## Dokumentáció
 - [Projekt alapelvek](docs/PROJECT_CHARTER.md)
