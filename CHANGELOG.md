@@ -1,4 +1,10 @@
-# Változásnapló\n\n## 0.5.1 – Kamerakivágás és landmark-koordináták egységesítése\n- A mentett felvétel most pontosan ugyanazt a `cover` képkivágást használja, mint a kamera előnézete.\n- Az élő képelemzés ugyanezt a kivágást elemzi.\n- A szelfi tükrözése az élő elemzésben és a mentett képen azonos.\n- Új tesztek álló/fekvő/azonos képarányú forrásokra és hibás méretekre.\n\n\n## 0.5.0 – Helyi klasszikus arcterület-javaslat\n- Új, ML-mentes YCbCr bőrszín-szegmentálás és összefüggő arcterület-keresés.\n- Alacsony felbontású élő kameraképen középre igazítási visszajelzés.\n- Kontrasztos szem-/szájkörnyéki jelöltek heurisztikus jelzése.\n- Új tesztek hibás, üres és szintetikus portré bemenetekre.\n- A jelzések nem biometrikus landmarkok; a kézi korrekció és felhasználói megerősítés megmarad.\n
+# Változásnapló
+
+## 0.5.4 – Szimmetriával támogatott arcpont-kezdőbecslés
+- A két szem kezdőpozíciója közös arcközéphez viszonyított páros becslést kap.
+- Ha csak az egyik szemkörnyéki cue használható, a másik oldal tükrözéssel egészül ki.
+- Két cue esetén a rendszer átlagolja a szemközép távolságát és a szemvonal magasságát.
+- Új unit tesztek a tükrözésre, átlagolásra és biztonságos fallbackre.\n\n## 0.5.1 – Kamerakivágás és landmark-koordináták egységesítése\n- A mentett felvétel most pontosan ugyanazt a `cover` képkivágást használja, mint a kamera előnézete.\n- Az élő képelemzés ugyanezt a kivágást elemzi.\n- A szelfi tükrözése az élő elemzésben és a mentett képen azonos.\n- Új tesztek álló/fekvő/azonos képarányú forrásokra és hibás méretekre.\n\n\n## 0.5.0 – Helyi klasszikus arcterület-javaslat\n- Új, ML-mentes YCbCr bőrszín-szegmentálás és összefüggő arcterület-keresés.\n- Alacsony felbontású élő kameraképen középre igazítási visszajelzés.\n- Kontrasztos szem-/szájkörnyéki jelöltek heurisztikus jelzése.\n- Új tesztek hibás, üres és szintetikus portré bemenetekre.\n- A jelzések nem biometrikus landmarkok; a kézi korrekció és felhasználói megerősítés megmarad.\n
 
 ## 0.4.0 – Vezetett szelfifotózás és karakterjelöltek
 - A régi fotótextúrás demo helyére vezetett kamerás karakterlabor került.
