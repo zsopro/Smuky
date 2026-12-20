@@ -83,3 +83,6 @@ A játékvilág fejlesztése a karaktergenerátor mellett, külön modulban fut;
 - [x] Füstlény placeholder használata a Zöldsziget játékosánál.
 - [ ] A fej- és testarányok, haj, bőr, ruha és füst megjelenésének közös paraméterezése.
 - [ ] Karakteranimáció, színcsoportok, mentés és GLB export.
+
+- [x] A frontfotó helyi arcterület-javaslatából induló, kézzel korrigálható 16 pontos landmark-elhelyezés.
+- [ ] A bőrszín-szegmentálás robusztusságának javítása különböző fényviszonyokon, háttéren és bőrtónusokon.
