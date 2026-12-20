@@ -27,6 +27,7 @@ test("box and log use their rendered top footprints",()=>{
  assert.equal(isInsidePlatformFootprint(1.9,.9,box),true);
  assert.equal(isInsidePlatformFootprint(1.9,1.1,box),false);
  assert.equal(isInsidePlatformFootprint(2.9,.4,log),true);
+ assert.equal(isInsidePlatformFootprint(2.9,.6,log),false);
  assert.equal(isInsidePlatformFootprint(0,.6,log),false);
 });
 test("ascending player never snaps to a platform; descending player can land",()=>{
