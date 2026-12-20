@@ -12,16 +12,18 @@
 ## Kötelező regressziós ellenőrzések
 - Hiányos, hibás és tartományon kívüli arcpontok elutasítása.
 - Azonos bemenet és seed azonos négy jelöltet ad.
+- A négy jelölt paraméterkészlete ténylegesen különbözik.
 - Minden paraméter a megengedett tartományban marad.
 - Mesh minden csúcsa véges; nincs NaN vagy Infinity.
 - A mesh indexei érvényesek és normáljai kiszámíthatók.
+- A teljes arcmodell különálló, anyaggal ellátott elemeket épít.
 - Alul-/túlexponált és életlen fotó érthető visszajelzést kap.
 - Fotócsere és törlés után a korábbi képadat felszabadul.
 - A fotó nem hagyja el a böngészőt.
 
 ## Jelenlegi automatizált tesztek
-- `npm test`: landmark-validáció, arcparaméterek, négy jelölt, hibás bemenet és képpont-alapú minőségmérés.
-- A 3D mesh tesztje és böngészős vizuális ellenőrzése még hiányzik.
+- `npm test`: landmark-validáció, arcparaméterek, négy jelölt, hibás bemenet, fejmesh topológia/koordináták/normálok, arcvonás-csoport felépítése és képpont-alapú minőségmérés.
+- A böngészős vizuális ellenőrzés és a valódi fotókon történő hasonlósági validáció még hiányzik.
 
 ## Elfogadási kritérium
 A tesztek zöld futása önmagában nem bizonyítja az emberi hasonlóságot. A karaktergenerátor csak valós, hozzájárulással használt tesztfotókon végzett felhasználói összehasonlítás után fogadható el.
