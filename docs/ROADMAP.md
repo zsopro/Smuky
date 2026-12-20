@@ -91,3 +91,11 @@ A játékvilág fejlesztése a karaktergenerátor mellett, külön modulban fut;
 - [x] Automatikus továbblépés a következő kért fejpozícióra a sikeres rögzítés után.
 - [ ] Megbízható, irányhelyes yaw/pitch mérés és automatikus fel/le nézetrögzítés.
 - [ ] Képminőség-mérő és mozgáselmosódás-ellenőrzés bekötése az automatikus rögzítés feltételeibe.
+
+## C03 – Többnézetes geometriai illesztés (frissítés)
+- [x] Frontális arcparaméterek és kézzel korrigálható oldalprofil-mélység közös modellbe fűzése.
+- [x] Oldalprofil validáció és bal/jobb irányfüggetlen normalizálás.
+- [x] Mélységi paraméterek leképezése a fej mesh mélységére és orr előreállására.
+- [ ] Külön-külön szerkeszthető bal és jobb profil-landmark overlay a rögzített fotókon.
+- [ ] A pitch képekből homlok/áll alatti mélységi adatok kinyerése.
+- [ ] Automatikus oldalprofil-landmark javaslat és kézi megerősítés.
