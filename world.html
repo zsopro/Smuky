@@ -52,7 +52,7 @@ const terrainGeo=new THREE.PlaneGeometry(96,96,150,150);terrainGeo.rotateX(-Math
 for(let i=0;i<vertices.count;i++){const x=vertices.getX(i),z=vertices.getZ(i),r=Math.hypot(x,z);const edge=THREE.MathUtils.clamp((45-r)/5,0,1);vertices.setY(i,groundAt(x,z));}
 terrainGeo.computeVertexNormals();const island=new THREE.Mesh(terrainGeo,grass);island.receiveShadow=true;scene.add(island);
 const sea=new THREE.Mesh(new THREE.CircleGeometry(100,96),new THREE.MeshStandardMaterial({color:0x48b8cb,roughness:.3}));sea.rotation.x=-Math.PI/2;sea.position.y=-3.2;scene.add(sea);
-const platforms=[],treeColliders=[],logColliders=[];const wallColliders=[];
+const platforms=[],treeColliders=[],logColliders=[],rockColliders=[];const wallColliders=[];
 
 
  // A sturdy timber footbridge crosses the river at the village trail.
@@ -118,7 +118,7 @@ path([[0,11],[-9,8],[-16,2],[-23,-5],[-27,-14]],.8,'sand');path([[5,5],[12,9],[2
 path([[-3,-7],[-10,-13],[-17,-19],[-24,-23]],.75,'sand');path([[12,-14],[20,-20],[28,-24],[33,-16]],.75,'sand');
 path([[8,15],[13,13],[18,11],[23,9],[29,7],[31,2],[28,-5]],.9,'cobble');
 const pond=new THREE.Mesh(new THREE.CircleGeometry(5.8,56),water);pond.rotation.x=-Math.PI/2;pond.scale.set(1.35,1,.9);pond.position.set(-17,groundAt(-17,-9)+.035,-9);scene.add(pond);
-for(let i=0;i<9;i++){const a=i*.72,x=-17+Math.cos(a)*7,z=-9+Math.sin(a)*4.7,y=groundAt(x,z);const rock=sphere(x,y+.28,z,.78,stone,1);rock.scale.y=.38;}
+for(let i=0;i<9;i++){const a=i*.72,x=-17+Math.cos(a)*7,z=-9+Math.sin(a)*4.7,y=groundAt(x,z);const rock=sphere(x,y+.28,z,.78,stone,1);rock.scale.y=.38;rockColliders.push({x,z,r:.78});}
 const foliageMotion=[];function tree(x,z,size=1){const y=groundAt(x,z);cylinder(x,y+1.05*size,z,.22*size,.3*size,2.1*size,wood,9);for(let i=0;i<3;i++){const crown=sphere(x+(i-1)*.34*size,y+(2.0+i*.38)*size,z+(i%2-.5)*.22*size,1.08*size,i===1?leaf2:leaf,1);crown.scale.set(1,.92,1);foliageMotion.push({mesh:crown,phase:x*.17+z*.13+i,baseX:crown.rotation.x,baseZ:crown.rotation.z});}treeColliders.push({x,z,r:.58*size});}
 const trees=[[-33,-27,1.35],[-38,-8,1.3],[-33,15,1.2],[-23,34,1.35],[-7,37,1.2],[11,36,1.4],[30,29,1.4],[38,12,1.3],[36,-16,1.35],[23,-35,1.25],[0,-39,1.4],[-20,-34,1.25],[-39,4,1.2],[17,19,1.05],[29,-3,1.1],[-9,-19,.95],[-28,5,1.1],[4,25,1.1],[32,-27,1.2],[-14,27,1.1]];
 trees.forEach(([x,z,s])=>tree(x,z,s));
@@ -362,15 +362,16 @@ function blocked(x,z,y=avatar.position.y){
  const treesHit=treeColliders.some(t=>Math.hypot(x-t.x,z-t.z)<t.r+.34);
  const logsHit=logColliders.some(l=>{const along=THREE.MathUtils.clamp((x-l.x)*l.dirX+(z-l.z)*l.dirZ,-l.halfLength,l.halfLength),px=l.x+along*l.dirX,pz=l.z+along*l.dirZ;return Math.hypot(x-px,z-pz)<l.radius+.38;});
  const raisedPlatformHit=platforms.some(p=>{const rise=p.top-groundAt(p.x,p.z);if(rise<.42||y>=p.top-.16)return false;const dx=x-p.x,dz=z-p.z;if(p.shape==='box')return Math.abs(dx)<p.halfWidth+.34&&Math.abs(dz)<p.halfDepth+.34;return Math.hypot(dx,dz)<(p.radius||Math.max(p.halfWidth||0,p.halfDepth||0))+.34;});
- return treesHit||logsHit||raisedPlatformHit||wallColliders.some(w=>Math.abs(x-w.x)<w.halfX&&Math.abs(z-w.z)<w.halfZ&&y+2.15>w.minY&&y<w.maxY);
+ const rocksHit=rockColliders.some(r=>Math.hypot(x-r.x,z-r.z)<r.r+.34&&y<groundAt(r.x,r.z)+1.15);
+ return treesHit||logsHit||rocksHit||raisedPlatformHit||wallColliders.some(w=>Math.abs(x-w.x)<w.halfX&&Math.abs(z-w.z)<w.halfZ&&y+2.15>w.minY&&y<w.maxY);
 }
 function respawn(){avatar.position.set(spawn.x,groundAt(spawn.x,spawn.z),spawn.z);vy=0;onGround=true;yaw=0;fallLock=1.2;message.textContent='Visszataláltál a kezdőrétre. Próbáld meg másik ösvényen!';}
 function move(dt){
  const keyForward=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown')),keySide=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),forward=THREE.MathUtils.clamp(keyForward-stickInput.y,-1,1),side=THREE.MathUtils.clamp(keySide+stickInput.x,-1,1),len=Math.hypot(forward,side)||1,speed=keys.has('shift')?8.3:5.1;
  const targetX=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed/len,targetZ=(Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed/len,blend=1-Math.exp(-dt*10);
  moveVX+=(targetX-moveVX)*blend;moveVZ+=(targetZ-moveVZ)*blend;
- const dx=moveVX*dt,dz=moveVZ*dt,nextX=avatar.position.x+dx,nextZ=avatar.position.z+dz;
- if(!blocked(nextX,nextZ,avatar.position.y)){avatar.position.x=nextX;avatar.position.z=nextZ;}else{moveVX*=.22;moveVZ*=.22;}
+ const dx=moveVX*dt,dz=moveVZ*dt,travel=Math.max(Math.abs(dx),Math.abs(dz)),steps=Math.max(1,Math.ceil(travel/.2)),stepX=dx/steps,stepZ=dz/steps;
+ for(let i=0;i<steps;i++){const tryX=avatar.position.x+stepX;if(!blocked(tryX,avatar.position.z,avatar.position.y))avatar.position.x=tryX;else moveVX=0;const tryZ=avatar.position.z+stepZ;if(!blocked(avatar.position.x,tryZ,avatar.position.y))avatar.position.z=tryZ;else moveVZ=0;}
  const x=avatar.position.x,z=avatar.position.z,ground=groundAt(x,z),actualSpeed=Math.hypot(moveVX,moveVZ),running=keys.has('shift')&&actualSpeed>6.2;
  if((keys.has('space')||keys.has(' '))&&onGround){vy=8.5;onGround=false;}
  const previous=avatar.position.y;vy-=19*dt;const next=previous+vy*dt;

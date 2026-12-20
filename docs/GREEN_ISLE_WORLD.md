@@ -108,3 +108,10 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - A tó alatti terep sekély medencévé süllyed, így a vízfelület nem lebeg a domboldal felett.
 - A paraméterezett arc hálójának háromszögsorrendje kifelé mutató normálokat ad; ezzel a korábbi belső felület láthatósági hibáját javítjuk.
 - Automatikus ellenőrzések fedik a vezérlőzónát, a tengelyleképezést, a leesést, a platformütközést, a tómedencét és az arc hálóindexelését.
+
+
+## Ütközésfinomítás – új iteráció
+- A játékos vízszintes mozgása legfeljebb 0,2 világ-egység hosszú részlépésekre bontva ellenőrzi az akadályokat, így gyors futáskor sem tud könnyen átsiklani vékony ütközőkön.
+- Az X és Z tengely külön kerül feloldásra: falnak vagy fának ütközéskor a karakter a szabad tengely mentén tovább tud csúszni.
+- A tóparti sziklák külön ütközőlistát kaptak, így nem lehet átsétálni rajtuk.
+- A módosítások integrációs regressziós tesztet kaptak.

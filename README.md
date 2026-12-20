@@ -7,7 +7,8 @@
 | `src/character/face-parameters.js` | Landmark-validáció és arcparaméterek | Első változat |
 | `src/character/face-variants.js` | Négy determinisztikus geometriai jelölt | Első változat |
 | `src/character/face-mesh.js` | Paraméterezett fejfelület és különálló arcvonások | Első változat |
-| `src/image/quality-analysis.js` | Helyi fény-, kontraszt- és élességmérés | Első változat |\n| `src/image/face-landmarks.js` | Klasszikus YCbCr bőrszín-szegmentálás, összefüggő arcterület és kontrasztos szem-/szájkörnyéki jelzések | Heurisztikus javaslat, nem biometrikus landmark |
+| `src/image/quality-analysis.js` | Helyi fény-, kontraszt- és élességmérés | Első változat |
+| `src/image/face-landmarks.js` | Klasszikus YCbCr bőrszín-szegmentálás, összefüggő arcterület és kontrasztos szem-/szájkörnyéki jelzések | Heurisztikus javaslat, nem biometrikus landmark |
 | `tests/capture-session.test.js` | Felvételi állapotgép tesztjei | Új |
 | `tests/face-engine.test.js` | Arc Core és mesh unit tesztek | Bővített |
 | `tests/capture-quality.test.js` | Fotóminőség-mérés unit tesztjei | Első változat |
@@ -18,7 +19,8 @@
 - A kamera és a felület az `index.html`-ben van; a kamera csak gombnyomás után indul, és a lap elhagyásakor leáll.
 - `capture-session.js` kezeli az öt nézet rögzítését. A zöld státusz a rögzített és megerősített nézetet jelzi, nem automatikus CV-észlelést.
 - A 16 landmarkot a felhasználó kézzel pontosíthatja a frontális fotón.
-- `face-landmarks.js` a kamera alacsony felbontású képkockáján helyben fut; javaslatot ad, nem igazol anatómiai landmarkot.\n- `face-parameters.js` nem függ a Three.js-től vagy a felülettől.
+- `face-landmarks.js` a kamera alacsony felbontású képkockáján helyben fut; javaslatot ad, nem igazol anatómiai landmarkot.
+- `face-parameters.js` nem függ a Three.js-től vagy a felülettől.
 - `face-variants.js` négy paraméterjelöltet állít elő.
 - `face-mesh.js` Three.js injektálásával építi a simított 3D arcot.
 - A kamera képei data URL-ként csak a böngésző memóriájában maradnak; nincs képfeltöltési API.
@@ -38,7 +40,8 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 | `tests/world-physics.test.js` | Terep, határ, kör/doboz/farönk platform és érkezés tesztek | Első változat |
 | `src/character/smoke-body.js` | Újrahasznosítható lebegő füstlény-test | A világdemó használja |
 | `docs/GREEN_ISLE_WORLD.md` | Világterületek, fizikai és vizuális elfogadási kritériumok | Első változat |
-\n| `src/capture/contain-rect.js` | A teljes kép pontos, középre igazított `object-fit: contain` megjelenítési téglalapja | Unit tesztelt |
+
+| `src/capture/contain-rect.js` | A teljes kép pontos, középre igazított `object-fit: contain` megjelenítési téglalapja | Unit tesztelt |
 | `tests/contain-rect.test.js` | Álló/fekvő preview és letterbox geometria regressziós tesztjei | Új |
 
 
@@ -67,3 +70,5 @@ A kamera függőlegesen is dönthető, a mobilos karakterirányítást analóg j
 A bal alsó képernyőnegyedből indítható lebegő, áttetsző joystick, jobb oldali kamerahúzás, asztali WASD/nyilak és egérrel indítható analóg vezérlés. A világ tárgyainak ütközése, fokozatos szigetszéli leesés, süllyesztett tómeder és kifelé néző arcgeometria regressziós tesztekkel védett.
 
 A Zöldsziget lebegő joystickja a bal alsó képernyőnegyed bármely pontjáról indítható.
+
+A Zöldsziget ütközéskezelése részlépéses, tengelyenkénti mozgásfeloldást használ; a tóparti sziklák is blokkolják a karaktert.
