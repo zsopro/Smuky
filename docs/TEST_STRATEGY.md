@@ -1,29 +1,29 @@
 # Tesztelési és regressziós stratégia
 
-## Tesztrétegek
-1. **Unit:** landmark-validáció, arányképzés, determinisztikus változatok, minőségmérés.
-2. **Geometry:** mesh-topológia, véges koordináták, normálok, paraméterhatárok.
-3. **Integration:** fotó → minőségvizsgálat → arcpontok → arcparaméterek → négy jelölt → render.
-4. **Visual regression:** rögzített landmark-készletek és kameraállások összehasonlítása.
-5. **E2E:** gyors/pontos fotózás, kiválasztás, finomítás, mentés és törlés.
-6. **Privacy:** fotó nem kerül hálózati kérésbe, naplóba vagy URL-be.
-7. **Compatibility:** mobil és asztali böngészők, kameraengedély megtagadása, eltérő képarányok.
+## Automatizált tesztek
+- Landmark-validáció, arcparaméterek és négy determinisztikus jelölt.
+- Mesh csúcspontok, indexek és normálok.
+- Arcvonásokat tartalmazó 3D csoport felépítése.
+- Ötnézetes capture session: kezdeti narancssárga állapot, megerősített nézetek zöldre váltása, hibás és meg nem erősített bemenet elutasítása.
+- Képminőség-elemzés érvényes és hibás képadaton.
 
-## Kötelező regressziós ellenőrzések
-- Hiányos, hibás és tartományon kívüli arcpontok elutasítása.
-- Azonos bemenet és seed azonos négy jelöltet ad.
-- A négy jelölt paraméterkészlete ténylegesen különbözik.
-- Minden paraméter a megengedett tartományban marad.
-- Mesh minden csúcsa véges; nincs NaN vagy Infinity.
-- A mesh indexei érvényesek és normáljai kiszámíthatók.
-- A teljes arcmodell különálló, anyaggal ellátott elemeket épít.
-- Alul-/túlexponált és életlen fotó érthető visszajelzést kap.
-- Fotócsere és törlés után a korábbi képadat felszabadul.
-- A fotó nem hagyja el a böngészőt.
+Futtatás: `npm test`.
 
-## Jelenlegi automatizált tesztek
-- `npm test`: landmark-validáció, arcparaméterek, négy jelölt, hibás bemenet, fejmesh topológia/koordináták/normálok, arcvonás-csoport felépítése és képpont-alapú minőségmérés.
-- A böngészős vizuális ellenőrzés és a valódi fotókon történő hasonlósági validáció még hiányzik.
+## Böngészős kézi elfogadási teszt
+1. HTTPS-en vagy localhoston nyisd meg a demót.
+2. Kamera indítása gomb → böngésző engedélykérése. Elutasítás esetén jelenjen meg érthető hiba.
+3. Engedélyezés után előlapi kamera és tükrözött szelfikép jelenjen meg.
+4. Kamera váltása kapcsoljon a másik elérhető kamerára.
+5. Ellenőrizd az öt lépés sorrendjét: front, bal, jobb, fel, le.
+6. Minden lépésnél a hozzá tartozó arcrészek narancssárgák legyenek, rögzítés után zöldüljenek.
+7. Az öt nézet után a kamera álljon le, a frontfotó és a 16 húzható mérési pont jelenjen meg.
+8. Mozgasd a pontokat, majd generáld le a négy karaktert.
+9. Mind a négy 3D előnézet jelenjen meg, forgatható legyen, és a választás látható státuszt adjon.
+10. Lapfrissítés vagy lapelhagyás után a kamera ne maradjon aktív.
 
-## Elfogadási kritérium
-A tesztek zöld futása önmagában nem bizonyítja az emberi hasonlóságot. A karaktergenerátor csak valós, hozzájárulással használt tesztfotókon végzett felhasználói összehasonlítás után fogadható el.
+## Korlátok
+- A zöld jelzés jelenleg kézi rögzítést és megerősítést jelent; a rendszer nem állít automatikus szem-/orr-/száj-felismerést.
+- A landmarkok első helyzete csak kiinduló sablon, ezért generálás előtt kézi pontosítás szükséges.
+- A jelenlegi öt nézet még nem olvad össze egy teljes, többnézetes 3D rekonstrukcióvá.
+- Valódi eszközös kamera-, böngésző- és vizuális tesztet a fejlesztői környezet nem tud helyettesíteni.
+- A fotó nem kerül hálózatra; a Three.js könyvtár CDN-ről töltődik be.
