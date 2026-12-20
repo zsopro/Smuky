@@ -48,3 +48,6 @@ Futtatás: `npm test`.
 - Böngészős elfogadás: az öt kameraállás elkészülte után a frontkép mellett a bal és jobb oldalnézeti kép is látszódjon; a négy profilcsúszka módosítása után a generált négy karakter mélysége és orrkiállása láthatóan változzon.
 
 - Kétoldali profil-editor: mind a 12 pont húzható egérrel és érintéssel; a bal/jobb koordináták külön változnak; hibás orr-fül távolság blokkolja a generálást; mindkét érvényes profil 100%-os mélységi lefedettséget ad.
+
+- Képre illesztett landmarkok: a koordinátákat a tényleges kép-elem határoló téglalapja adja, nem a környező panel; ellenőrizni kell a wrappernél keskenyebb álló képet és a szélső pontok korlátozását.
+- Vizuális elfogadás: az előlapi és mindkét oldalprofil képnél a jelölések a kép széléhez és felismerhető arcvonásaihoz képest maradjanak helyben reszponzív méretezés és mobil forgatás után is.
