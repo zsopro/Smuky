@@ -82,3 +82,11 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - A Zöldsziget a játékos tényleges mozgásállapotát továbbítja a füsttestnek; a karakter nem csak egyenletesen lebeg, hanem mozgás közben aktívabb, ugráskor megnyújtott füstöt mutat.
 - A folyó felszínén négy finoman pulzáló, áttetsző vízgyűrű jelenik meg, amelyek a hullámzó vízfelülettel együtt mozognak.
 - Ezek látvány- és animációs elemek; nem jelentenek még vízbe lépést, úszást vagy sodrást.
+
+
+## Kamera, mobilirányítás és épületfelületek – következő iteráció
+- A kamera vízszintes forgatása mellett függőleges orbit-dőlést is kapott, korlátozott tartománnyal, hogy a kamera ne forduljon át a karakter alá.
+- Mobilon analóg virtuális joystick vezérli a karaktert; a jobb oldali képernyőterületen húzással vízszintesen és függőlegesen is mozgatható a kamera, külön ugrógombbal.
+- A nagy fogadóház korábbi duplikált példányosítása megszűnt; a két egymásra helyezett ház azonos felületei z-fightingot és hibásnak látszó homlokzatokat okozhattak.
+- Az ablaküvegek átlátszatlan, kétoldalas felületek lettek, méretük jobban kitölti a nyílásokat. Az épület alapvető külső anyagai kétoldalas renderelést kapnak.
+- A változásokat automatizált regressziós ellenőrzések fedik; valódi Android/iOS böngészős ellenőrzés továbbra is szükséges.
