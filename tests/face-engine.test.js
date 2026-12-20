@@ -62,6 +62,8 @@ test("generates four distinct but bounded candidates", () => {
   assert.equal(new Set(variants.map(v => v.id)).size, 4);
   for (const v of variants) assert.ok(v.parameters.faceWidth >= .48 && v.parameters.faceWidth <= 1.05);
   assert.equal(new Set(variants.map(v => JSON.stringify(v.parameters))).size, 4);
+  assert.equal(new Set(variants.map(v => v.parameters.noseProjection)).size, 4);
+  assert.equal(new Set(variants.map(v => v.parameters.smileCurvature)).size, 4);
 });
 test("rejects incomplete landmarks", () => {
   assert.throws(() => deriveFaceParameters({}), /Invalid face landmarks/);
