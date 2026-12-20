@@ -41,3 +41,9 @@ Bemenet/kimenet, publikus interfész, közvetlen függőségek, függő modulok,
 A `src/image/landmark-suggestions.js` kizárólag a projekt saját `face-landmarks.js` moduljára támaszkodik. Nincs külső könyvtár, hálózati kérés vagy ML-modell.
 
 - `landmark-suggestions.js` → `landmark-symmetry.js`: a szempozíciók kétoldali szimmetria-priorral egészülnek ki; egyetlen zajos szemcue nem mozdíthatja el önállóan a másik oldalt.
+
+
+## Arc és Smuky-test renderelési kapcsolat
+- `index.html` → `generateFaceVariants` → `createFaceModel` (mért geometriai arányokból) + `createSmokeBody` (jóváhagyott füstös teststílus).
+- A `face-mesh.js` Three.js injektálást használ; a fotó képpontjai nem kerülnek anyagba vagy textúrába.
+- A test anyagpalettája jelöltenként külön bőrszín/hajszín/ruhaszín/füstszín értékeket kap.
