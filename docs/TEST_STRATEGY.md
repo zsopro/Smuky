@@ -55,3 +55,13 @@ Futtatás: `npm test`.
 - Orr- és szájgeometriai regresszió: az orrcsúcs és orrszárnyak módosítása változtassa az orrnyereg-/kiemelkedés-paramétereket; a szájközép elmozdítása változtassa a mosolyívet; a renderelt modellen legyen külön orrnyereg, orrcsúcs és görbített szájvonal.
 
 - Automatikus fotórögzítés: csak három egymást követő megfelelő képkocka után indulhat; hibás képkocka vagy nézetváltás nullázza a stabilitási számlálót; fel/le nézet nem automatikusan jóváhagyott.
+
+
+## C02.3 fejpozíció-követés regresszió
+- A semleges transzformációs mátrixhoz képest a yaw/pitch/roll legyen nulla közeli.
+- Szintetikus tengelyforgatásnál a megfelelő szög változzon, a hiányos landmark-készletet a tracker utasítsa el.
+- Mind az öt irány saját cél-tartományát ellenőrizni kell; hibás yaw/pitch/roll vagy nem megfelelő arcméret ne engedje a rögzítést.
+- A stabilitási kapu négy egymást követő megfelelő képkockát követeljen meg; hibás képkocka és lépésváltás nullázza a számlálót.
+- Böngészős elfogadás: a pont-overlay az arccal együtt mozogjon, a frontális kalibrációt követően bal/jobb/ fel/le irányban a kijelzett szögek a várt irányba változzanak.
+- Valós mobilos teszt szükséges a mátrix tengelykonvenciójának, a yaw/pitch előjelének és a cél-küszöböknek a validálásához; unit teszt nem helyettesíti ezt.
+- Ha a MediaPipe nem töltődik be, az automatikus rögzítés maradjon tiltva, a kézi gomb működjön.
