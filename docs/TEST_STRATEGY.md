@@ -51,3 +51,6 @@ Futtatás: `npm test`.
 
 - Képre illesztett landmarkok: a koordinátákat a tényleges kép-elem határoló téglalapja adja, nem a környező panel; ellenőrizni kell a wrappernél keskenyebb álló képet és a szélső pontok korlátozását.
 - Vizuális elfogadás: az előlapi és mindkét oldalprofil képnél a jelölések a kép széléhez és felismerhető arcvonásaihoz képest maradjanak helyben reszponzív méretezés és mobil forgatás után is.
+
+- Kamera-képkocka invariáns: álló és fekvő forrásnál is a mentett fotó teljes képkockát tartalmazzon, képaránya egyezzen a videó natív képarányával; az élő elemzés csak méretezhet, nem vághat.
+- Mobil vizuális elfogadás: az előnézeten látható teljes képnek egyeznie kell a landmark-szerkesztőben megjelenő fotóval; a kép körüli letterbox terület nem lehet landmark-koordináta-terület.
