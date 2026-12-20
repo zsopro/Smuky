@@ -53,3 +53,11 @@
 - Sikeres rögzítés után a felvételi folyamat automatikusan a következő fejpozíciót kéri.
 - A fel/le billentés továbbra is kézi felvételt kér, amíg nincs megbízható pitch-becslés.
 - A kézi felvétel gomb minden aktív lépésnél megmarad.
+
+## Többnézetes geometriai modell – első összeillesztés
+- Új `multi-view-face.js`: frontális arányok és normalizált oldalprofil-mélységi paraméterek közös modellje.
+- A bal és jobb oldalnézeti fotók megjelennek a profil finomhangolásánál.
+- Négy kézzel korrigálható profilparaméter: orrkiállás, homlokív, áll előreállása, orcamélység.
+- A fúziós értékek a 3D fej mélységét és az orr előreállását módosítják.
+- A felület egyértelműen jelzi, hogy ez közös, szimmetrikus profilbecslés, nem automatikus külön landmark-felismerés.
+- Új tesztek a profilvalidációra, tükrözött koordinátákra és hiányzó nézetek becslésére.
