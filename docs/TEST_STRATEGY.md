@@ -43,3 +43,6 @@ Futtatás: `npm test`.
 - Landmark-javaslat: arcterületbe helyezett 16 pont, erős szem-/szájkörnyéki cue-k felhasználása, hiányzó arcterület elutasítása.
 
 - Automatikus rögzítés: minimum 3 egymást követő megfelelő képkocka, sikertelen képkocka nullázza a számlálót, egy állapot csak egyszer aktiválhat.
+
+- Többnézetes arcmodell: érvényes/hibás oldalprofil, bal és tükrözött jobb profil invarianciája, csak frontból becsült mélység jelölése, egy és két oldalprofil lefedettség, korlátozott mesh paraméterek.
+- Böngészős elfogadás: az öt kameraállás elkészülte után a frontkép mellett a bal és jobb oldalnézeti kép is látszódjon; a négy profilcsúszka módosítása után a generált négy karakter mélysége és orrkiállása láthatóan változzon.
