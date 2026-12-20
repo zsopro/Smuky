@@ -31,11 +31,11 @@ export function deriveProfileParameters(profile){
  const vertical=key=>clamp(Math.abs(profile[key].y-topY)/height,0,1.2);
  return Object.freeze({
   noseProjection:clamp(Math.abs(profile.noseTip.x-profile.cheek.x)/span,0,1.2),
-  foreheadProjection:depth("forehead"),
+  foreheadProjection:clamp(Math.abs(profile.forehead.x-profile.cheek.x)/span,0,1.2),
   cheekProjection:depth("cheek"),
   mouthProjection:clamp(Math.abs(profile.mouth.x-profile.cheek.x)/span,0,1.2),
-  chinProjection:depth("chin"),
-  jawDepth:clamp((depth("cheek")+depth("chin"))*.5,0,1.2),
+  chinProjection:clamp(Math.abs(profile.chin.x-profile.cheek.x)/span,0,1.2),
+  jawDepth:clamp((Math.abs(profile.cheek.x-profile.ear.x)+Math.abs(profile.chin.x-profile.cheek.x))/(2*span),0,1.2),
   foreheadLevel:vertical("forehead"),
   chinLevel:vertical("chin")
  });
