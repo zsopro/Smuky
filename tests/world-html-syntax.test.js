@@ -30,8 +30,9 @@ test("world provides vertical orbit camera, touch joystick and only one inn inst
   assert.match(html, /function updateStick/);
   assert.ok(html.includes("position:fixed;left:0;top:0"));
   assert.ok(html.includes("stickPointer===e.pointerId"));
-  assert.ok(html.includes("if(stickPointer!==null)return"));
-  assert.ok(html.includes("inMoveZone=e.clientX<innerWidth*.5&&e.clientY>innerHeight*.5"));
+  assert.ok(html.includes("if(inMoveZone&&stickPointer===null)"));
+  assert.ok(html.includes("inMoveZone=e.clientX<innerWidth*.5&&inLowerZone"));
+  assert.ok(html.includes("inCameraZone=e.clientX>=innerWidth*.5&&inLowerZone"));
   assert.ok(html.includes("background:#c9fff022"));
   assert.ok(html.includes("avatar.position.y< -8"));
   assert.ok(!html.includes("clampWorldPosition"));
@@ -60,4 +61,14 @@ test("wildlife has wander, flee and riverbank drinking behavior",()=>{
 test("Green Isle water supports swimming, splashes and gesture-gated sound",()=>{
  const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
  for(const feature of ["function waterInfo(x,z)","function emitWaterSplash","function updateWaterSplashes","function enableWaterAudio","function playWaterSound","speed=(keys.has('shift')?8.3:5.1)*(swimming?.62:1)","if(swimming){const swimBase=water.surface-1.05","wasSwimming=false","updateWaterSplashes(dt)"])assert.ok(html.includes(feature),`water feature missing: ${feature}`);
+});
+
+test("mobile movement joystick and camera orbit accept independent simultaneous pointers",()=>{
+ const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
+ assert.ok(html.includes("if(inMoveZone&&stickPointer===null)"));
+ assert.ok(html.includes("if(inCameraZone&&drag===null)"));
+ assert.ok(html.includes("stickPointer===e.pointerId"));
+ assert.ok(html.includes("drag&&drag.id===e.pointerId"));
+ assert.ok(html.includes("renderer.domElement.setPointerCapture(e.pointerId)"));
+ assert.ok(!html.includes("if(stickPointer!==null)return"));
 });
