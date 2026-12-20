@@ -40,3 +40,5 @@ Futtatás: `npm test`.
 - A két szem pontjai helyes bal-jobb sorrendben maradnak.
 - A pontok képkockán belüli pozíciója az észlelt arcdoboz helyzetével és méretével együtt változik; nem használhatók fix képkocka-százalékok.
 - Böngészős elfogadás: több arcpozíciójú, álló/fekvő fotón ellenőrizni kell, hogy a javasolt pontok az arccal együtt mozognak; minden pont kézzel korrigálható marad.
+
+- Szimmetrikus landmark-kiegészítés: egyoldali cue tükrözése, kétoldali cue távolságának átlagolása, hiányzó cue-k esetén sablonos fallback és hibás paraméterek elutasítása.
