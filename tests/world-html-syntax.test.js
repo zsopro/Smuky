@@ -30,8 +30,9 @@ test("world provides vertical orbit camera, touch joystick and only one inn inst
   assert.match(html, /function updateStick/);
   assert.ok(html.includes("position:fixed;left:0;top:0"));
   assert.ok(html.includes("stickPointer===e.pointerId"));
-  assert.ok(html.includes("if(stickPointer!==null)return"));
-  assert.ok(html.includes("inMoveZone=e.clientX<innerWidth*.5&&e.clientY>innerHeight*.5"));
+  assert.ok(html.includes("if(moveZone&&stickPointer===null)"));
+  assert.ok(html.includes("moveZone=e.clientX<innerWidth*.5&&lower"));
+  assert.ok(html.includes("cameraZone=e.clientX>=innerWidth*.5&&lower"));
   assert.ok(html.includes("background:#c9fff022"));
   assert.ok(html.includes("avatar.position.y< -8||Math.hypot(avatar.position.x,avatar.position.z)>65"));
   assert.ok(!html.includes("clampWorldPosition"));
