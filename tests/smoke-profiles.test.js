@@ -69,3 +69,14 @@ test("smoke motion uses slow coherent billows rather than high-frequency indepen
   assert.match(source, /uTime\*\.38/);
   assert.match(source, /uOpacity\.value=\(\.13\*energy/);
 });
+
+
+test("lower-body smoke wraps around the character in three dimensions", async () => {
+  const fs = await import("node:fs");
+  const source = fs.readFileSync(new URL("../src/character/smuki-cast.js", import.meta.url), "utf8");
+  assert.match(source, /y=-\\.72-v\\*1\\.62/);
+  assert.match(source, /angle=i\\*2\\.399963/);
+  assert.match(source, /Math\\.cos\\(angle\\)\\*radialDrift/);
+  assert.match(source, /Math\\.sin\\(angle\\)\\*radialDrift/);
+  assert.match(source, /uOpacity\\.value=\\(\\.045\\*energy/);
+});
