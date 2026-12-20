@@ -40,3 +40,8 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 | `docs/GREEN_ISLE_WORLD.md` | Világterületek, fizikai és vizuális elfogadási kritériumok | Első változat |
 \n| `src/capture/contain-rect.js` | A teljes kép pontos, középre igazított `object-fit: contain` megjelenítési téglalapja | Unit tesztelt |
 | `tests/contain-rect.test.js` | Álló/fekvő preview és letterbox geometria regressziós tesztjei | Új |
+
+
+## Arcpont-javaslatok
+- `src/image/landmark-suggestions.js` – az észlelt arcterülethez viszonyított, szerkeszthető 16 pontos kezdőbecslés; a szemkörnyéki kontrasztcue-k korlátozott felhasználása.
+- `tests/landmark-suggestions.test.js` – arcdobozhoz kötött pontok és arcterület nélküli bemenet regressziós tesztje.
