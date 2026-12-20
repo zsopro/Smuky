@@ -35,6 +35,10 @@ export function deriveFaceParameters(landmarks) {
   const cheekWidth = distance(landmarks.leftCheek, landmarks.rightCheek);
   const mouthWidth = distance(landmarks.mouthLeft, landmarks.mouthRight);
   const noseWidth = distance(landmarks.noseLeft, landmarks.noseRight);
+  const leftEyeWidth = distance(landmarks.leftEyeOuter, landmarks.leftEyeInner);
+  const rightEyeWidth = distance(landmarks.rightEyeInner, landmarks.rightEyeOuter);
+  const eyeLineDx = landmarks.rightEyeInner.x - landmarks.leftEyeInner.x;
+  const eyeLineDy = landmarks.rightEyeInner.y - landmarks.leftEyeInner.y;
   if (faceHeight < 0.2 || eyeDistance < 0.04 || cheekWidth < 0.15) {
     throw new Error("The face landmarks are too close together; realign the face.");
   }
@@ -42,6 +46,9 @@ export function deriveFaceParameters(landmarks) {
     faceWidth: clamp(cheekWidth / faceHeight, 0.48, 1.05),
     faceHeight: clamp(faceHeight, 0.45, 0.9),
     eyeSpacing: clamp(eyeDistance / cheekWidth, 0.22, 0.58),
+    eyeWidth: clamp(((leftEyeWidth + rightEyeWidth) / 2) / cheekWidth, 0.12, 0.34),
+    eyeTilt: clamp(Math.atan2(eyeLineDy, Math.max(eyeLineDx, 0.001)), -0.22, 0.22),
+    browAsymmetry: clamp((landmarks.rightBrow.y - landmarks.leftBrow.y) / faceHeight, -0.12, 0.12),
     eyeLevel: clamp((landmarks.faceTop.y - ((landmarks.leftEyeInner.y + landmarks.rightEyeInner.y) / 2)) / faceHeight, 0.2, 0.58),
     noseWidth: clamp(noseWidth / cheekWidth, 0.08, 0.42),
     noseLength: clamp(distance(landmarks.noseTip, { x: (landmarks.noseLeft.x + landmarks.noseRight.x) / 2, y: (landmarks.noseLeft.y + landmarks.noseRight.y) / 2 }) / faceHeight, 0.02, 0.24),
