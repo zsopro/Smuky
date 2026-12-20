@@ -30,10 +30,10 @@ export function deriveProfileParameters(profile){
  const topY=profile.forehead.y,bottomY=profile.chin.y,height=Math.abs(bottomY-topY);
  const vertical=key=>clamp(Math.abs(profile[key].y-topY)/height,0,1.2);
  return Object.freeze({
-  noseProjection:depth("noseTip"),
+  noseProjection:clamp(Math.abs(profile.noseTip.x-profile.cheek.x)/span,0,1.2),
   foreheadProjection:depth("forehead"),
   cheekProjection:depth("cheek"),
-  mouthProjection:depth("mouth"),
+  mouthProjection:clamp(Math.abs(profile.mouth.x-profile.cheek.x)/span,0,1.2),
   chinProjection:depth("chin"),
   jawDepth:clamp((depth("cheek")+depth("chin"))*.5,0,1.2),
   foreheadLevel:vertical("forehead"),
