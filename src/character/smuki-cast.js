@@ -134,6 +134,13 @@ export function createSmuki(T,input){
  for(let i=0;i<SMOKE_RENDER_CONFIG.cloudCount;i++){const u=i/(SMOKE_RENDER_CONFIG.cloudCount-1),r=.46*(1-u*.72),material=smokeMaterial(T,s.smoke,i%3===0?.34:.66,i*.731+SMUKI_CAST.findIndex(v=>v.id===s.id)*2.17),p=puff(T,smoke,material,0,-.43-u*1.52,0,r*(.86+(i%3)*.1),r*.78,r*.72);clouds.push({p,material,u,r,phase:i*1.43,base:-.43-u*1.52});}
  const wisps=[];for(let i=0;i<SMOKE_RENDER_CONFIG.wispCount;i++){const material=smokeMaterial(T,s.smoke,.36,13+i*2.31),p=puff(T,smoke,material,0,-1.08-(i%6)*.19,0,.105+(i%3)*.025,.29+(i%4)*.045,.095);wisps.push({p,material,phase:i*1.57,branch:i%3});}
  const torso=puff(T,root,m.accent,0,-.57,.01,.27,.3,.22);
+ // Action timestamps use the same seconds-based clock as update(time, mood).
+ let action={type:"idle",startedAt:0};
+ root.userData.setAction=(type,at=0)=>{
+  const allowed=["idle","run","jump","doubleJump"];
+  if(!allowed.includes(type))throw new Error("Unknown Smuki action: "+type);
+  action={type,startedAt:Number.isFinite(at)?at:0};
+ };
  root.userData.update=(time,mood="idle")=>{
   const t=Number.isFinite(time)?time:0,happy=mood==="happy",sad=mood==="sad",surprised=mood==="surprised",angry=mood==="angry";
   const blink=Math.pow(Math.max(0,Math.cos(t*1.65+s.id.length*.3)),34);
@@ -152,9 +159,9 @@ export function createSmuki(T,input){
   const speed=profile.speed*(happy?1.18:angry?1.35:surprised?1.25:sad?.58:1);
   const energy=profile.energy*(happy?1.18:angry?1.35:surprised?1.25:sad?.58:1);
   const actionAge=Math.max(0,t-action.startedAt);
-  const jumping=(action.type==="jump"||action.type==="doubleJump")&&actionAge<1.15;
+  const jumping=(action.type==="jump"||action.type==="doubleJump")&&actionAge<(action.type==="doubleJump"?1.4:1.15);
   const double=action.type==="doubleJump";
-  const jumpPulse=jumping?Math.max(0,Math.sin(Math.PI*Math.min(1,actionAge/1.15))):0;
+  const jumpPulse=jumping?(double?Math.max(0,Math.sin(Math.PI*Math.min(1,actionAge/.7)))*.62+Math.max(0,Math.sin(Math.PI*Math.min(1,(actionAge-.7)/.7)))*.72:Math.max(0,Math.sin(Math.PI*Math.min(1,actionAge/1.15)))):0;
   const jumpHeight=jumpPulse*(double?1.12:.88);
   const running=action.type==="run";
   const runPulse=running?Math.sin(t*17):0;
