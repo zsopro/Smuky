@@ -35,3 +35,7 @@ Camera UI
 Bemenet/kimenet, publikus interfész, közvetlen függőségek, függő modulok, adatvédelmi besorolás, tesztcsomag és regressziós hatókör.
 
 - `src/capture/capture-guidance.js`: az arcterület- és kontrasztjelöltekből nézetenkénti útmutatást és óvatos megfelelőségi javaslatot készít; a front és oldalnézetet ellenőrzi, pitch-nézetet nem hagy jóvá automatikusan.
+
+
+## Landmark-javaslat modul
+A `src/image/landmark-suggestions.js` kizárólag a projekt saját `face-landmarks.js` moduljára támaszkodik. Nincs külső könyvtár, hálózati kérés vagy ML-modell.
