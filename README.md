@@ -47,3 +47,6 @@ A kamera képkockáit helyben elemzi a rendszer. Az arcterületből a szem-, sze
 
 ## Első bejárható világ – Zöldsziget
 A karakterlabor mellett külön fejlesztési ágon elindult az első játékvilág prototípusa. Nyisd meg a world.html oldalt HTTPS-en vagy localhoston. A Zöldsziget egy simított, mesefilmes low-poly sziget ösvényekkel, tóval, kis faluval, ugrálható farönkökkel/kövekkel/gombákkal és nyolc gyűjthető fénygömbbel. A játékos jelenleg ideiglenes figura; a következő integrációs lépés a karakter Core bekötése. Részletek: docs/GREEN_ISLE_WORLD.md.
+
+## Karakterstílus – füstlény
+A karakterlabor négy jelöltjének előnézete mostantól a Smuky saját lebegő szellemtest-koncepcióját használja: nagy személyes fej, kis felsőtest és kezek, hagyományos lábak nélkül, rétegzett és animálható füstfarokkal. A `src/character/smoke-body.js` újrahasznosítható Three.js adapter. Az arcpontokhoz enyhe, állítható kétoldali szimmetria-korrekció is elérhető.
