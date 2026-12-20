@@ -35,7 +35,7 @@ test("world provides vertical orbit camera, touch joystick and only one inn inst
   assert.ok(html.includes("background:#c9fff022"));
   assert.ok(html.includes("avatar.position.y< -8"));
   assert.ok(!html.includes("clampWorldPosition"));
-  assert.ok(html.includes("keyForward-stickInput.y"));
+  assert.ok(html.includes("keyForward-stickInput.y","const rocksHit=rockColliders.some","Math.ceil(travel/.2)","if(!blocked(tryX,avatar.position.z,avatar.position.y))","if(!blocked(avatar.position.x,tryZ,avatar.position.y))"));
   assert.equal((html.match(/buildHouse\(15,0,1\.05,'inn'\)/g) || []).length, 1);
 });
 test("building window glazing is opaque and double sided", () => {
@@ -43,3 +43,5 @@ test("building window glazing is opaque and double sided", () => {
   assert.match(html, /transparent:false,opacity:1,roughness:\.3/);
   assert.match(html, /material\.side=THREE\.DoubleSide/);
 });
+
+test("player movement resolves collisions in small axis-separated steps",()=>{\n const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");\n assert.ok(html.includes("Math.ceil(travel/.2)"));\n assert.ok(html.includes("if(!blocked(tryX,avatar.position.z,avatar.position.y))"));\n assert.ok(html.includes("if(!blocked(avatar.position.x,tryZ,avatar.position.y))"));\n assert.ok(html.includes("const rocksHit=rockColliders.some"));\n});\n
