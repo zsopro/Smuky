@@ -7,7 +7,7 @@ A Smuky karaktergeneráló motorja nem használ AI/ML-alapú arcfelismerést vag
 - **Capture & Guidance:** kameraengedély, előlapi/hátlapi kamera váltás, öt irányított felvétel és helyi képrögzítés.
 - **Capture Session:** a felvételi lépések állapotgépe; narancssárga/zöld állapotot ad.
 - **Landmark Editor:** 16 kézzel mozgatható pont a frontális képen.
-- **Image Quality:** helyi fényerő-, kontraszt- és élességmérés; nem azonosít személyt.
+- **Image Quality:** helyi fényerő-, kontraszt- és élességmérés; nem azonosít személyt.\n- **Classical Face Cues:** YCbCr bőrszín-szegmentálás, összefüggő arcterület és kontrasztos szem-/szájkörnyéki javaslatok. Nem ML, nem biometrikus felismerés és nem pontos landmark-detektor.
 - **Face Geometry Engine:** arányok származtatása, négy kontrollált változat és 3D fejgeometria.
 - **Body / Appearance:** első egyszerű test és cserélhető anyagok.
 - **Rendering Adapter:** Three.js-alapú megjelenítés.
@@ -17,16 +17,16 @@ A Smuky karaktergeneráló motorja nem használ AI/ML-alapú arcfelismerést vag
 1. A felhasználó explicit gombnyomással kameraengedélyt kér.
 2. Szelfi módban elindul a kamera; váltható a másik elérhető kamera.
 3. A felület öt nézetet kér: front, bal, jobb, enyhén fel és le.
-4. A felhasználó minden nézetet kézzel rögzít és megerősít.
-5. A frontfotón 16 landmarkot kézzel pontosít.
-6. A geometriai motor négy eltérő paraméterezésű arcot épít.
-7. A felhasználó kiválaszt egy jelöltet.
+4. A kamera képkockáin helyi klasszikus algoritmus arcterületet és durva kontrasztos részleteket keres; a visszajelzés csak tájékoztató javaslat.\n5. A felhasználó minden nézetet kézzel rögzít és megerősít.
+6. A frontfotón 16 landmarkot kézzel pontosít.
+7. A geometriai motor négy eltérő paraméterezésű arcot épít.
+8. A felhasználó kiválaszt egy jelöltet.
 
 ## Státuszjelentés jelentése
 A narancssárga azt jelenti, hogy az adott nézet még nincs rögzítve. A zöld azt jelenti, hogy a felhasználó az adott nézetet elkészítette és megerősítette. Ez nem automatikus arcrész-észlelés. A kamera irányára vonatkozó instrukciót a felvételi lépés adja; a fejpozíció automatikus becslése még nincs kész.
 
 ## Korlátok
-Egyetlen 2D fotóból a rejtett oldalak és valódi mélységek nem mérhetők közvetlenül. A többnézetes képek jelenleg külön felvételek, még nem olvadnak össze térbeli rekonstrukcióvá. A 16 landmark kezdőpozíciója sablon; generálás előtt kézi igazítás szükséges. Az automatikus arcpont-észlelés saját klasszikus képfeldolgozó algoritmust igényel.
+Egyetlen 2D fotóból a rejtett oldalak és valódi mélységek nem mérhetők közvetlenül. A többnézetes képek jelenleg külön felvételek, még nem olvadnak össze térbeli rekonstrukcióvá. A klasszikus szegmentálás a bőrtónusra, fényre és háttérre érzékeny, ezért nem garantál arcészlelést. A szem-/szájkörnyéki sötét régiók csak kontrasztos részlet-jelöltek, nem szem- vagy szájazonosítás. A 16 landmark kezdőpozíciója sablon; generálás előtt kézi igazítás szükséges. Az automatikus arcpont-észlelés saját klasszikus képfeldolgozó algoritmust igényel.
 
 ## Architektúra-szabályok
 - A geometriai Core nem importálhat UI- vagy renderer-kódot.
