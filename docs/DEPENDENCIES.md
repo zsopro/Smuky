@@ -51,3 +51,5 @@ A `src/image/landmark-suggestions.js` kizárólag a projekt saját `face-landmar
 - `face-parameters.js` → `face-mesh.js`: az `eyeWidth`, `eyeTilt` és `browAsymmetry` paraméterek közvetlenül alakítják a szem- és szemöldökgeometriát.
 
 - `face-parameters.js` → `face-mesh.js`: az `eyeWidth`, `eyeTilt`, `browAsymmetry`, `noseBridgeWidth`, `noseProjection`, `noseTipHeight` és `smileCurvature` paraméterek közvetlenül alakítják az arc geometriáját.
+
+- `index.html` → `capture-guidance.js` → `auto-capture-gate.js`: a frontális és két oldalirányú nézet automatikusan rögzül, ha három egymást követő elemzési ciklus megfelelő pozíciót jelez. A fel/le billentés továbbra is kézi megerősítésű, mert a jelenlegi 2D heurisztika nem tudja biztonságosan mérni a fej dőlését.
