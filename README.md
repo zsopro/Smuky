@@ -74,3 +74,5 @@ A Zöldsziget lebegő joystickja a bal alsó képernyőnegyed bármely pontjár�
 A Zöldsziget ütközéskezelése részlépéses, tengelyenkénti mozgásfeloldást használ; a tóparti sziklák is blokkolják a karaktert.
 
 A Zöldsziget állatai önállóan barangolnak, Smuky közeledésére elmenekülnek, és időnként a folyópartra mennek inni.
+
+A Zöldsziget folyójában és tavában úszás, lassított vízi mozgás, fröccsenés-részecskék és felhasználói interakció után engedélyezett csobbanáshang érhető el.

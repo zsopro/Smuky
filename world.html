@@ -278,6 +278,25 @@ for(let i=0;i<=riverSegments;i++){
 const riverGeo=new THREE.BufferGeometry();riverGeo.setAttribute('position',new THREE.Float32BufferAttribute(riverPositions,3));riverGeo.setIndex(riverIndices);riverGeo.computeVertexNormals();
 const riverMat=new THREE.MeshStandardMaterial({color:0x39b8cf,roughness:.19,metalness:.08,transparent:true,opacity:.94,side:THREE.DoubleSide});
 const riverMesh=new THREE.Mesh(riverGeo,riverMat);riverMesh.receiveShadow=true;scene.add(riverMesh);
+
+function waterInfo(x,z){
+ const dx=x+17,dz=z+9,pondValue=(dx*dx)/(7.8*7.8)+(dz*dz)/(5.2*5.2);
+ let nearest=Infinity,riverY=-Infinity;
+ for(let i=0;i<=80;i++){const p=riverCurve.getPointAt(i/80),d=Math.hypot(x-p.x,z-p.z);if(d<nearest){nearest=d;riverY=groundAt(p.x,p.z)-.48;}}
+ if(pondValue<1)return {kind:'pond',surface:groundAt(-17,-9)+.035,distance:Math.sqrt(pondValue)};
+ if(nearest<riverWidth)return {kind:'river',surface:riverY,distance:nearest};
+ return null;
+}
+const splashParticles=[],splashGeo=new THREE.SphereGeometry(.055,6,5);
+function emitWaterSplash(x,y,z,power=1){
+ for(let i=0;i<7;i++){const material=new THREE.MeshBasicMaterial({color:0xc9f8ff,transparent:true,opacity:.8}),mesh=new THREE.Mesh(splashGeo,material);mesh.position.set(x,y,z);scene.add(mesh);const a=Math.random()*Math.PI*2,speed=(.7+Math.random()*1.5)*power;splashParticles.push({mesh,material,vx:Math.cos(a)*speed,vz:Math.sin(a)*speed,vy:(1.3+Math.random()*2.2)*power,life:.45+Math.random()*.25,max:.7});}
+}
+function updateWaterSplashes(dt){for(let i=splashParticles.length-1;i>=0;i--){const p=splashParticles[i];p.life-=dt;p.vy-=5.8*dt;p.mesh.position.x+=p.vx*dt;p.mesh.position.y+=p.vy*dt;p.mesh.position.z+=p.vz*dt;p.mesh.scale.setScalar(Math.max(.12,p.life/p.max));p.material.opacity=Math.max(0,p.life/p.max)*.8;if(p.life<=0){scene.remove(p.mesh);p.material.dispose();splashParticles.splice(i,1);}}}
+let waterAudio=null,waterAudioReady=false;
+function enableWaterAudio(){if(waterAudioReady)return;waterAudioReady=true;const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;try{waterAudio=new AudioCtx();if(waterAudio.state==='suspended')waterAudio.resume();}catch{waterAudio=null;}}
+addEventListener('pointerdown',enableWaterAudio,{passive:true});addEventListener('keydown',enableWaterAudio);
+function playWaterSound(intensity=1){if(!waterAudio||waterAudio.state!=='running')return;const now=waterAudio.currentTime,osc=waterAudio.createOscillator(),gain=waterAudio.createGain(),filter=waterAudio.createBiquadFilter();osc.type='sine';osc.frequency.setValueAtTime(420+Math.random()*100,now);osc.frequency.exponentialRampToValueAtTime(115,now+.16);filter.type='lowpass';filter.frequency.value=950;gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.045*Math.min(1,intensity),now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+.2);osc.connect(filter);filter.connect(gain);gain.connect(waterAudio.destination);osc.start(now);osc.stop(now+.21);}
+
 const riverRipples=[];
 for(let i=0;i<4;i++){
  const u=.16+i*.19,p=riverCurve.getPoint(u),ringMat=new THREE.MeshBasicMaterial({color:0xc8f8f2,transparent:true,opacity:.32,side:THREE.DoubleSide,depthWrite:false});
@@ -328,7 +347,7 @@ avatar.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
 const spawn={x:0,z:17};avatar.position.set(spawn.x,groundAt(spawn.x,spawn.z),spawn.z);
 const keys=new Set();addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)||e.code==='Space')e.preventDefault();keys.add(k);if(e.code==='Space')keys.add('space');});addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());if(e.code==='Space')keys.delete('space');});
 document.querySelectorAll('[data-key]').forEach(btn=>{const k=btn.dataset.key;btn.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k);btn.setPointerCapture(e.pointerId);});const up=()=>keys.delete(k);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',up);});
-let yaw=0,pitch=.48,zoom=8,drag=null,vy=0,onGround=true,score=0,fallLock=0,moveVX=0,moveVZ=0,dustClock=0;const collected=new Set(),clock=new THREE.Clock(),stickInput={x:0,y:0};
+let yaw=0,pitch=.48,zoom=8,drag=null,vy=0,onGround=true,score=0,fallLock=0,moveVX=0,moveVZ=0,dustClock=0,wasSwimming=false,waterSplashClock=0;const collected=new Set(),clock=new THREE.Clock(),stickInput={x:0,y:0};
 const joystick=document.querySelector('#joystick'),stick=document.querySelector('#stick');let stickPointer=null,stickOrigin={x:0,y:0};
 function updateStick(e){const dx=e.clientX-stickOrigin.x,dy=e.clientY-stickOrigin.y,max=46,len=Math.hypot(dx,dy),scale=len>max?max/len:1;stickInput.x=dx*scale/max;stickInput.y=-dy*scale/max;stick.style.transform='translate3d('+dx*scale+'px,'+dy*scale+'px,0)';}
 function releaseStick(e){if(e&&stickPointer!==null&&e.pointerId!==stickPointer)return;stickPointer=null;stickInput.x=0;stickInput.y=0;joystick.style.display='none';stick.style.transform='translate3d(0,0,0)';}
@@ -375,30 +394,31 @@ function blocked(x,z,y=avatar.position.y){
 }
 function respawn(){avatar.position.set(spawn.x,groundAt(spawn.x,spawn.z),spawn.z);vy=0;onGround=true;yaw=0;fallLock=1.2;message.textContent='Visszataláltál a kezdőrétre. Próbáld meg másik ösvényen!';}
 function move(dt){
- const keyForward=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown')),keySide=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),forward=THREE.MathUtils.clamp(keyForward-stickInput.y,-1,1),side=THREE.MathUtils.clamp(keySide+stickInput.x,-1,1),len=Math.hypot(forward,side)||1,speed=keys.has('shift')?8.3:5.1;
+ const water=waterInfo(avatar.position.x,avatar.position.z),swimming=!!water;
+ const keyForward=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown')),keySide=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),forward=THREE.MathUtils.clamp(keyForward-stickInput.y,-1,1),side=THREE.MathUtils.clamp(keySide+stickInput.x,-1,1),len=Math.hypot(forward,side)||1,speed=(keys.has('shift')?8.3:5.1)*(swimming?.62:1);
  const targetX=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed/len,targetZ=(Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed/len,blend=1-Math.exp(-dt*10);
  moveVX+=(targetX-moveVX)*blend;moveVZ+=(targetZ-moveVZ)*blend;
  const dx=moveVX*dt,dz=moveVZ*dt,travel=Math.max(Math.abs(dx),Math.abs(dz)),steps=Math.max(1,Math.ceil(travel/.2)),stepX=dx/steps,stepZ=dz/steps;
  for(let i=0;i<steps;i++){const tryX=avatar.position.x+stepX;if(!blocked(tryX,avatar.position.z,avatar.position.y))avatar.position.x=tryX;else moveVX=0;const tryZ=avatar.position.z+stepZ;if(!blocked(avatar.position.x,tryZ,avatar.position.y))avatar.position.z=tryZ;else moveVZ=0;}
- const x=avatar.position.x,z=avatar.position.z,ground=groundAt(x,z),actualSpeed=Math.hypot(moveVX,moveVZ),running=keys.has('shift')&&actualSpeed>6.2;
+ const x=avatar.position.x,z=avatar.position.z,ground=groundAt(x,z),actualSpeed=Math.hypot(moveVX,moveVZ),running=!swimming&&keys.has('shift')&&actualSpeed>6.2;
  if((keys.has('space')||keys.has(' '))&&onGround){vy=8.5;onGround=false;}
- const previous=avatar.position.y;vy-=19*dt;const next=previous+vy*dt;
- const landing=findLandingHeight(x,z,previous,next,vy,platforms,ground);
- if(landing!==null){avatar.position.y=landing;vy=0;onGround=true;}else{avatar.position.y=next;onGround=false;}
+ const previous=avatar.position.y;
+ if(swimming){const swimBase=water.surface-1.05;avatar.position.y+=(swimBase-avatar.position.y)*(1-Math.exp(-dt*5));vy=0;onGround=false;}else{vy-=19*dt;const next=previous+vy*dt;const landing=findLandingHeight(x,z,previous,next,vy,platforms,ground);if(landing!==null){avatar.position.y=landing;vy=0;onGround=true;}else{avatar.position.y=next;onGround=false;}}
+ if(swimming&&!wasSwimming){emitWaterSplash(x,water.surface,z,1.35);playWaterSound(1);waterSplashClock=.35;}if(swimming&&actualSpeed>.55){waterSplashClock-=dt;if(waterSplashClock<=0){emitWaterSplash(x,water.surface,z,.48);playWaterSound(.35);waterSplashClock=.48;}}else if(!swimming)waterSplashClock=0;wasSwimming=swimming;
  if(actualSpeed>.25){
   const targetAngle=Math.atan2(moveVX,moveVZ),delta=((targetAngle-avatar.rotation.y+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
   avatar.rotation.y+=delta*(1-Math.exp(-dt*12));
  }
  spirit.rotation.z+=(Math.max(-.12,Math.min(.12,-side*.045))-spirit.rotation.z)*(1-Math.exp(-dt*8));
- spirit.userData.setMotionState?.({speed:Math.min(1,actualSpeed/8.3),running,airborne:!onGround});
- spirit.position.y=2.03+Math.sin(clock.elapsedTime*(running?15:actualSpeed>0.25?10:2.2))*(running?.065:actualSpeed>.25?.035:.018);
- face.position.y=2.03+Math.sin(clock.elapsedTime*(running?15:actualSpeed>0.25?10:2.2))*(running?.025:.012);
+ spirit.userData.setMotionState?.({speed:Math.min(1,actualSpeed/8.3),running,airborne:!onGround&&!swimming,swimming});
+ spirit.position.y=(swimming?1.35:2.03)+Math.sin(clock.elapsedTime*(running?15:actualSpeed>0.25?10:2.2))*(running?.065:actualSpeed>.25?.035:.018);
+ face.position.y=(swimming?1.35:2.03)+Math.sin(clock.elapsedTime*(running?15:actualSpeed>0.25?10:2.2))*(running?.025:.012);
  if(running&&onGround&&pathKindAt(x,z)==='sand'){dustClock-=dt;if(dustClock<=0){emitDust();dustClock=.065;}}else dustClock=0;
  if(avatar.position.y< -8&&fallLock<=0)respawn();
  fallLock=Math.max(0,fallLock-dt);
 }
 function updateCamera(){const target=avatar.position.clone().add(new THREE.Vector3(0,1.35,0));const horizontal=Math.cos(pitch)*zoom,offset=new THREE.Vector3(Math.sin(yaw)*horizontal,Math.sin(pitch)*zoom,Math.cos(yaw)*horizontal);camera.position.lerp(target.clone().add(offset),.13);camera.lookAt(target);}
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);move(dt);updateCamera();const time=clock.elapsedTime;updateDust(dt);spirit.userData.update(time);const rp=riverGeo.attributes.position;for(let i=0;i<rp.count;i++){rp.setY(i,riverBase[i*3+1]+Math.sin(time*1.7+riverBase[i*3]*.23+riverBase[i*3+2]*.17)*.055);}rp.needsUpdate=true;riverGeo.computeVertexNormals();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);move(dt);updateCamera();const time=clock.elapsedTime;updateDust(dt);updateWaterSplashes(dt);spirit.userData.update(time);const rp=riverGeo.attributes.position;for(let i=0;i<rp.count;i++){rp.setY(i,riverBase[i*3+1]+Math.sin(time*1.7+riverBase[i*3]*.23+riverBase[i*3+2]*.17)*.055);}rp.needsUpdate=true;riverGeo.computeVertexNormals();
 riverRipples.forEach(r=>{const pulse=(Math.sin(time*1.45+r.phase)+1)*.5;r.mesh.scale.setScalar(.72+pulse*.85);r.mesh.position.y=r.origin.y+.025+Math.sin(time*1.8+r.phase)*.018;r.material.opacity=.12+pulse*.22;});
 wildlife.forEach(a=>{
  const p=a.group.position,dx=avatar.position.x-p.x,dz=avatar.position.z-p.z,playerDistance=Math.hypot(dx,dz);

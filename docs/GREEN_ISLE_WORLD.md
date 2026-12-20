@@ -123,3 +123,11 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - A folyópart közelében időnként vízhez sétálnak, rövid ideig isznak, majd visszatérnek a barangoláshoz.
 - A mozgás minden lépésben a helyi terepmagassághoz igazodik.
 - A viselkedési állapotokat integrációs regressziós tesztek ellenőrzik.
+
+
+## Úszás és vízhatások – új iteráció
+- A játékos a folyó és tó kijelölt vízfelületén úszó állapotba vált; függőleges helyzetét a vízfelszínhez igazítja, a gravitációs talajfogást erre az időre kikapcsolja.
+- Vízben a normál járási/futási sebesség 62%-ára lassul, a futásanimáció nem aktiválódik.
+- Belépéskor nagyobb, úszás közben időszakos kisebb vízfröccsenés-részecskék jelennek meg.
+- Rövid szintetizált csobbanáshang szólal meg; az AudioContext csak felhasználói érintés vagy billentyűzetes interakció után jön létre.
+- Az úszó mozgás, a fröccsenés-részecskék és a hang regressziós ellenőrzést kapott. A sodrás, mélységváltozás és parton kimászás további iteráció tárgya.
