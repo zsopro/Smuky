@@ -10,6 +10,9 @@ test("Zöldsziget browser module is syntactically valid JavaScript",()=>{
  const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
  const match=html.match(/<script\s+type="module">([\s\S]*?)<\/script>/i);
  assert.ok(match,"world.html must contain its module script");
+ for(const feature of ["function buildHideout","function fallenLog","function pathKindAt","function emitDust","cobbleMat","foliageMotion"]){
+  assert.ok(html.includes(feature),`world.html must include ${feature}`);
+ }
  const dir=mkdtempSync(join(tmpdir(),"smuky-world-"));
  const file=join(dir,"world-check.mjs");
  try{
