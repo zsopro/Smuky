@@ -26,3 +26,8 @@
 - Új capture-guidance modul: frontális nézetnél középre igazítás, arcméret, két szemkörnyék és szájkörnyék ellenőrzése; oldalnézetnél óvatos aszimmetria-javaslat.
 - Fel/le fejbillentést nem hagy jóvá automatikusan, mert a jelenlegi 2D heurisztika nem tudja megbízhatóan elkülöníteni a kamera dőlésétől.
 - Az útmutatás és a heurisztikus jelzések helyben futnak; a felhasználó továbbra is kézzel készíti és erősíti meg a felvételeket.
+
+## Kamera előnézet és fotórögzítés egységesítése
+- A korábbi `object-fit: cover` és a külön számított középkivágás helyett a kamera teljes képkockája látható és rögzül (`object-fit: contain`).
+- Az élő képelemzés és a fotórögzítés közös teljes-képkocka rajzoló függvényt használ; a mentett fotó nem kaphat eltérő képkivágást.
+- A teljes képkockát megőrző méretezés külön modulba került, regressziós tesztekkel.
