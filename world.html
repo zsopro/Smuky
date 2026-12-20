@@ -268,12 +268,13 @@ function waterInfo(x,z){
 }
 
 const hideoutCandidates=[{id:'forest-hollow',x:-39,z:25,label:'Erdőszéli üreg'},{id:'river-cove',x:8,z:-31,label:'Folyóparti rejtek'},{id:'hill-shelter',x:39,z:-7,label:'Domboldali búvóhely'},{id:'old-oak',x:-26,z:-35,label:'Öreg tölgy alja'}];
-const hideoutMarkers=[];
+for(const spot of hideoutCandidates)buildHideout(spot.x,spot.z,.72);
+const hideoutMarkers=[];let activeHideout=null,isHidden=false;const hideoutConfig=()=>{try{return JSON.parse(localStorage.getItem('smuky-world-admin')||'{}').hideouts||{}}catch{return {}}};
 for(const spot of hideoutCandidates){
  const marker=new THREE.Group(),stem=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.72,8),new THREE.MeshBasicMaterial({color:0xe32932})),tip=new THREE.Mesh(new THREE.ConeGeometry(.24,.42,8),new THREE.MeshBasicMaterial({color:0xff2635}));
  stem.position.y=.36;tip.rotation.z=Math.PI;tip.position.y=-.22;marker.add(stem,tip);marker.position.set(spot.x,groundAt(spot.x,spot.z)+2.2,spot.z);marker.userData={...spot};scene.add(marker);hideoutMarkers.push(marker);
 }
-function applyWorldAdminSettings(){const cfg=(()=>{try{return JSON.parse(localStorage.getItem('smuky-world-admin')||'{}')}catch{return {}}})();const visible=cfg.showHideoutMarkers!==false;hideoutMarkers.forEach(m=>m.visible=visible);if(cfg.characterId&&SMUKI_CAST.some(c=>c.id===cfg.characterId)&&cfg.characterId!==activeSmukiId){message.textContent='A karakterbeállítás módosult. Frissítsd a pályát az új mintakarakter betöltéséhez.';}}
+function applyWorldAdminSettings(){const cfg=(()=>{try{return JSON.parse(localStorage.getItem('smuky-world-admin')||'{}')}catch{return {}}})();const visible=cfg.showHideoutMarkers!==false,settings=cfg.hideouts||{};hideoutMarkers.forEach(m=>{const h=settings[m.userData.id]||{},x=h.x??m.userData.x,z=h.z??m.userData.z;m.visible=visible&&h.enabled!==false;m.position.set(x,groundAt(x,z)+2.2,z);});if(cfg.characterId&&SMUKI_CAST.some(c=>c.id===cfg.characterId)&&cfg.characterId!==activeSmukiId){message.textContent='A karakterbeállítás módosult. Frissítsd a pályát az új mintakarakter betöltéséhez.';}}
 applyWorldAdminSettings();addEventListener('storage',e=>{if(e.key==='smuky-world-admin')applyWorldAdminSettings();});
 
 const splashParticles=[],splashGeo=new THREE.SphereGeometry(.055,6,5);
@@ -332,7 +333,7 @@ avatar.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
 const spawn={x:0,z:17};avatar.position.set(spawn.x,groundAt(spawn.x,spawn.z),spawn.z);
 const keys=new Set();addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)||e.code==='Space')e.preventDefault();keys.add(k);if(e.code==='Space')keys.add('space');});addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());if(e.code==='Space')keys.delete('space');});
 document.querySelectorAll('[data-key]').forEach(btn=>{const k=btn.dataset.key;btn.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k);btn.setPointerCapture(e.pointerId);});const up=()=>keys.delete(k);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',up);});
-let yaw=0,pitch=.48,zoom=8,drag=null,vy=0,onGround=true,score=0,fallLock=0,moveVX=0,moveVZ=0,dustClock=0,wasSwimming=false,waterSplashClock=0,swimKick=0;const collected=new Set(),clock=new THREE.Clock(),stickInput={x:0,y:0};
+let yaw=0,pitch=.48,zoom=8,drag=null,vy=0,onGround=true,score=0,fallLock=0,moveVX=0,moveVZ=0,dustClock=0,wasSwimming=false,waterSplashClock=0,swimKick=0,swimming=false;const collected=new Set(),clock=new THREE.Clock(),stickInput={x:0,y:0};
 const joystick=document.querySelector('#joystick'),stick=document.querySelector('#stick');let stickPointer=null,stickOrigin={x:0,y:0};
 function updateStick(e){const dx=e.clientX-stickOrigin.x,dy=e.clientY-stickOrigin.y,max=46,len=Math.hypot(dx,dy),scale=len>max?max/len:1;stickInput.x=dx*scale/max;stickInput.y=-dy*scale/max;stick.style.transform='translate3d('+dx*scale+'px,'+dy*scale+'px,0)';}
 function releaseStick(e){if(e&&stickPointer!==null&&e.pointerId!==stickPointer)return;stickPointer=null;stickInput.x=0;stickInput.y=0;joystick.style.display='none';stick.style.transform='translate3d(0,0,0)';}
@@ -379,7 +380,9 @@ function blocked(x,z,y=avatar.position.y){
 }
 function respawn(){avatar.position.set(spawn.x,groundAt(spawn.x,spawn.z),spawn.z);vy=0;onGround=true;yaw=0;fallLock=1.2;message.textContent='Visszataláltál a kezdőrétre. Próbáld meg másik ösvényen!';}
 function move(dt){
- const water=waterInfo(avatar.position.x,avatar.position.z),inWater=!!water,swimming=inWater&&water.depth>.28,wading=inWater&&!swimming;
+ if(keys.has('e')){keys.delete('e');if(isHidden){isHidden=false;avatar.visible=true;activeHideout=null;message.textContent='Előbújtál a búvóhelyről.';}else{const nearest=hideoutCandidates.map(h=>({...h,d:Math.hypot(avatar.position.x-h.x,avatar.position.z-h.z)})).filter(h=>(hideoutConfig()[h.id]?.enabled!==false)).sort((a,b)=>a.d-b.d)[0];if(nearest&&nearest.d<4.2){isHidden=true;activeHideout=nearest;avatar.visible=false;message.textContent='Elrejtőztél: '+nearest.label+'. Nyomd meg az E gombot az előbújáshoz.';}}}
+ if(isHidden){moveVX=0;moveVZ=0;return;}
+ const water=waterInfo(avatar.position.x,avatar.position.z),inWater=!!water;swimming=inWater&&water.depth>.28;const wading=inWater&&!swimming;
  const keyForward=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown')),keySide=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),forward=THREE.MathUtils.clamp(keyForward-stickInput.y,-1,1),side=THREE.MathUtils.clamp(keySide+stickInput.x,-1,1),len=Math.hypot(forward,side)||1,speed=(keys.has('shift')?8.3:5.1)*(swimming?.62:wading?.78:1);
  const targetX=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed/len,targetZ=(Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed/len,blend=1-Math.exp(-dt*10);
  moveVX+=(targetX-moveVX)*blend;moveVZ+=(targetZ-moveVZ)*blend;if(swimming&&water.kind==='river'){moveVX+=water.flowX*.62*dt;moveVZ+=water.flowZ*.62*dt;}
@@ -403,7 +406,7 @@ function updateCamera(){const target=avatar.position.clone().add(new THREE.Vecto
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);move(dt);updateCamera();const time=clock.elapsedTime;updateDust(dt);updateWaterSplashes(dt);spirit.userData.update(time,swimming?'surprised':'idle');const rp=riverGeo.attributes.position;for(let i=0;i<rp.count;i++){rp.setY(i,riverBase[i*3+1]+Math.sin(time*1.7+riverBase[i*3]*.23+riverBase[i*3+2]*.17)*.055);}rp.needsUpdate=true;
 riverRipples.forEach(r=>{const pulse=(Math.sin(time*1.45+r.phase)+1)*.5;r.mesh.scale.setScalar(.72+pulse*.85);r.mesh.position.y=r.origin.y+.025+Math.sin(time*1.8+r.phase)*.018;r.material.opacity=.12+pulse*.22;});
 wildlife.forEach(a=>{
- const p=a.group.position,dx=avatar.position.x-p.x,dz=avatar.position.z-p.z,playerDistance=Math.hypot(dx,dz);
+ const p=a.group.position,dx=avatar.position.x-p.x,dz=avatar.position.z-p.z,playerDistance=isHidden?Infinity:Math.hypot(dx,dz);
  a.stateTimer-=dt;a.drinkCooldown=Math.max(0,a.drinkCooldown-dt);
  if(playerDistance<6.2&&a.state!=='flee'){
   a.state='flee';a.stateTimer=2.2;
