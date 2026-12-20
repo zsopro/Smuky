@@ -19,8 +19,8 @@ test('uses the average bilateral distance and eye-line height when both cues exi
 test('falls back to a symmetric template when both cues are absent',()=>{
  const pair=completeSymmetricPair(null,null,.5,.4);
  assert.equal(pair.source,'template');
- assert.equal(pair.left.x,.34);
- assert.equal(pair.right.x,.66);
+ assert.ok(Math.abs(pair.left.x-.34)<1e-12);
+ assert.ok(Math.abs(pair.right.x-.66)<1e-12);
 });
 test('rejects invalid face-center inputs',()=>{
  assert.throws(()=>completeSymmetricPair(null,null,NaN,.4),TypeError);
