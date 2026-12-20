@@ -49,3 +49,5 @@ A `src/image/landmark-suggestions.js` kizárólag a projekt saját `face-landmar
 - A test anyagpalettája jelöltenként külön bőrszín/hajszín/ruhaszín/füstszín értékeket kap.
 
 - `face-parameters.js` → `face-mesh.js`: az `eyeWidth`, `eyeTilt` és `browAsymmetry` paraméterek közvetlenül alakítják a szem- és szemöldökgeometriát.
+
+- `face-parameters.js` → `face-mesh.js`: az `eyeWidth`, `eyeTilt`, `browAsymmetry`, `noseBridgeWidth`, `noseProjection`, `noseTipHeight` és `smileCurvature` paraméterek közvetlenül alakítják az arc geometriáját.
