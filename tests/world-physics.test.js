@@ -39,3 +39,9 @@ test("ground landing and invalid input are handled",()=>{
  assert.equal(findLandingHeight(0,0,.2,-.1,-2,[],0),0);
  assert.throws(()=>terrainHeight(NaN,1),/finite/);
 });
+
+test("pond terrain is depressed below the surrounding bank",()=>{
+ const center=terrainHeight(-17,-9);
+ const nearBank=terrainHeight(-10,-9);
+ assert.ok(center<nearBank-.25);
+});

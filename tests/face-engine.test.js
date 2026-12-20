@@ -30,6 +30,7 @@ function mockThree() {
       this.geometry = geometry; this.material = material;
       this.position = { set: (...v) => { this.position.value = v; } };
       this.scale = { set: (...v) => { this.scale.value = v; } };
+      this.rotation = { set: (...v) => { this.rotation.value = v; } };
     }
   }
   class Material { constructor(options) { this.options = options; } }
@@ -65,6 +66,7 @@ test("creates finite indexed head geometry with computed normals", () => {
   assert.ok(geometry.attributes.position.array.every(Number.isFinite));
   assert.ok(geometry.index.every(i => i >= 0 && i < geometry.attributes.position.array.length / 3));
   assert.equal(geometry.normalsComputed, true);
+  assert.deepEqual(geometry.index.slice(0,3),[0,1,49]);
 });
 test("builds a complete stylized face with separate eyes, brows, nose, mouth and ears", () => {
   const THREE = mockThree();
