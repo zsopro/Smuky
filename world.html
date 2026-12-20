@@ -375,6 +375,7 @@ function move(dt){
   avatar.rotation.y+=delta*(1-Math.exp(-dt*12));
  }
  spirit.rotation.z+=(Math.max(-.12,Math.min(.12,-side*.045))-spirit.rotation.z)*(1-Math.exp(-dt*8));
+ spirit.userData.setMotionState?.({speed:Math.min(1,actualSpeed/8.3),running,airborne:!onGround});
  spirit.position.y=2.03+Math.sin(clock.elapsedTime*(running?15:actualSpeed>0.25?10:2.2))*(running?.065:actualSpeed>.25?.035:.018);
  face.position.y=2.03+Math.sin(clock.elapsedTime*(running?15:actualSpeed>0.25?10:2.2))*(running?.025:.012);
  if(running&&onGround&&pathKindAt(x,z)==='sand'){dustClock-=dt;if(dustClock<=0){emitDust();dustClock=.065;}}else dustClock=0;
