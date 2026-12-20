@@ -63,3 +63,8 @@
 - A landmarkokból új `eyeWidth`, `eyeTilt` és `browAsymmetry` paraméterek származnak.
 - A 3D szemek szélessége és enyhe dőlése, valamint a két szemöldök magassága már a mért adatokhoz igazodik.
 - Regressziós teszt ellenőrzi, hogy a landmarkok módosítása megváltoztatja ezeket a geometriai paramétereket.
+
+## 0.6.2 – Orr- és szájgeometria finomítása
+- Az orrnyereg szélessége, az orr előreállása és az orrcsúcs magassága külön paramétert kap a landmarkokból.
+- A száj már nem egyetlen egyenes kapszula: öt lekerekített geometriai szegmens alkotja a landmarkokból számolt mosoly-/szájívet.
+- Új regressziós teszt ellenőrzi, hogy az orr- és szájpontok módosítása a megfelelő geometriai paramétereket változtatja.
