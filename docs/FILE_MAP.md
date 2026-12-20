@@ -58,3 +58,5 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 | `src/character/smoke-body.js` | Újrahasznosítható füsttest sebesség-, futás- és ugrásfüggő animációja, kar- és pára-mozgás | Bővített, külön tesztelt API |
 | `tests/smoke-body.test.js` | Füsttest mozgásállapot API és animáció regressziós tesztjei | Új |
 | `world.html` | A karakter mozgásállapotának átadása és animált folyami vízgyűrűk | Zöldsziget mozgás/víz iteráció |
+
+| `world.html` | Függőleges kameraorbit, analóg mobil joystick, épületduplikáció és ablakfelület javítása | Zöldsziget irányítás/geometria |
