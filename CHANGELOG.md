@@ -58,3 +58,8 @@
 - Diagnosztikai mező mutatja, mely képi jelöltek kerültek felhasználásra.
 - Új regressziós teszt ellenőrzi a szem- és szájképi jelöltek felhasználását.
 - A módszer továbbra is klasszikus, helyi képfeldolgozás; nem ML és nem pontos anatómiai detektor.
+
+## 0.6.1 – Finomabb szem- és szemöldökgeometria
+- A landmarkokból új `eyeWidth`, `eyeTilt` és `browAsymmetry` paraméterek származnak.
+- A 3D szemek szélessége és enyhe dőlése, valamint a két szemöldök magassága már a mért adatokhoz igazodik.
+- Regressziós teszt ellenőrzi, hogy a landmarkok módosítása megváltoztatja ezeket a geometriai paramétereket.
