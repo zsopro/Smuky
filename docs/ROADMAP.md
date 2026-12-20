@@ -67,3 +67,5 @@ A zöld felvételi státusz jelenleg a nézet kézi rögzítését és felhaszn�
 - [ ] Orr, száj, szemöldök és áll anatómiai pontjainak további klasszikus CV-alapú finomítása.
 
 A javaslatok továbbra is kézzel ellenőrizendő kezdőpontok; a modul nem állít megbízható automatikus landmark-felismerést.
+
+- [x] Egyoldali szemkörnyéki jelzés szimmetrikus kiegészítése az arcközép körül; két zajos cue kiegyensúlyozása.
