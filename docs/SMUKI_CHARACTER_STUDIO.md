@@ -100,3 +100,10 @@ A szomorú és mérges hangulat külön szájat kapott:
 A futás és ugrás növeli a füst animációs sebességét és intenzitását. Ugráskor a füstgerinc megnyúlik és a gomolyok felfelé sodródnak; futáskor a csóvák hátrafelé húzódnak. A karakter sodródásából és fordulásából származtatott tehetetlenség megmarad.
 
 A jelenlegi mozgás akcióvezérelt prototípus; a játék tényleges input- és fizikai rendszerével való összekötés külön integrációs lépés. Böngészős vizuális és Androidos teljesítményteszt szükséges a végleges elfogadáshoz.
+
+
+## Character studio movement controls
+
+The character studio exposes four action controls for the selected Smuki: idle, run, jump, and double jump. The UI calls `userData.setAction(type, performance.now() / 1000)`; this clock matches the seconds-based timestamp passed to `userData.update(time, mood)` in the animation loop. Selecting a different character resets its action to idle. The double jump uses two distinct lift pulses and a slightly higher peak than the single jump.
+
+These controls are a character-studio demonstration, not yet a full gameplay input/physics system. Browser WebGL visual checks and Android device performance checks are still required.
