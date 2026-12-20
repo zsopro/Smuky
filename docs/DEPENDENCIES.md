@@ -1,28 +1,35 @@
 # Modulfüggőségek és kapcsolatok
 
-## Célállapot
+## Célarchitektúra
 ```text
-Demo App
-  ├── Character Core
-  ├── Image Input
-  ├── Character Builder
-  │     ├── Character Core
-  │     └── Face Identity Adapter
+Character Studio UI
+  ├── Capture & Guidance
+  │     └── Image Quality
+  ├── Landmark Editor
+  │     └── Face Geometry Engine
+  │            ├── Face Parameters
+  │            ├── Face Variants
+  │            └── Face Mesh
+  ├── Body Engine
+  ├── Appearance Engine
   ├── Rendering Adapter (Three.js)
-  ├── Animation
-  ├── Persistence
-  └── Export Adapter
+  └── Persistence
+         └── Character Core
 ```
 
+## Megvalósított modulok
+- `src/character/face-parameters.js`: normalizált arcpontok validálása és geometriai arányok képzése.
+- `src/character/face-variants.js`: négy determinisztikus, korlátozott geometriai jelölt előállítása.
+- `src/character/face-mesh.js`: Three.js injektálásával parametrikus fejfelület építése.
+- `src/image/quality-analysis.js`: képpontadatból helyi fényerő-, kontraszt- és élességmérés.
+
 ## Függőségi szabályok
-- A függőség iránya a felülettől a domain/Core réteg felé mutat.
-- A Character Core nem függhet a Three.js-től.
-- A Face Identity adapter-interfészt valósítson meg; a szolgáltató cserélhető legyen.
-- A Persistence ne függjön a Demo App felületétől.
+- A karakter Core és a mérési algoritmusok nem függhetnek a felülettől.
+- A Face Geometry Engine nem függhet a játékmenettől.
+- A mesh builder a Three.js-t paraméterként kapja, nem importálja.
+- Nincs AI/ML arcfelismerő vagy külső arcfeldolgozó függőség.
+- A fotófeldolgozás helyben történik.
 - Éles modul nem függhet tesztkódtól.
 
 ## Minden új modulnál rögzítendő
 Bemenet/kimenet, publikus interfész, közvetlen függőségek, függő modulok, adatvédelmi besorolás, tesztcsomag és regressziós hatókör.
-
-## Jelenlegi implementáció
-A demo egyetlen statikus HTML-fájl. A Three.js CDN-ről töltődik be. A további modulkapcsolatok célarchitektúrát jelentenek, nem megvalósult kódot.
