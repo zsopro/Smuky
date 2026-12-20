@@ -52,7 +52,7 @@ footer{max-width:1220px;margin:26px auto;padding:0 24px 32px;color:#7f8eae;font-
 <p>A szemből készült fotón ellenőrizd a narancssárga jelöléseket. Húzd őket a megfelelő helyre: a pontok sorrendje a szemek, szemöldökök, orr, száj, arckontúr méréséhez kell.</p>
 <div class="landmark-legend"><span><i class="legend-dot"></i> Mozgatható mérési pont</span><span>16 pont · kézi korrekció</span></div>
 <div class="landmark-wrap" id="landmarkWrap"><img id="frontPhoto" alt="Szemből készült helyi fotó"><div id="landmarkDots"></div></div>
-<button class="btn primary" id="generate" style="width:100%;margin-top:14px">Négy karakterváltozat generálása</button>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" id="symmetry" type="button">Arcszimmetria finomítása</button><button class="btn primary" id="generate" style="flex:1">Négy karakterváltozat generálása</button></div>
 <div class="status" id="landmarkStatus">A pontokat ellenőrizd a generálás előtt.</div>
 </div>
 </section>
@@ -66,6 +66,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { generateFaceVariants } from './src/character/face-variants.js';
 import { createFaceModel } from './src/character/face-mesh.js';
 import { createSmokeBody } from './src/character/smoke-body.js';
+import { applyBilateralSymmetry } from './src/character/face-symmetry.js';
 import { analyzeFaceRegion } from './src/image/face-landmarks.js';
 import { getCoverCrop } from './src/capture/cover-crop.js';
 import { assessCaptureFrame } from './src/capture/capture-guidance.js';
@@ -215,6 +216,15 @@ function renderCandidates(variants){
  });
  $('#results').style.display='block';$('#results').scrollIntoView({behavior:'smooth',block:'start'});
 }
+$('#symmetry').addEventListener('click',()=>{
+ try{
+  const adjusted=applyBilateralSymmetry(landmarks,.55);
+  landmarkKeys.forEach(key=>{landmarks[key]=adjusted[key];});
+  buildLandmarkDots();
+  $('#landmarkStatus').textContent='A két oldal enyhén szimmetrikusabb lett. A pontokat továbbra is szabadon korrigálhatod; a karakter nem lesz minden részletében tükörszimmetrikus.';
+  $('#landmarkStatus').className='status good';
+ }catch(error){$('#landmarkStatus').textContent='A szimmetria nem alkalmazható: '+error.message;$('#landmarkStatus').className='status warn';}
+});
 $('#generate').addEventListener('click',()=>{
  try{
   const variants=generateFaceVariants(landmarks,1);
