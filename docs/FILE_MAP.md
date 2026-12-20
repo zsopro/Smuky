@@ -87,3 +87,5 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 
 | `src/character/smuki-cast.js` | Az öt tesztelt Smuki karakter és egyedi füstprofilok | Zöldszigetben kiválasztható |
 | `admin.html` | Fejlesztői világadmin: karakterválasztás, búvóhely-jelölők és vízdebug | Helyi fejlesztői beállítások |
+
+| `admin.html` | Fejlesztői világadmin: tesztkarakter, jelölők, búvóhelyenkénti engedélyezés | localStorage-alapú fejlesztői vezérlés |
