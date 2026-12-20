@@ -115,3 +115,11 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - Az X és Z tengely külön kerül feloldásra: falnak vagy fának ütközéskor a karakter a szabad tengely mentén tovább tud csúszni.
 - A tóparti sziklák külön ütközőlistát kaptak, így nem lehet átsétálni rajtuk.
 - A módosítások integrációs regressziós tesztet kaptak.
+
+
+## Élővilág-viselkedés – új iteráció
+- A szarvasok és nyulak önálló, változó célpontú barangolást használnak.
+- Smuky közeledésére menekülő állapotba váltanak, gyorsabb mozgással és intenzívebb lábmozgással.
+- A folyópart közelében időnként vízhez sétálnak, rövid ideig isznak, majd visszatérnek a barangoláshoz.
+- A mozgás minden lépésben a helyi terepmagassághoz igazodik.
+- A viselkedési állapotokat integrációs regressziós tesztek ellenőrzik.
