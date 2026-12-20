@@ -67,3 +67,8 @@
 - Mindkét fotón 6-6 pont húzható: homlok, orrhegy, orca, száj, áll, fül.
 - A pontok külön validálódnak és külön kerülnek a geometriai fúzióba.
 - Bővültek a multi-view tesztek az eltérő bal/jobb profilok és a szerkesztés hatásának ellenőrzésével.
+
+## Képméret- és landmark-illesztési javítás
+- Eltávolítottam az oldalprofil-képek 260 px-es maximális magasságát, amely a `contain` megjelenítéssel eltérő belső képfelületet és elcsúszó mérési pontokat okozhatott.
+- Az előlapi és oldalprofil mérési pontok egységes segédfüggvénnyel a ténylegesen kirajzolt kép téglalapjára képeződnek le.
+- A kamera előnézeti `cover` kivágása és a mentett kép ugyanazt a kivágási számítást használja; a koordináta-leképezéshez regressziós tesztek készültek.
