@@ -97,5 +97,5 @@ test("hideouts are enterable and individually configurable from the developer ad
  assert.ok(html.includes("playerDistance=isHidden?Infinity"));
  assert.ok(html.includes("let swimming=false"));
  assert.ok(admin.includes("data-hideout"));
- assert.ok(admin.includes("cfg.hideouts[h.id]"));
+ assert.ok(admin.includes("cfg.hideouts[input.dataset.hideout]"));
 });
