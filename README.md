@@ -44,3 +44,13 @@ A karakterfotók nem kerülhetnek naplóba, analitikába, URL-be vagy külső sz
 
 ## Élő arcfelvételi útmutatás
 A kamera képkockáit helyben elemzi a rendszer. Az arcterületből a szem-, szemöldök-, orr- és szájkörnyéki kontrasztos részletekhez javaslatot készít, majd nézetenkénti útmutatást ad. A frontális nézetnél a középre igazítást, arcméretet, két szemkörnyéket és a szájkörnyéket ellenőrzi. Az oldalnézetnél a szemkörnyékek közötti aszimmetria csak heurisztikus jel. A fel/le billentés automatikus felismerése még nem megbízható, ezért ott a felhasználó vizuális ellenőrzése szükséges. A jelölések nem anatómiai landmarkok és nem biometrikus azonosítás.
+
+
+## Zöldsziget – első bejárható világ
+A különálló világdemó a [world.html](./world.html) oldalon nyitható meg. A világ domborzatos szigetet, erdőt, tavat, falut, kilátót, rejtett barlangot, ugróplatformokat és tíz gyűjthető fénygömböt tartalmaz. A játékos a Smuky füsttest-adaptert és a Character Core arcmeshét használja. Leeséskor a kezdőrétre éled újra.
+
+A platformok ütközési footprintje a látható felső felülethez igazodik; a terep és a tereptárgyak procedurális UV-textúrákat kapnak. Mobilon érintőgombokkal lehet mozogni és ugrani, a kamerát a jobb oldali húzással lehet forgatni.
+
+**Demó:** https://zsopro.github.io/Smuky/world.html (a GitHub Pages publikálásához a változtatásokat a publikált ágra kell integrálni).
+
+Részletek: [Zöldsziget fejlesztési terv](docs/GREEN_ISLE_WORLD.md).
