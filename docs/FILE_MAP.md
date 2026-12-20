@@ -71,3 +71,5 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 - `index.html` – négy színpalettával jeleníti meg a geometriai jelölteket a füstös Smuky-testtel.
 
 | `world.html` | Részlépéses, tengelyenkénti ütközésfeloldás és tóparti szikla-colliderek | Fizikai finomítás |
+
+- `src/character/face-parameters.js` – a landmarkokból a szemek szélességét, szemvonalának dőlését és a szemöldökök kétoldali eltérését is kiszámítja.
