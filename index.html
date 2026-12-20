@@ -201,7 +201,7 @@ function captureCurrent(fromAuto=false){
 }
 startButton.addEventListener('click',startCamera);
 switchButton.addEventListener('click',async()=>{facingMode=facingMode==='user'?'environment':'user';await startCamera();});
-captureButton.addEventListener('click',captureCurrent);
+captureButton.addEventListener('click',()=>captureCurrent(false));
 restartButton.addEventListener('click',()=>{session=createCaptureSession();activeStepIndex=0;frontImage=null;poseTracker=createFaceMotionTracker();poseStability={count:0,stepId:'front'};autoCapturePending=false;$('#landmarkSection').style.display='none';$('#results').style.display='none';renderProgress();cameraStatus.textContent='A felvételi folyamat újraindult.';});
 window.addEventListener('pagehide',stopCamera);
 
