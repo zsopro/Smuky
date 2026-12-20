@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { deriveFaceParameters, validateLandmarks } from "../src/character/face-parameters.js";
 import { generateFaceVariants } from "../src/character/face-variants.js";
-import { createFaceGeometry, createFaceModel } from "../src/character/face-mesh.js";
+import { createFaceGeometry, createFaceModel, createFaceCandidateModels } from "../src/character/face-mesh.js";
 
 const sample = {
   faceTop:{x:.5,y:.08}, chin:{x:.5,y:.91},
@@ -72,4 +72,14 @@ test("builds a complete stylized face with separate eyes, brows, nose, mouth and
   assert.equal(model.children.length, 11);
   assert.equal(model.userData.faceStyle, "smooth-cartoon");
   assert.ok(model.children.every(part => part.geometry && part.material));
+});
+
+test("builds four render-ready face candidates with stable identities", () => {
+  const THREE = mockThree();
+  const variants = generateFaceVariants(sample, 3);
+  const models = createFaceCandidateModels(THREE, variants);
+  assert.equal(models.length, 4);
+  assert.deepEqual(models.map(model => model.name), variants.map(variant => variant.id));
+  assert.equal(new Set(models.map(model => JSON.stringify(model.userData.faceParameters))).size, 4);
+  assert.throws(() => createFaceCandidateModels(THREE, variants.slice(0, 3)), /Exactly four/);
 });
