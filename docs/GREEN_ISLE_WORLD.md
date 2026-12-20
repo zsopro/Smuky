@@ -149,3 +149,12 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - A Zöldsziget bejárható területe megnőtt, új erdős perem, sziklás gerinc és vízeséses kis medence került bele.
 - Négy piros, lefelé mutató nyíl jelöli a későbbi búvóhely-jelölteket. Az admin oldalon egyetlen kapcsolóval elrejthetők/megjeleníthetők.
 - A beállítások a böngésző helyi tárhelyén maradnak; ez fejlesztői admin, nem hitelesített, éles jogosultságkezelő felület.
+
+
+## Fejlesztői búvóhelyrendszer és világadmin
+- Négy kijelölt helyen fizikai, bejárható búvóház/menedék épül.
+- A játékos az E billentyűvel a közeli, adminban engedélyezett búvóhelyre léphet; ismét E-vel előbújik.
+- Elrejtőzés alatt a karakter láthatatlanná válik és az állatok nem reagálnak a játékos jelenlétére.
+- A fejlesztői admin minden búvóhely használhatóságát külön kapcsolja, és globálisan a piros helyjelölőket is elrejtheti.
+- A beállítások böngészőnkénti localStorage-ban élnek, nem szerveroldali admin jogosultságok.
+- Javítva a vízi úszás animáció állapotának megosztása: az animációs ciklus által olvasott swimming állapot most közös változó.
