@@ -182,7 +182,10 @@ function captureCurrent(automatic=false){
  activeStepIndex=Math.min(activeStepIndex+1,CAPTURE_STEPS.length-1);renderProgress();
  if(getCaptureProgress(session).ready){
   $('#landmarkSection').style.display='block';
-  $('#frontPhoto').src=frontImage;\n  $('#leftProfilePhoto').src=session.captures.left;\n  $('#rightProfilePhoto').src=session.captures.right;\n  renderProfileDots('left');renderProfileDots('right');
+  $('#frontPhoto').src=frontImage;
+  $('#leftProfilePhoto').src=session.captures.left;
+  $('#rightProfilePhoto').src=session.captures.right;
+  renderProfileDots('left');renderProfileDots('right');
   stopCamera();
   $('#landmarkStatus').textContent='Az öt nézet elkészült. Most igazítsd a 16 mérési pontot az előlapi fotóhoz.';
   $('#landmarkSection').scrollIntoView({behavior:'smooth',block:'start'});
