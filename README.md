@@ -82,3 +82,7 @@ A Zöldsziget legutóbbi javítása eltávolította a duplikált hajmodellt, 0,7
 
 
 A Zöldsziget új verziója az öt kipróbált Smuki mintakarakterből Bubit tölti be alapértelmezetten, támogatja a vízmélységhez igazodó gázolást/úszást, folyósodrást és vízi ugrófröccsenést, nagyobb felfedezhető területet, valamint adminból kapcsolható búvóhely-jelölőket.
+
+
+### Zöldsziget fejlesztői admin
+A `admin.html` oldalon az öt tesztelt Smuki közül választható karakter, a piros búvóhely-jelölők és a négy külön-külön engedélyezhető búvóhely kezelhető. A `world.html` pályán az E billentyűvel lehet elrejtőzni és előbújni. A beállítások helyi böngészőtárban tárolódnak.
