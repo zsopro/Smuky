@@ -31,3 +31,14 @@ test('anchors all 16 initial points to the detected face box, not fixed image co
  assert.ok(result.landmarks.leftEyeOuter.x<result.landmarks.rightEyeOuter.x);
  assert.ok(result.landmarks.noseTip.x>.45&&result.landmarks.noseTip.x<.55);
 });
+
+test('uses detected eye and mouth image cues instead of only fixed template ratios',()=>{
+ const result=suggestFaceLandmarks(portrait());
+ assert.equal(result.diagnostics.cuesUsed.leftEye,true);
+ assert.equal(result.diagnostics.cuesUsed.rightEye,true);
+ assert.equal(result.diagnostics.cuesUsed.mouth,true);
+ const b=result.detection.faceBox;
+ const mouthY=(result.landmarks.mouthCenter.y-b.y)/b.height;
+ assert.ok(mouthY>.65&&mouthY<.82);
+ assert.ok(result.landmarks.leftEyeOuter.x<result.landmarks.rightEyeOuter.x);
+});
