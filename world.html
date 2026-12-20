@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#102a36">
+<title>Smuky · Zöldsziget</title>
+<style>
+:root{color-scheme:dark;--glass:#102333d9;--line:#ffffff2b;--mint:#70e4bd}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bd5dc;font:14px/1.4 system-ui,sans-serif;color:#f5fff9}canvas{display:block}
+#game{position:fixed;inset:0}#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.panel{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:12px 16px;backdrop-filter:blur(12px);box-shadow:0 8px 32px #1235}.brand{font-weight:900;letter-spacing:.08em}.brand span{color:var(--mint)}.hint{color:#d1e8e4;font-size:12px;margin-top:3px}.counter{font-weight:800;font-size:18px;text-align:right}.bottom{display:flex;justify-content:space-between;align-items:end;gap:12px}.message{max-width:380px;color:#e5fff4}.touch{display:none;pointer-events:auto;gap:8px;align-items:end}.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:5px}.touch button{border:1px solid #ffffff50;background:#18384dcc;color:white;border-radius:13px;font-size:18px;font-weight:800;touch-action:none}.pad button:nth-child(1){grid-column:2}.pad button:nth-child(2){grid-column:1;grid-row:2}.pad button:nth-child(3){grid-column:2;grid-row:2}.pad button:nth-child(4){grid-column:3;grid-row:2}.jump{width:64px;height:64px;border-radius:50%!important;background:#208f79!important}.help{font-size:11px;color:#d4ebe4;text-align:right;max-width:210px}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#8ed0d7,#d7e8c1);color:#163c43;font-weight:800;z-index:5}
+@media(max-width:700px){#hud{padding:10px}.touch{display:flex}.help{display:none}.panel{padding:9px 11px}.message{max-width:48%;font-size:12px}.counter{font-size:15px}}
+</style>
+</head>
+<body><div id="game"></div><div id="loading">A Zöldsziget ébredezik…</div>
+<div id="hud"><div class="top"><div class="panel"><div class="brand">SMUKY <span>/ ZÖLDSZIGET</span></div><div class="hint">Fedezd fel a szigetet, és gyűjts fénygömböket!</div></div><div class="panel"><div class="counter" id="score">✦ 0 / 8</div><div class="hint">Fénygömbök</div></div></div>
+<div class="bottom"><div class="panel message" id="message">Indulj el az ösvényen! A farönkökön, köveken és gombákon át is ugrálhatsz.</div><div class="touch"><div class="pad"><button data-key="w">▲</button><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><button class="jump" data-key="space">UGRÁS</button></div><div class="help">WASD / nyilak: mozgás · SPACE: ugrás<br>Egér húzása: kamera · Görgő: távolság</div></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const mount=document.querySelector('#game'),message=document.querySelector('#message'),scoreEl=document.querySelector('#score');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd5dc);scene.fog=new THREE.Fog(0x9bd5dc,34,90);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.append(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe5fbff,0x55715a,2.1));const sun=new THREE.DirectionalLight(0xfff0cf,2.4);sun.position.set(-18,28,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-38;sun.shadow.camera.right=38;sun.shadow.camera.top=38;sun.shadow.camera.bottom=-38;scene.add(sun);
+const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
+const grass=mat(0x76b96e),pathMat=mat(0xd8bd83),darkGrass=mat(0x4f965c),wood=mat(0x916044),woodLight=mat(0xc58b5d),leaf=mat(0x328c68),leaf2=mat(0x62ad67),stone=mat(0x82989a),cream=mat(0xffe6b5),roof=mat(0xc66c4e),water= new THREE.MeshStandardMaterial({color:0x45b9c9,roughness:.24,metalness:.05});
+function terrainY(x,z){return .35*Math.sin(x*.19)*Math.cos(z*.17)+.18*Math.sin(z*.34+x*.11);}
+const terrainGeo=new THREE.PlaneGeometry(90,90,100,100);terrainGeo.rotateX(-Math.PI/2);const pos=terrainGeo.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);pos.setY(i,terrainY(x,z));}terrainGeo.computeVertexNormals();const land=new THREE.Mesh(terrainGeo,grass);land.receiveShadow=true;scene.add(land);
+const sea=new THREE.Mesh(new THREE.CircleGeometry(80,80),mat(0x55b8c8,.35));sea.rotation.x=-Math.PI/2;sea.position.y=-1.05;scene.add(sea);
+function add(mesh,x,y,z){mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh;}
+function box(x,y,z,sx,sy,sz,m){return add(new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m),x,y,z);}
+function sphere(x,y,z,r,m,detail=1){return add(new THREE.Mesh(new THREE.IcosahedronGeometry(r,detail),m),x,y,z);}
+function cylinder(x,y,z,rt,rb,h,m,seg=10){return add(new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m),x,y,z);}
+function path(points,r=.9){const curve=new THREE.CatmullRomCurve3(points.map(([x,z])=>new THREE.Vector3(x,terrainY(x,z)+.035,z)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,180,r,8,false),pathMat);mesh.receiveShadow=true;scene.add(mesh);}
+path([[-2,18],[-1,12],[2,7],[0,2],[5,-3],[10,-7],[13,-14],[7,-20],[0,-24]]);
+path([[-1,10],[-8,7],[-14,2],[-19,-4],[-22,-11]]);
+path([[4,4],[10,7],[17,5],[22,0],[24,-7]]);
+// Pond and stepping stones
+const pond=new THREE.Mesh(new THREE.CircleGeometry(5.2,48),water);pond.rotation.x=-Math.PI/2;pond.scale.set(1.4,1,.8);pond.position.set(-14,terrainY(-14,-10)+.04,-10);scene.add(pond);
+for(let i=0;i<7;i++){const a=i*.9;const x=-20+Math.cos(a)*5.5,z=-10+Math.sin(a)*3.9;const rock=sphere(x,terrainY(x,z)+.25,z,.72,stone,1);rock.scale.y=.35;}
+// Trees, shrubs and flowers
+function tree(x,z,size=1){const y=terrainY(x,z);cylinder(x,y+1.15*size,z,.22*size,.32*size,2.3*size,wood,7);for(let i=0;i<3;i++){const crown=sphere(x+(i-1)*.32*size,y+(2.1+i*.36)*size,z+(i%2-.5)*.24*size,1.05*size,i===1?leaf2:leaf,1);crown.scale.set(1,.9,1);} }
+for(const [x,z,s] of [[-25,-23,1.2],[-29,-8,1.4],[-25,12,1.1],[-18,25,1.4],[-8,28,1.2],[7,28,1.35],[23,23,1.5],[30,10,1.2],[30,-15,1.4],[19,-27,1.25],[2,-31,1.5],[-13,-28,1.2],[-32,2,1.2],[14,15,1.05],[25,-4,1.1],[-6,-15,.9]])tree(x,z,s);
+for(let i=0;i<34;i++){const x=Math.sin(i*12.7)*29,z=Math.cos(i*8.3)*29;if(Math.abs(x)<5&&z>0)continue;const y=terrainY(x,z);const b=sphere(x,y+.35,z,.48,i%3?leaf2:darkGrass,1);b.scale.set(1,.65,1);}
+for(let i=0;i<36;i++){const x=Math.sin(i*7.1)*25,z=Math.cos(i*5.7)*24;const y=terrainY(x,z);cylinder(x,y+.12,z,.045,.045,.24,i%2?mat(0xffd66e):mat(0xf6a0a9),6);}
+// Village huts
+function hut(x,z,scale=1){const y=terrainY(x,z);box(x,y+.9*scale,z,2.7*scale,1.8*scale,2.2*scale,cream);const r=new THREE.Mesh(new THREE.ConeGeometry(2.15*scale,1.55*scale,4),roof);r.rotation.y=Math.PI/4;add(r,x,y+2.55*scale,z);box(x,y+.65*scale,z+1.12*scale,.72*scale,1.25*scale,.12*scale,wood);box(x-.65*scale,y+1.25*scale,z+1.13*scale,.45*scale,.48*scale,.08*scale,water);box(x+.65*scale,y+1.25*scale,z+1.13*scale,.45*scale,.48*scale,.08*scale,water);}
+hut(15,9,1);hut(19,12,.78);hut(12,13,.7);
+// Platforms: stumps, logs, mushrooms and boulders that can be jumped onto.
+const platforms=[];
+function platform(x,z,r,h,m,type='round'){const y=terrainY(x,z);let mesh;if(type==='log'){mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,10),m);mesh.rotation.z=Math.PI/2;}else if(type==='box'){mesh=new THREE.Mesh(new THREE.BoxGeometry(r*2,h,r*1.6),m);}else{mesh=new THREE.Mesh(new THREE.CylinderGeometry(r*.78,r,h,10),m);}add(mesh,x,y+h/2,z);platforms.push({x,z,r,h,top:y+h,mesh});return mesh;}
+platform(-7,1,1.1,1.05,wood,'box');platform(-10,-2,1.05,.75,woodLight);platform(-12,-5,.9,1.2,roof);platform(-8,-9,1.2,.9,wood,'log');platform(4,-11,1.2,1.1,wood);platform(7,-14,1.15,.85,woodLight);platform(10,-17,1.3,1.05,wood,'log');platform(20,-8,1.2,.85,stone);platform(23,-11,1.05,1.1,stone);
+function mushroom(x,z,s=1){const y=terrainY(x,z);cylinder(x,y+.48*s,z,.22*s,.28*s,.95*s,cream,8);const cap=new THREE.Mesh(new THREE.SphereGeometry(.85*s,12,8,0,Math.PI*2,0,Math.PI*.52),roof);add(cap,x,y+1.02*s,z);platforms.push({x,z,r:.78*s,h:1.12*s,top:y+1.12*s,mesh:cap});}
+mushroom(-18,1,1.2);mushroom(-21,4,.9);mushroom(25,15,1.2);
+// Character avatar, intentionally a placeholder until the Character Core is connected.
+const avatar=new THREE.Group();scene.add(avatar);const skin=mat(0xf0c39d),hair=mat(0x50372b),shirt=mat(0x35a9a0),pants=mat(0x34445b),eye=mat(0x20232b);
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.36,.52,5,10),shirt);body.position.y=1.02;avatar.add(body);
+const head=new THREE.Mesh(new THREE.BoxGeometry(.78,.78,.72),skin);head.position.y=1.88;avatar.add(head);
+const hairTop=new THREE.Mesh(new THREE.BoxGeometry(.82,.22,.76),hair);hairTop.position.set(0,2.34,0);avatar.add(hairTop);
+for(const x of [-.19,.19]){const e=new THREE.Mesh(new THREE.BoxGeometry(.09,.1,.05),eye);e.position.set(x,1.98,.38);avatar.add(e);const leg=new THREE.Mesh(new THREE.BoxGeometry(.19,.62,.2),pants);leg.position.set(x,.43,0);avatar.add(leg);const foot=new THREE.Mesh(new THREE.BoxGeometry(.24,.13,.36),wood);foot.position.set(x,.13,.08);avatar.add(foot);const arm=new THREE.Mesh(new THREE.BoxGeometry(.16,.57,.17),skin);arm.position.set(x*2,1.12,0);avatar.add(arm);}
+avatar.position.set(0,terrainY(0,18),18);avatar.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+const keys=new Set();addEventListener('keydown',e=>{keys.add(e.key.toLowerCase());if(e.code==='Space'){keys.add('space');e.preventDefault();}});addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());if(e.code==='Space')keys.delete('space');});
+document.querySelectorAll('[data-key]').forEach(btn=>{const key=btn.dataset.key;btn.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(key);btn.setPointerCapture(e.pointerId);});const up=()=>keys.delete(key);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',up);});
+let yaw=0,zoom=7,drag=null,vy=0,onGround=true,score=0;const collected=new Set();const clock=new THREE.Clock();
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')drag={x:e.clientX,y:e.clientY};});addEventListener('pointerup',()=>drag=null);addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-drag.x)*.006;drag={x:e.clientX,y:e.clientY};}});renderer.domElement.addEventListener('wheel',e=>{zoom=THREE.MathUtils.clamp(zoom+e.deltaY*.008,4.5,12);});
+const orbs=[];for(let i=0;i<8;i++){const x=[-8,-13,-18,-6,5,10,20,24][i],z=[-3,-8,2,-13,-8,-18,4,-13][i],y=terrainY(x,z)+1.4;const orb=new THREE.Mesh(new THREE.IcosahedronGeometry(.28,1),new THREE.MeshStandardMaterial({color:0xffe88a,emissive:0xffb52b,emissiveIntensity:1.2}));add(orb,x,y,z);orbs.push(orb);}
+function move(dt){const forward=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown'));const side=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));const len=Math.hypot(forward,side)||1;const speed=keys.has('shift')?8:5.2;const dx=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed*dt/len;const dz=(Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed*dt/len;const nx=THREE.MathUtils.clamp(avatar.position.x+dx,-39,39),nz=THREE.MathUtils.clamp(avatar.position.z+dz,-39,39);avatar.position.x=nx;avatar.position.z=nz;const ground=terrainY(nx,nz);
+ if((keys.has('space')||keys.has(' '))&&onGround){vy=8.2;onGround=false;}
+ const oldY=avatar.position.y;vy-=19*dt;let nextY=oldY+vy*dt;let landing=ground;
+ for(const p of platforms){const d=Math.hypot(nx-p.x,nz-p.z);if(d<p.r*.82&&vy<=0&&oldY+.02>=p.top&&nextY<=p.top)landing=Math.max(landing,p.top);}
+ if(nextY<=landing){nextY=landing;vy=0;onGround=true;}else onGround=false;avatar.position.y=nextY;
+ if(forward||side)avatar.rotation.y=Math.atan2(dx,dz);
+}
+function updateCamera(){const target=avatar.position.clone().add(new THREE.Vector3(0,1.35,0));const offset=new THREE.Vector3(Math.sin(yaw)*zoom,zoom*.48,Math.cos(yaw)*zoom);camera.position.lerp(target.clone().add(offset),.12);camera.lookAt(target);}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);move(dt);updateCamera();const t=clock.elapsedTime;orbs.forEach((o,i)=>{o.rotation.y+=dt*1.5;o.position.y+=Math.sin(t*2+i)*.0015;if(!collected.has(i)&&avatar.position.distanceTo(o.position)<1.35){collected.add(i);scene.remove(o);score++;scoreEl.textContent='✦ '+score+' / 8';message.textContent=score===8?'Megtaláltad az összes fénygömböt! A sziget minden titka a tiéd.':'Szép találat! Még '+(8-score)+' fénygömb vár rád.';}});renderer.render(scene,camera);}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+document.querySelector('#loading').style.display='none';animate();
+</script></body></html>
