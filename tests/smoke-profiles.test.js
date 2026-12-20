@@ -44,3 +44,17 @@ test("movement renderer exposes lower-body smoke origin and richer locomotion", 
   assert.match(source, /jumpPulse/);
   assert.match(source, /locomotion/);
 });
+
+
+test("movement actions are callable and the character studio exposes all demo controls", async () => {
+  const fs = await import("node:fs");
+  const source = fs.readFileSync(new URL("../src/character/smuki-cast.js", import.meta.url), "utf8");
+  const studio = fs.readFileSync(new URL("../character-studio.html", import.meta.url), "utf8");
+  assert.match(source, /root\.userData\.setAction=\(type,at=0\)/);
+  assert.match(source, /const allowed=\["idle","run","jump","doubleJump"\]/);
+  assert.match(source, /action\.type==="doubleJump"\?1\.4:1\.15/);
+  for (const action of ["idle", "run", "jump", "doubleJump"]) {
+    assert.match(studio, new RegExp('data-action="' + action + '"'));
+  }
+  assert.match(studio, /performance\.now\(\)\/1000/);
+});
