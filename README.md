@@ -61,3 +61,7 @@ A Smuky füstteste a járás, futás és ugrás állapotához igazítja a pára 
 
 ### Zöldsziget irányítás és épületmegjelenítés
 A kamera függőlegesen is dönthető, a mobilos karakterirányítást analóg joystick és külön ugrógomb biztosítja. A nagy fogadóház duplikált példánya eltávolítva, az ablakfelületek és külső anyagok átlátszósági/kétoldalas beállításai javítva.
+
+
+### Zöldsziget – irányítás és terepfizika
+A bal alsó képernyőnegyedből indítható lebegő, áttetsző joystick, jobb oldali kamerahúzás, asztali WASD/nyilak és egérrel indítható analóg vezérlés. A világ tárgyainak ütközése, fokozatos szigetszéli leesés, süllyesztett tómeder és kifelé néző arcgeometria regressziós tesztekkel védett.
