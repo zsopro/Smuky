@@ -25,7 +25,7 @@ footer{max-width:1220px;margin:26px auto;padding:0 24px 32px;color:#7f8eae;font-
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header><div class="brand">SMU<span>KY</span> <small> / CHARACTER LAB</small></div><small>GUIDED CAPTURE · C01</small></header>
+<header><div class="brand">SMU<span>KY</span> <small> / CHARACTER LAB</small></div><small>GUIDED CAPTURE · C02.3</small></header>
 <main>
 <section class="intro"><div class="eyebrow">Személyes karakterlabor</div><h1>Mutasd meg az arcod.<br>Megalkotjuk a karaktered.</h1><p>A kamera lépésről lépésre végigvezet a szükséges nézeteken. A felvételek a böngésződben maradnak. Ezután megjelölheted az arcpontokat, és négy különböző, simított 3D karakterváltozatot készíthetsz.</p><div class="controls"><a class="btn primary" href="./world.html">Belépés a Zöldszigetre ↗</a></div></section>
 <div class="layout">
@@ -40,11 +40,11 @@ footer{max-width:1220px;margin:26px auto;padding:0 24px 32px;color:#7f8eae;font-
 <div class="controls"><button class="btn primary" id="startCamera">Kamera indítása</button><button class="btn" id="switchCamera" disabled>Kamera váltása</button><button class="btn" id="capture" disabled>Felvétel kézzel</button><button class="btn subtle" id="restart" disabled>Újrakezdés</button></div>
 <div class="status" id="cameraStatus" role="status">A kamera csak a gomb megnyomásakor kér engedélyt.</div>
 <div class="step-list" id="stepList"></div><div class="parts" id="parts"></div>
-<div class="notice"><b>Fontos a színjelzésről:</b> a zöld azt jelenti, hogy az adott nézetet elkészítetted és megerősítetted. Ez a verzió nem állítja, hogy automatikusan felismeri a szem, orr vagy száj helyzetét. A valódi automatikus, saját képfeldolgozású arcpontkövetés külön fejlesztési lépés.</div>
+<div class="notice"><b>Arcpontkövetés:</b> a kamera fölött megjelenő türkiz pontok a helyben futó 3D arckövető által becsült mérési pontok. A rendszer ezekből számítja a fej fordulását és billentését; négy stabil képkocka után automatikusan rögzít. Ha a követő nem tölthető be, a kézi felvétel továbbra is elérhető. A karakterhez használt 16 szerkeszthető pontot a fotón továbbra is ellenőrizheted.</div>
 </section>
 <section class="panel">
 <h2>2. Felvételi útmutató</h2>
-<p>A rendszer öt nézetet kér. A képernyőn mindig az aktuális mozdulat jelenik meg. A frontális és két oldalirányú fotó automatikusan elkészül, ha a képelemző megfelelő, stabil fejpozíciót lát. A fel/le nézetet egyelőre kézzel kell rögzíteni.</p>
+<p>A rendszer öt nézetet kér. A képernyőn mindig az aktuális mozdulat jelenik meg. Mind az öt nézet automatikusan elkészülhet, ha a 3D arckövető a megfelelő fejirányt négy egymást követő képkockán stabilnak méri. A fejpozíció szögei folyamatosan láthatók.</p>
 <div class="status" id="progressStatus">0 / 5 nézet elkészült.</div>
 <div class="status" id="privacyStatus">Adatvédelem: a kamera képe és a fotók helyben, a böngészőben maradnak.</div>
 <div id="landmarkSection">
