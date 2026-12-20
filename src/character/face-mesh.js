@@ -33,7 +33,7 @@ export function createFaceGeometry(THREE, parameters, segments = 48) {
     for (let x = 0; x < cols; x++) {
       const a = y * (cols + 1) + x;
       const b = a + cols + 1;
-      indices.push(a, b, a + 1, b, b + 1, a + 1);
+      indices.push(a, a + 1, b, a + 1, b + 1, b);
     }
   }
   const geometry = new THREE.BufferGeometry();
