@@ -41,3 +41,6 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 
 | `src/image/landmark-suggestions.js` | Arcterület-javaslatból 16 szerkeszthető landmark kiinduló becslése | Heurisztikus, kézi ellenőrzést igényel |
 | `tests/landmark-suggestions.test.js` | Landmark-javaslatok elhelyezésének és cue-illesztésének tesztjei | Új |
+
+| `src/capture/auto-capture.js` | Több egymást követő stabil képkocka után egyszeri automatikus rögzítési kapu | Új |
+| `tests/auto-capture.test.js` | Stabil képkocka-küszöb, reset és egyszeri aktiválás tesztjei | Új |
