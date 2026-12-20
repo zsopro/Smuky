@@ -62,6 +62,7 @@ footer{max-width:1220px;margin:26px auto;padding:0 24px 32px;color:#7f8eae;font-
 <footer>SMUKY CHARACTER LAB · A kameraképet nem küldjük szerverre. A kamera használatához HTTPS vagy localhost szükséges. A Three.js a 3D előnézethez CDN-ről töltődik be.</footer>
 <script type="module">
 import { getCaptureFrameDimensions } from './src/capture/frame-dimensions.js';
+import { getContainRect } from './src/capture/contain-rect.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { generateFaceVariants } from './src/character/face-variants.js';
@@ -132,10 +133,9 @@ function drawVisibleVideoFrame(target, maxWidth=0){
 function fitGuideToPreview(){
  const box=$('.camera-box'),rect=box.getBoundingClientRect();
  if(!canvas.width||!canvas.height||!rect.width||!rect.height)return;
- const scale=Math.min(rect.width/canvas.width,rect.height/canvas.height);
- const width=canvas.width*scale,height=canvas.height*scale;
- guide.style.left=((rect.width-width)/2)+'px';guide.style.top=((rect.height-height)/2)+'px';
- guide.style.width=width+'px';guide.style.height=height+'px';
+ const bounds=getContainRect(rect.width,rect.height,canvas.width,canvas.height);
+ guide.style.left=bounds.left+'px';guide.style.top=bounds.top+'px';
+ guide.style.width=bounds.width+'px';guide.style.height=bounds.height+'px';
 }
 function analyzeLiveFrame(){
  if(!stream||video.readyState<2||!video.videoWidth||!video.videoHeight)return;
