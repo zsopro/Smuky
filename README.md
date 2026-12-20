@@ -58,3 +58,7 @@ Részletek: [Zöldsziget fejlesztési terv](docs/GREEN_ISLE_WORLD.md).
 
 ## Zöldsziget – élővilág és bejárható épületek
 A Zöldsziget következő fejlesztési köre nagyobb, kétszintes, bejárható házakat, lépcsőket, nyitott ablakokon át történő kiugrást, kanyargó animált folyót, gyaloghidat, sűrűbb erdőt és automatikusan mozgó szarvasokat, nyulakat, madarakat és pillangókat ad a világhoz. A részletes állapot és az ismert korlátozások a [Zöldsziget dokumentációban](docs/GREEN_ISLE_WORLD.md) találhatók.
+
+
+## Zöldsziget – természetes utak és mozgás
+A világban a homokos erdei ösvények és a település köves-kavicsos útburkolata külön textúrájú, a domborzatra simuló felület. A településen földszintes búvóházak és néhány emeletes épület váltakozik; az erdőben kidőlt fatörzsek is akadályozzák a haladást. Gyors futáskor a homokos ösvényen rövid porfelhő keletkezik. A karakter gyorsulása, fordulása, a madarak repülése és a lombkoronák mozgása finomított.
