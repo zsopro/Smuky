@@ -128,8 +128,10 @@ function buildHouse(x,z,scale=1,style='cottage'){
  platforms.push({x,z,shape:'box',halfWidth:(w-.45*scale)/2,halfDepth:(d-.45*scale)/2,top:floorTop,mesh:floor});
  const wallY=base+h/2;
  // Front wall: a real doorway and two open windows, with no invisible wall across them.
- addWall(x-w*.37,wallY,z+d/2,w*.26,h,d===0?0:t,wallMat);
- addWall(x+w*.37,wallY,z+d/2,w*.26,h,t,wallMat);
+ for(const side of [-1,1]){
+  addWall(x+side*w*.15,wallY,z+d/2,w*.1,h,t,wallMat);
+  addWall(x+side*w*.46,wallY,z+d/2,w*.08,h,t,wallMat);
+ }
  addWall(x,base+h-.18*scale,z+d/2,w*.22,.36*scale,t,wallMat);
  for(const side of [-1,1]){
   const wx=x+side*w*.29;
@@ -170,8 +172,10 @@ function buildHouse(x,z,scale=1,style='cottage'){
  }
  // Second-storey outer walls repeat the door/window pattern; window gaps allow a jump outside.
  const upperWallY=base+3.18*scale+h/2;
- addWall(x-w*.37,upperWallY,z+d/2,w*.26,h,t,wallMat);
- addWall(x+w*.37,upperWallY,z+d/2,w*.26,h,t,wallMat);
+ for(const side of [-1,1]){
+  addWall(x+side*w*.15,upperWallY,z+d/2,w*.1,h,t,wallMat);
+  addWall(x+side*w*.46,upperWallY,z+d/2,w*.08,h,t,wallMat);
+ }
  addWall(x,base+3.18*scale+h-.18*scale,z+d/2,w*.22,.36*scale,t,wallMat);
  for(const side of [-1,1]){
   const wx=x+side*w*.29;
