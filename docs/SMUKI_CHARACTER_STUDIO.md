@@ -55,3 +55,24 @@ A következő prototípus egy kúpos, enyhén görbülő, folyamatos füstgerinc
 - A gerinc a füstcsoport része, ezért együtt forog és mozog a karakter saját füstprofiljával.
 
 Ez továbbra is stilizált, nem fizikai fluid szimuláció. A végleges vizuális elfogadáshoz WebGL böngészős ellenőrzés és valós Android eszközös FPS-mérés szükséges.
+
+
+## Dúsabb füst, láthatóság és tehetetlenség
+
+A következő iterációban a látványosabb füst érdekében a fő gomolyagok száma 19-ről 27-re, a különálló, elnyúló füstcsóvák száma 5-ről 11-re nőtt. A csóvák eltérő fázissal, mérettel és oldalirányú kitéréssel mozognak, hogy ne egyenletes sorban jelenjenek meg.
+
+A `smokeVisibility` paraméter a shaderes rétegek láthatóságát szabályozza. A nagyobb érték nem egyszerűen minden réteget teljesen átlátszatlanná tesz: a zajos felületi sűrűség és az egyes rétegek külön opacitása megmarad.
+
+A füst tehetetlensége a karakter lassú oldalirányú sodródásából és fordulásából származtatott sebesség alapján jelenik meg:
+- a test irányváltásakor a füst ellenkező irányba késik;
+- a füstgerinc és a csóvák együtt követik a késleltetést;
+- a mozgás hangulatfüggő füstsebességgel kombinálódik.
+
+### Mértékek és ellenőrzés
+- 27 fő füstgomolyag.
+- 11 kisebb füstcsóva.
+- 1 folyamatos füstgerinc.
+- Inerciaparaméter: 0,16.
+- A renderkeret továbbra is konfigurálható, de a mobil GPU-terhelést valós készüléken kell mérni.
+
+A füst láthatóságának növelése szándékos vizuális irány, nem „láthatatlanná tétel”. A végleges értéket a karakterstúdióban, világos és sötét háttéren is ellenőrizni kell.
