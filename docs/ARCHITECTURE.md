@@ -35,3 +35,6 @@ Egyetlen 2D fotóból a rejtett oldalak és valódi mélységek nem mérhetők k
 - A bizonytalan mérésekhez kézi ellenőrzés szükséges.
 - Minden geometriai jelölt reprodukálható bemeneti paraméterek mellett.
 - Minden új modulhoz unit és integrációs teszt tartozik.
+
+## Capture Guidance – C02 továbbfejlesztés
+A `face-landmarks.js` a bőrszín-szegmentált arcterületből a szem-, szemöldök-, orr- és szájkörnyéki kontrasztos régiók arányát és normalizált súlypontját is visszaadja. A `capture-guidance.js` ezt nézetenkénti, konzervatív visszajelzéssé alakítja: frontális nézetnél középre igazítást, méretet, két szemkörnyéket és szájkörnyéket ellenőriz; bal/jobb nézetnél a szemkörnyéki aszimmetriát csak tájékoztató jelként használja. A fel/le billentést ez a 2D heurisztika nem hagyja automatikusan jóvá, mert nem tudja megbízhatóan elválasztani a kamera dőlésétől és mimikától.
