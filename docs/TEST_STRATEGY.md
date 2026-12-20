@@ -51,3 +51,5 @@ Futtatás: `npm test`.
 - A fotó kizárólag landmark-bemenet; a generált mesh anyagaiban/UV-jában nem jelenhet meg fotótextúra.
 
 - Geometriai regresszió: a szemkülső pontok módosítása változtassa a szemszélességet; a két szem magasságkülönbsége változtassa a szemvonal dőlését; a szemöldökpontok eltérése változtassa az aszimmetriát.
+
+- Orr- és szájgeometriai regresszió: az orrcsúcs és orrszárnyak módosítása változtassa az orrnyereg-/kiemelkedés-paramétereket; a szájközép elmozdítása változtassa a mosolyívet; a renderelt modellen legyen külön orrnyereg, orrcsúcs és görbített szájvonal.
