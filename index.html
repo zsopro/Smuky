@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smuky · Karakterlabor</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#131b31;--line:#283553;--muted:#9aa8c7;--cyan:#5de1d0;--violet:#9d8cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0%,#25305b 0,transparent 42%),var(--bg);color:#f4f6ff;font:15px/1.5 Inter,system-ui,sans-serif}
+header{max-width:1180px;margin:auto;padding:26px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff12}
+.brand{font-weight:850;font-size:23px;letter-spacing:.04em}.brand span{color:var(--cyan)}header small{color:var(--muted)}
+main{max-width:1180px;margin:34px auto;padding:0 24px}.intro{max-width:760px;margin-bottom:26px}.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:800}h1{font-size:clamp(30px,5vw,48px);line-height:1.06;margin:10px 0 14px}p{color:var(--muted)}
+.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px}.panel{background:linear-gradient(145deg,#17213b,#11182b);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 50px #0003}.panel h2{font-size:17px;margin:0 0 14px}
+.drop{border:1px dashed #62729a;border-radius:14px;padding:20px;text-align:center;background:#0b1225;cursor:pointer}.drop:hover{border-color:var(--cyan)}.drop input{display:none}.drop strong{display:block;margin:8px 0}.drop span{font-size:12px;color:var(--muted)}
+.preview-photo{width:100%;height:130px;object-fit:cover;border-radius:12px;margin-top:12px;display:none}
+.field{display:block;margin:18px 0 7px;font-size:13px;color:#cbd5ef}.swatches{display:flex;gap:9px}.swatch{width:30px;height:30px;border-radius:50%;border:2px solid #ffffff55;cursor:pointer}.swatch[aria-pressed=true]{outline:2px solid var(--cyan);outline-offset:3px}
+button{border:0;border-radius:12px;padding:13px 16px;font-weight:750;cursor:pointer}.primary{width:100%;margin-top:22px;color:#07141a;background:linear-gradient(100deg,var(--cyan),#a1f3df)}button:disabled{opacity:.4;cursor:not-allowed}
+.stage{padding:0;overflow:hidden;min-height:570px;position:relative;background:radial-gradient(ellipse at 50% 42%,#34436e 0,#1a2543 38%,#10182b 75%)}#scene{position:absolute;inset:0;width:100%;height:100%;display:block}.stage-label{position:absolute;top:20px;left:22px;z-index:2}.stage-label strong{display:block}.stage-label small{color:#aab8d7}.hint{position:absolute;bottom:18px;left:20px;right:20px;text-align:center;color:#aab8d7;font-size:12px;pointer-events:none}
+.status{margin-top:14px;padding:12px;border-radius:10px;background:#0b1225;color:#aebcda;font-size:12px}.status.ok{color:#8cebd9}.notice{margin-top:18px;border-left:3px solid #f0bf68;padding:10px 13px;background:#2b2419;color:#e8d8b8;font-size:12px;border-radius:0 8px 8px 0}
+footer{max-width:1180px;margin:26px auto;padding:0 24px 32px;color:#7f8eae;font-size:12px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.stage{min-height:480px}header{padding:18px}.layout .panel:first-child{order:1}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header><div class="brand">SMU<span>KY</span> <small> / CHARACTER LAB</small></div><small>EARLY DEMO · S00</small></header>
+<main>
+<section class="intro"><div class="eyebrow">Személyes karakterlabor</div><h1>Egy arc. Egy új<br>3D karakter.</h1><p>Tölts fel egy arcképet, és nézd meg, hogyan jelenik meg egy egységes, játékos testarányú 3D figurán. A nézet egérrel vagy érintéssel forgatható.</p></section>
+<div class="layout">
+<aside class="panel">
+<h2>Karakter beállítása</h2>
+<label class="drop" for="photo"><div style="font-size:28px">＋</div><strong>Arckép feltöltése</strong><span>JPG vagy PNG · a kép a böngészőben marad</span><input id="photo" type="file" accept="image/png,image/jpeg"></label>
+<img id="photoPreview" class="preview-photo" alt="Feltöltött fotó előnézete">
+<label class="field">Ruha színe</label><div class="swatches">
+<button class="swatch" style="background:#5b78d6" data-color="#5b78d6" aria-label="Kék" aria-pressed="true"></button>
+<button class="swatch" style="background:#8c62c8" data-color="#8c62c8" aria-label="Lila" aria-pressed="false"></button>
+<button class="swatch" style="background:#2b9b83" data-color="#2b9b83" aria-label="Türkiz" aria-pressed="false"></button>
+<button class="swatch" style="background:#d17a54" data-color="#d17a54" aria-label="Narancs" aria-pressed="false"></button>
+<button class="swatch" style="background:#d5b95f" data-color="#d5b95f" aria-label="Arany" aria-pressed="false"></button>
+</div>
+<button id="generate" class="primary" disabled>3D előnézet elkészítése</button>
+<div id="status" class="status">Válassz ki egy arcképet a kezdéshez.</div>
+<div class="notice"><b>Prototípus-korlát:</b> ez a változat a fotót textúraként illeszti egy egyszerű 3D fejre. Még nem készít AI-val új, térbeli arcot, és nem exportál valódi karaktermodellt.</div>
+</aside>
+<section class="panel stage"><div class="stage-label"><strong>Karakter előnézet</strong><small>3D nézet · húzd az egérrel a forgatáshoz</small></div><canvas id="scene"></canvas><div class="hint" id="hint">A karakter itt fog megjelenni, miután feltöltötted a fotót.</div></section>
+</div>
+</main>
+<footer>SMUKY CHARACTER LAB · A feltöltött fotót ez az oldal nem küldi szerverre. A 3D megjelenítéshez Three.js töltődik be CDN-ről.</footer>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const canvas=document.querySelector('#scene'), stage=canvas.parentElement;
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0x000000,0);
+const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,1.1,7.4);
+const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.target.set(0,1.25,0);controls.minDistance=4;controls.maxDistance=10;controls.maxPolarAngle=Math.PI*.85;
+scene.add(new THREE.HemisphereLight(0xc9e1ff,0x29304d,2));
+const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(3,5,5);scene.add(key);
+const rim=new THREE.DirectionalLight(0x6a8cff,2);rim.position.set(-4,3,-3);scene.add(rim);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(2.2,64),new THREE.MeshStandardMaterial({color:0x263557,roughness:.9}));ground.rotation.x=-Math.PI/2;ground.position.y=-.02;scene.add(ground);
+const grid=new THREE.GridHelper(8,24,0x52638c,0x334363);grid.position.y=-.01;scene.add(grid);
+const avatar=new THREE.Group();scene.add(avatar);
+const mat=(color,rough=.72)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+function ellipsoid(parent,color,pos,scale){const m=new THREE.Mesh(new THREE.SphereGeometry(1,40,32),mat(color));m.position.set(...pos);m.scale.set(...scale);parent.add(m);return m}
+const body=ellipsoid(avatar,0x5b78d6,[0,.9,0],[.67,.82,.39]);
+ellipsoid(avatar,0xf0c9a9,[0,1.88,0],[.53,.65,.48]);
+ellipsoid(avatar,0x433047,[0,2.29,-.04],[.54,.38,.48]);
+ellipsoid(avatar,0x433047,[-.48,1.95,0],[.12,.34,.15]);ellipsoid(avatar,0x433047,[.48,1.95,0],[.12,.34,.15]);
+const eyeMat=mat(0x222033,.3);ellipsoid(avatar,0x222033,[-.19,1.96,.435],[.045,.06,.025]);ellipsoid(avatar,0x222033,[.19,1.96,.435],[.045,.06,.025]);
+const smile=new THREE.Mesh(new THREE.TorusGeometry(.11,.018,8,24,Math.PI),mat(0x9b5555));smile.position.set(0,1.78,.47);smile.rotation.z=Math.PI;avatar.add(smile);
+const armL=ellipsoid(avatar,0x5b78d6,[-.77,.98,0],[.2,.57,.22]);armL.rotation.z=-.2;
+const armR=ellipsoid(avatar,0x5b78d6,[.77,.98,0],[.2,.57,.22]);armR.rotation.z=.2;
+ellipsoid(avatar,0xf0c9a9,[-.8,.42,.02],[.18,.18,.18]);ellipsoid(avatar,0xf0c9a9,[.8,.42,.02],[.18,.18,.18]);
+ellipsoid(avatar,0x303954,[-.28,.13,0],[.24,.42,.25]);ellipsoid(avatar,0x303954,[.28,.13,0],[.24,.42,.25]);
+const shirt=body.material;
+document.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.swatch').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');shirt.color.set(b.dataset.color)}));
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(stage);resize();
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+const photo=document.querySelector('#photo'),button=document.querySelector('#generate'),preview=document.querySelector('#photoPreview'),status=document.querySelector('#status'),hint=document.querySelector('#hint');
+let currentUrl=null,faceMesh=null;
+photo.addEventListener('change',()=>{const file=photo.files?.[0];if(!file)return;if(!['image/jpeg','image/png'].includes(file.type)){status.textContent='Nem támogatott fájl. JPG vagy PNG képet válassz.';button.disabled=true;return}if(file.size>12*1024*1024){status.textContent='A kép túl nagy. A maximum 12 MB.';button.disabled=true;return}if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=URL.createObjectURL(file);preview.src=currentUrl;preview.style.display='block';button.disabled=false;status.textContent='A kép betöltődött helyben. Készítheted az előnézetet.';});
+button.addEventListener('click',()=>{if(!currentUrl)return;const image=new Image();image.onload=()=>{const c=document.createElement('canvas');c.width=512;c.height=512;const ctx=c.getContext('2d');const side=Math.min(image.width,image.height),sx=(image.width-side)/2,sy=(image.height-side)/2;ctx.drawImage(image,sx,sy,side,side,0,0,512,512);const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;texture.needsUpdate=true;
+if(faceMesh){avatar.remove(faceMesh);faceMesh.geometry.dispose();faceMesh.material.dispose()}
+const geometry=new THREE.SphereGeometry(1,64,48);const material=new THREE.MeshStandardMaterial({map:texture,roughness:.8});faceMesh=new THREE.Mesh(geometry,material);faceMesh.position.set(0,1.88,.18);faceMesh.scale.set(.49,.61,.43);avatar.add(faceMesh);hint.textContent='Előnézet kész · forgatás: húzás · nagyítás: görgetés / kétujjas mozdulat';status.textContent='Elkészült a helyi 3D előnézet. A kép nem került feltöltésre.';status.classList.add('ok');};image.src=currentUrl;});
+</script>
+</body></html>
