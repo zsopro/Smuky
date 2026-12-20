@@ -314,8 +314,8 @@ $('#symmetry').addEventListener('click',()=>{
 });
 $('#generate').addEventListener('click',()=>{
  try{
-  const sideProfile=readSideProfile();
-  const fused=fuseMultiViewFace(landmarks,{leftProfile:sideProfile});
+  if(!validateProfileEdits())throw new Error('Előbb igazítsd a bal és jobb oldalnézeti mérési pontokat.');
+  const fused=fuseMultiViewFace(landmarks,{leftProfile:profilePoints.left,rightProfile:profilePoints.right});
   const fusedParameters=createFusedGeometryParameters(fused);
   const variants=generateFaceVariants(landmarks,1).map(variant=>({
    ...variant,
