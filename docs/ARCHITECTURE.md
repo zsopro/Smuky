@@ -13,7 +13,7 @@ A Smuky karaktergeneráló motorja nem használ AI/ML-alapú arcfelismerést vag
 - **Rendering Adapter:** Three.js-alapú megjelenítés.
 - **Persistence / Game Adapter:** későbbi helyi mentés és a játéktól független karakter API.
 
-## Adatfolyam
+## Egységes kamerakivágás\nA kamera előnézete `object-fit: cover` módban jelenik meg. A `getCoverCrop` ugyanazt a forrásképkivágást számolja ki az előnézeti doboz méretéből, amelyet a rögzített fotó és az élő képelemzés is használ. A szelfi tükrözése a kivágás után, mindkét útvonalon azonosan történik. Így a vezető ovális, a vizsgált képkocka és a landmark-szerkesztő fotója azonos képtartalomra és koordinátarendszerre épül.\n\n## Adatfolyam
 1. A felhasználó explicit gombnyomással kameraengedélyt kér.
 2. Szelfi módban elindul a kamera; váltható a másik elérhető kamera.
 3. A felület öt nézetet kér: front, bal, jobb, enyhén fel és le.
