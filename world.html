@@ -370,8 +370,8 @@ function move(dt){
  const keyForward=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown')),keySide=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),forward=THREE.MathUtils.clamp(keyForward-stickInput.y,-1,1),side=THREE.MathUtils.clamp(keySide+stickInput.x,-1,1),len=Math.hypot(forward,side)||1,speed=keys.has('shift')?8.3:5.1;
  const targetX=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed/len,targetZ=(Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed/len,blend=1-Math.exp(-dt*10);
  moveVX+=(targetX-moveVX)*blend;moveVZ+=(targetZ-moveVZ)*blend;
- const dx=moveVX*dt,dz=moveVZ*dt,nextX=avatar.position.x+dx,nextZ=avatar.position.z+dz;
- if(!blocked(nextX,nextZ,avatar.position.y)){avatar.position.x=nextX;avatar.position.z=nextZ;}else{moveVX*=.22;moveVZ*=.22;}
+ const dx=moveVX*dt,dz=moveVZ*dt,travel=Math.max(Math.abs(dx),Math.abs(dz)),steps=Math.max(1,Math.ceil(travel/.2)),stepX=dx/steps,stepZ=dz/steps;
+ for(let i=0;i<steps;i++){const tryX=avatar.position.x+stepX;if(!blocked(tryX,avatar.position.z,avatar.position.y))avatar.position.x=tryX;else moveVX=0;const tryZ=avatar.position.z+stepZ;if(!blocked(avatar.position.x,tryZ,avatar.position.y))avatar.position.z=tryZ;else moveVZ=0;}
  const x=avatar.position.x,z=avatar.position.z,ground=groundAt(x,z),actualSpeed=Math.hypot(moveVX,moveVZ),running=keys.has('shift')&&actualSpeed>6.2;
  if((keys.has('space')||keys.has(' '))&&onGround){vy=8.5;onGround=false;}
  const previous=avatar.position.y;vy-=19*dt;const next=previous+vy*dt;
