@@ -131,3 +131,30 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - Belépéskor nagyobb, úszás közben időszakos kisebb vízfröccsenés-részecskék jelennek meg.
 - Rövid szintetizált csobbanáshang szólal meg; az AudioContext csak felhasználói érintés vagy billentyűzetes interakció után jön létre.
 - Az úszó mozgás, a fröccsenés-részecskék és a hang regressziós ellenőrzést kapott. A sodrás, mélységváltozás és parton kimászás további iteráció tárgya.
+
+
+## Karakter, épület és gyűjthető tárgyak – hibajavítás
+- A világdemóban az arc/haj geometriát kizárólag a `createFaceModel` állítja elő; a külön, második hajsapka megszűnt.
+- A játékos egységesen 0,78-as méretskálát kap, így könnyebben fér be a házakba és az ajtónyílásokon.
+- A fő fogadóház falai közös alapmagasságból épülnek, az emeleti födém és falak azonos alaprajzhoz igazodnak; a tető két egymásba futó nyeregtető-síkból és gerincből áll.
+- A fénygömbök felvétele a teljes, kisebb karaktert körülvevő 3D ütközési tartományt használja, ezért a fejjel történő érintkezés is érvényes.
+- A folyó hálójának normálvektorai nem számolódnak újra minden képkockában; a vízfelület vertex-animációja megmarad, de csökken a CPU-terhelés.
+- Automatizált regressziós ellenőrzés védi az egyszeres hajgenerálást, a játékos méretét, az épületillesztést, a teljes karakteres felvételt és a folyóanimáció optimalizálását.
+
+
+## Nagyobb világ, tesztkarakter és vízi interakciók
+- A pálya alapértelmezett karaktere Bubi, az öt tesztelt Smuki közül; az admin beállításból Bubi, Lili, Ferkó, Zola és Galaxis közül választható.
+- A víz sekély peremzónája gázolható, a mélyebb részen úszás indul. A folyó középvonalának érintője enyhe sodrást ad, tóban nincs folyósodrás.
+- Úszás közben a SPACE rövid kiemelkedést és csobbanást vált ki; a vízbe lépés és a haladás fröccsenései megmaradnak.
+- A Zöldsziget bejárható területe megnőtt, új erdős perem, sziklás gerinc és vízeséses kis medence került bele.
+- Négy piros, lefelé mutató nyíl jelöli a későbbi búvóhely-jelölteket. Az admin oldalon egyetlen kapcsolóval elrejthetők/megjeleníthetők.
+- A beállítások a böngésző helyi tárhelyén maradnak; ez fejlesztői admin, nem hitelesített, éles jogosultságkezelő felület.
+
+
+## Fejlesztői búvóhelyrendszer és világadmin
+- Négy kijelölt helyen fizikai, bejárható búvóház/menedék épül.
+- A játékos az E billentyűvel a közeli, adminban engedélyezett búvóhelyre léphet; ismét E-vel előbújik.
+- Elrejtőzés alatt a karakter láthatatlanná válik és az állatok nem reagálnak a játékos jelenlétére.
+- A fejlesztői admin minden búvóhely használhatóságát külön kapcsolja, és globálisan a piros helyjelölőket is elrejtheti.
+- A beállítások böngészőnkénti localStorage-ban élnek, nem szerveroldali admin jogosultságok.
+- Javítva a vízi úszás animáció állapotának megosztása: az animációs ciklus által olvasott swimming állapot most közös változó.
