@@ -8,7 +8,7 @@ class Group {
   add(child){this.children.push(child);}
 }
 class Mesh {
-  constructor(geometry,material){this.geometry=geometry;this.material=material;this.name="";this.position={x:0,y:0,z:0,set(x,y,z){this.x=x;this.y=y;this.z=z;}};this.scale={x:1,y:1,z:1,set(x,y,z){this.x=x;this.y=y;this.z=z;},};this.rotation={x:0,y:0,z:0};}
+  constructor(geometry,material){this.geometry=geometry;this.material=material;this.name="";this.userData={};this.position={x:0,y:0,z:0,set(x,y,z){this.x=x;this.y=y;this.z=z;}};this.scale={x:1,y:1,z:1,set(x,y,z){this.x=x;this.y=y;this.z=z;},};this.rotation={x:0,y:0,z:0};}
 }
 class Material { constructor(options){this.options=options;} }
 const THREE={Group,Mesh,MeshStandardMaterial:Material,CapsuleGeometry:Geometry,SphereGeometry:Geometry,CatmullRomCurve3:class{},Vector3:class{},TubeGeometry:Geometry};
