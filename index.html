@@ -65,6 +65,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { generateFaceVariants } from './src/character/face-variants.js';
 import { createFaceModel } from './src/character/face-mesh.js';\nimport { analyzeFaceRegion } from './src/image/face-landmarks.js';
+import { getCoverCrop } from './src/capture/cover-crop.js';
 import { createCaptureSession, recordCapture, getCaptureProgress, CAPTURE_STEPS } from './src/capture/capture-session.js';
 
 const $ = selector => document.querySelector(selector);
@@ -105,12 +106,42 @@ async function startCamera(){
   cameraStatus.textContent=messages[error.name]||('A kamera nem indítható: '+error.message);cameraStatus.className='status warn';
  }
 }
+function getVisibleVideoCrop(){
+ const box=video.getBoundingClientRect();
+ return getCoverCrop(video.videoWidth,video.videoHeight,box.width,box.height);
+}
+function drawVisibleVideoFrame(target, maxWidth=0){
+ const crop=getVisibleVideoCrop();
+ const scale=maxWidth>0?Math.min(1,maxWidth/crop.sw):1;
+ const width=Math.max(1,Math.round(crop.sw*scale));
+ const height=Math.max(1,Math.round(crop.sh*scale));
+ target.width=width;target.height=height;
+ const ctx=target.getContext('2d',{willReadFrequently:true});
+ if(facingMode==='user'){ctx.translate(width,0);ctx.scale(-1,1);}
+ ctx.drawImage(video,crop.sx,crop.sy,crop.sw,crop.sh,0,0,width,height);
+ return target;
+}
+function analyzeLiveFrame(){
+ if(!stream||video.readyState<2||!video.videoWidth||!video.videoHeight)return;
+ try{
+  const probe=document.createElement('canvas');
+  drawVisibleVideoFrame(probe,240);
+  const result=analyzeFaceRegion(probe.getContext('2d',{willReadFrequently:true}).getImageData(0,0,probe.width,probe.height));
+  const badge=$('#visionBadge');
+  if(!result){liveCues=null;badge.textContent='Nem találtam egyértelmű arcterületet a látható képkivágásban. Igazítsd az arcod a keretbe.';badge.className='vision-badge';return;}
+  liveCues=result.cues;
+  const centered=Math.abs(result.center.x-.5)<.14&&result.center.y>.22&&result.center.y<.78;
+  const eyes=result.cues.leftEye.candidate&&result.cues.rightEye.candidate;
+  const mouth=result.cues.mouth.candidate;
+  badge.className='vision-badge'+(result.quality==='usable'&&centered?' good':'');
+  badge.textContent=(result.quality==='usable'?'Arcterület látható':'Bizonytalan arcterület')+' · '+(centered?'középen':'igazítsd középre')+' · '+(eyes?'szemkörnyéki részlet észlelhető':'szemkörnyék nem egyértelmű')+' · '+(mouth?'szájkörnyéki részlet észlelhető':'szájkörnyék nem egyértelmű')+'.';
+ }catch(error){$('#visionBadge').textContent='A látható képkivágás elemzése most nem értékelhető.';}
+}
 function captureCurrent(){
  if(!stream||video.readyState<2)return;
  const step=CAPTURE_STEPS[activeStepIndex];
  const w=video.videoWidth,h=video.videoHeight;if(!w||!h)return;
- canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d',{willReadFrequently:false});
- if(facingMode==='user'){ctx.translate(w,0);ctx.scale(-1,1);}ctx.drawImage(video,0,0,w,h);
+ drawVisibleVideoFrame(canvas);
  const url=canvas.toDataURL('image/jpeg',.92);
  session=recordCapture(session,step.id,url,true);
  if(step.id==='front'){frontImage=url;}
