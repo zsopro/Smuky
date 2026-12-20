@@ -19,7 +19,7 @@ export function isInsidePlatformFootprint(x,z,p){
   if(!p||!finite([x,z,p.x,p.z])) return false;
   const dx=x-p.x,dz=z-p.z;
   if(p.shape==="box") return Math.abs(dx)<=p.halfWidth && Math.abs(dz)<=p.halfDepth;
-  if(p.shape==="log") return Math.abs(dx)<=p.halfLength && Math.abs(dz)<=p.radius;
+  if(p.shape==="log"){const along=Math.max(-p.halfLength,Math.min(p.halfLength,dx));return Math.hypot(dx-along,dz)<=p.radius;}
   return Math.hypot(dx,dz)<=p.radius;
 }
 /** Highest surface crossed while descending. Platform tops are tested against their rendered footprint. */
