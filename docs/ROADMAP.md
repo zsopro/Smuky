@@ -70,3 +70,16 @@ A zöld felvételi státusz jelenleg a nézet kézi rögzítését és felhaszn�
 - [ ] Böngészős, mobilos és teljesítményteszt.
 
 A játékvilág fejlesztése a karaktergenerátor mellett, külön modulban fut; a két rész később közös karakter-adatmodellen keresztül kapcsolódik.
+
+## C03 – Geometriai rekonstrukció és finomhangolás (frissítés)
+- [x] Enyhe, kézzel állítható kétoldali arcpont-szimmetria és hiányzó ellenoldali pont tükrözött becslése.
+- [ ] Többnézetes illesztés és az oldalnézetből származó mélységbecslés.
+- [ ] Négy geometriai változat részletes vizuális kalibrálása.
+- [ ] Kiválasztás utáni paraméteres finomhangolás és újragenerálás.
+
+## C04 – Teljes karakter (frissítés)
+- [x] Első füstlény-test prototípus: rövid felsőtest, kezek, láb nélküli, animálható füstfarok.
+- [x] Füstlény-test megjelenítése a négy karakterjelölt előnézetében.
+- [x] Füstlény placeholder használata a Zöldsziget játékosánál.
+- [ ] A fej- és testarányok, haj, bőr, ruha és füst megjelenésének közös paraméterezése.
+- [ ] Karakteranimáció, színcsoportok, mentés és GLB export.
