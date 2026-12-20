@@ -58,3 +58,12 @@ A zöld felvételi státusz jelenleg a nézet kézi rögzítését és felhaszn�
 
 - [x] Nézetenkénti, konzervatív élő útmutatás középre igazításra, arcméretre, szem- és szájkörnyéki kontrasztokra.
 - [ ] Megbízható yaw/pitch becslés változó fényben és több bőrtónuson; a mostani heurisztika csak javaslat, nem pontos fejpozíció-mérés.
+
+
+## C02.2 – Arcpont-kezdőbecslés
+- [x] A 16 kezdő arcpont az észlelt arcterület normalizált koordinátáiból indul, nem a teljes képkockára rögzített sablonból.
+- [x] A szemkörnyéki sötét kontrasztjelzések csak konzervatív, arc-dobozon belüli feltétellel módosítják a szemközeli kezdőpontokat.
+- [ ] Valós fotókon, eltérő fényviszonyok és bőrtónusok mellett végzett kalibráció.
+- [ ] Orr, száj, szemöldök és áll anatómiai pontjainak további klasszikus CV-alapú finomítása.
+
+A javaslatok továbbra is kézzel ellenőrizendő kezdőpontok; a modul nem állít megbízható automatikus landmark-felismerést.
