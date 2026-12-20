@@ -73,3 +73,16 @@ test("Zöldsziget character is built once, house shell is aligned, pickup covers
  assert.ok(!html.includes("riverGeo.computeVertexNormals()"));
  assert.equal((html.match(/buildHouse\(15,0,1\.05,'inn'\)/g)||[]).length,1);
 });
+
+test("Zöldsziget loads a tested Smuki cast member and exposes water interaction and admin hideout controls",()=>{
+ const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
+ assert.ok(html.includes("createSmuki(THREE,activeSmukiId)"));
+ assert.ok(html.includes("SMUKI_CAST.some(c=>c.id===worldSettings.characterId)"));
+ assert.ok(html.includes("flowX:riverTangent.x/len"));
+ assert.ok(html.includes("swimKick"));
+ assert.ok(html.includes("water.depth>.28"));
+ assert.ok(html.includes("hideoutCandidates"));
+ assert.ok(html.includes("showHideoutMarkers!==false"));
+ assert.ok(html.includes("Math.hypot(avatar.position.x,avatar.position.z)>65"));
+ assert.ok(html.includes("PlaneGeometry(132,132,180,180)"));
+});
