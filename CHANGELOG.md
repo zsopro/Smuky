@@ -51,3 +51,10 @@
 - A karakterlabor négy jelöltje a korábban elfogadott füstös alsótestű Smuky-testet használja hagyományos lábak helyett.
 - A jelöltek eltérő bőr-, haj-, ruha- és füstszín-palettát kapnak.
 - A fotó továbbra sem kerül textúraként a 3D karakterre.
+
+## 2026-12-20 – Landmark-javaslatok képi cue-integrációja
+- A szem-, szemöldök-, orr- és szájkörnyéki képi jelöltek már ténylegesen befolyásolják a kezdő arcpontokat.
+- A két szem becslése szimmetria-priorral egészül ki; a zajos jelöltek súlyozottan, korlátozott mértékben módosítják a sablonpozíciókat.
+- Diagnosztikai mező mutatja, mely képi jelöltek kerültek felhasználásra.
+- Új regressziós teszt ellenőrzi a szem- és szájképi jelöltek felhasználását.
+- A módszer továbbra is klasszikus, helyi képfeldolgozás; nem ML és nem pontos anatómiai detektor.
