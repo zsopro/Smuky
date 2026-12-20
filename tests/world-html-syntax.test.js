@@ -61,3 +61,15 @@ test("Green Isle water supports swimming, splashes and gesture-gated sound",()=>
  const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
  for(const feature of ["function waterInfo(x,z)","function emitWaterSplash","function updateWaterSplashes","function enableWaterAudio","function playWaterSound","speed=(keys.has('shift')?8.3:5.1)*(swimming?.62:1)","if(swimming){const swimBase=water.surface-1.05","wasSwimming=false","updateWaterSplashes(dt)"])assert.ok(html.includes(feature),`water feature missing: ${feature}`);
 });
+
+
+test("Zöldsziget character is built once, house shell is aligned, pickup covers head and river normals are not rebuilt per frame",()=>{
+ const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
+ assert.ok(html.includes("avatar.scale.setScalar(.78)"));
+ assert.ok(!html.includes("const hairCap="),"face-mesh owns the only hair geometry");
+ assert.ok(html.includes("Math.hypot(mesh.position.x-avatar.position.x,mesh.position.y-(avatar.position.y+1.22),mesh.position.z-avatar.position.z)<1.62"));
+ assert.ok(html.includes("const upperBase=base+3.18*scale"));
+ assert.ok(html.includes("panel.rotation.z=side*.43"));
+ assert.ok(!html.includes("riverGeo.computeVertexNormals()"));
+ assert.equal((html.match(/buildHouse\(15,0,1\.05,'inn'\)/g)||[]).length,1);
+});
