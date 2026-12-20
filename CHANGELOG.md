@@ -1,4 +1,4 @@
-# Változásnapló
+# Változásnapló\n\n## 0.5.0 – Helyi klasszikus arcterület-javaslat\n- Új, ML-mentes YCbCr bőrszín-szegmentálás és összefüggő arcterület-keresés.\n- Alacsony felbontású élő kameraképen középre igazítási visszajelzés.\n- Kontrasztos szem-/szájkörnyéki jelöltek heurisztikus jelzése.\n- Új tesztek hibás, üres és szintetikus portré bemenetekre.\n- A jelzések nem biometrikus landmarkok; a kézi korrekció és felhasználói megerősítés megmarad.\n
 
 ## 0.4.0 – Vezetett szelfifotózás és karakterjelöltek
 - A régi fotótextúrás demo helyére vezetett kamerás karakterlabor került.
