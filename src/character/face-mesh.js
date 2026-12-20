@@ -43,7 +43,7 @@ export function createFaceModel(THREE,p,materials={},segments=56){
  const w=.72*p.faceWidth,h=1.05*p.faceHeight;
  const head=new THREE.Mesh(createFaceGeometry(THREE,p,segments),skin);head.name="face-base";group.add(head);
  const eyeY=h*(.5-p.eyeLevel),eyeX=w*p.eyeSpacing*.5;
- const eyeW=clamp(w*.205,.105,.19),eyeH=clamp(h*.17,.105,.18),eyeZ=.49;
+ const eyeW=clamp(w*(p.eyeWidth??.205),.085,.22),eyeH=clamp(h*.17,.105,.18),eyeZ=.49;
  // A dark, softly rounded hair cap and rear volume give the face a readable silhouette.
  addPart(THREE,group,new THREE.SphereGeometry(1,28,18),hair,[0,h*.39,-.035],[w*1.03,h*.24,.49]);
  addPart(THREE,group,new THREE.BoxGeometry(w*1.92,h*.16,.78),hair,[0,h*.34,.02]);
@@ -54,7 +54,8 @@ export function createFaceModel(THREE,p,materials={},segments=56){
  }
  for(const side of [-1,1]){
   const x=side*eyeX;
-  addPart(THREE,group,new THREE.SphereGeometry(1,20,16),eyeWhite,[x,eyeY,.495],[eyeW*.68,eyeH*.7,.075]);
+  const eyeTilt=(p.eyeTilt??0)*side;
+  addPart(THREE,group,new THREE.SphereGeometry(1,20,16),eyeWhite,[x,eyeY,.495],[eyeW*.68,eyeH*.7,.075],[0,0,eyeTilt]);
   addPart(THREE,group,new THREE.SphereGeometry(1,16,12),iris,[x+side*.012,eyeY-.005,.56],[.048,.052,.025]);
   addPart(THREE,group,new THREE.SphereGeometry(1,12,10),pupil,[x+side*.012,eyeY-.005,.58],[.024,.03,.015]);
   const browY=h*(.5-p.browLevel);
