@@ -8,7 +8,7 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83cbd2;font:14px/1.4 system-ui,sans-serif;overscroll-behavior:none}canvas{display:block;touch-action:none}#game{position:fixed;inset:0}
 #hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:14px}
 .top,.bottom{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.panel{background:var(--glass);border:1px solid var(--line);border-radius:15px;padding:10px 14px;color:#f5fff9;backdrop-filter:blur(12px);box-shadow:0 8px 30px #1234}.brand{font-weight:950;letter-spacing:.09em}.brand span{color:var(--mint)}.hint{color:#d1e8e4;font-size:11px;margin-top:3px}.counter{font-weight:900;font-size:18px;text-align:right}.bottom{align-items:end}.message{max-width:390px;color:#e5fff4;font-size:13px}.help{font-size:11px;color:#d4ebe4;text-align:right;max-width:225px}
-.touch-ui{display:none;pointer-events:none;align-items:end;justify-content:space-between;width:100%;gap:8px}.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,46px);gap:4px;pointer-events:auto}.touch-ui button{border:1px solid #ffffff65;background:#18384ddd;color:white;border-radius:13px;font-size:18px;font-weight:850;touch-action:none;user-select:none;-webkit-user-select:none}.pad button:nth-child(1){grid-column:2}.pad button:nth-child(2){grid-column:1;grid-row:2}.pad button:nth-child(3){grid-column:2;grid-row:2}.pad button:nth-child(4){grid-column:3;grid-row:2}.right-controls{display:flex;align-items:end;gap:7px;pointer-events:auto}.right-controls button{width:55px;height:55px;border-radius:50%}.right-controls .jump{width:66px;height:66px;background:#188c78}.right-controls .look{background:#465b9a}
+.touch-ui{display:none;pointer-events:none;align-items:end;justify-content:space-between;width:100%;gap:8px}.joystick{width:136px;height:136px;border:1px solid #ffffff70;border-radius:50%;background:#18384d88;position:relative;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 22px #ffffff18}.joystick:after{content:"";position:absolute;inset:30%;border:1px solid #ffffff35;border-radius:50%}.stick{position:absolute;width:58px;height:58px;left:39px;top:39px;border-radius:50%;background:#b7f4e5dd;border:2px solid #ffffffa0;box-shadow:0 3px 12px #10233388;pointer-events:none}.touch-ui button{border:1px solid #ffffff65;background:#18384ddd;color:white;border-radius:16px;font-size:16px;font-weight:850;touch-action:none;user-select:none;-webkit-user-select:none}.right-controls{display:flex;align-items:end;gap:7px;pointer-events:auto}.right-controls .jump{width:76px;height:76px;border-radius:50%;background:#188c78}.look-hint{font-size:10px;color:#eafff8;text-shadow:0 1px 3px #102333;text-align:center;max-width:100px}
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#8ed0d7,#d7e8c1);color:#163c43;font-weight:850;z-index:5}
 @media(max-width:720px){#hud{padding:9px}.touch-ui{display:flex}.help{display:none}.panel{padding:8px 10px}.message{max-width:42%;font-size:11px}.counter{font-size:15px}.hint{font-size:10px}.top .panel:first-child{max-width:68%}}
 </style>
@@ -17,7 +17,7 @@
 <div id="hud">
  <div class="top"><div class="panel"><div class="brand">SMUKY <span>/ ZÖLDSZIGET</span></div><div class="hint">Felfedezés · titkos ösvények · fénygömbök</div></div><div class="panel"><div class="counter" id="score">✦ 0 / 10</div><div class="hint">Fénygömbök</div></div></div>
  <div class="bottom"><div class="panel message" id="message">Indulj el a kezdőrét ösvényén! A magasabb helyekre ugrással juthatsz fel.</div>
- <div class="touch-ui"><div class="pad"><button data-key="w">▲</button><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div class="right-controls"><button class="look" id="lookLeft">↶</button><button class="jump" data-key="space">UGRÁS</button><button class="look" id="lookRight">↷</button></div></div>
+ <div class="touch-ui"><div class="joystick" id="joystick" aria-label="Mozgásvezérlő"><div class="stick" id="stick"></div></div><div class="right-controls"><div class="look-hint">Húzd a jobb oldalt a kamerához</div><button class="jump" data-key="space">UGRÁS</button></div></div>
  <div class="help">WASD / nyilak: mozgás · SPACE: ugrás<br>Egérhúzás / jobb oldali húzás: kamera · Görgő: zoom</div></div>
 </div>
 <script type="module">
@@ -41,6 +41,8 @@ function texture(kind,base,detail){
 }
 const makeMat=(color,kind,detail,rough=.9)=>new THREE.MeshStandardMaterial({color,map:texture(kind,color,detail),roughness:rough});
 const grass=makeMat('#78b96d','grass','#d2d88c'),pathMat=makeMat('#c5a16d','sand','#ead09a'),cobbleMat=makeMat('#777d7a','cobble','#c4c0ad'),wood=makeMat('#916044','bark','#d3a16d'),wood2=makeMat('#b77a4c','bark','#e5bc7b'),leaf=makeMat('#388b65','leaf','#91c878'),leaf2=makeMat('#68ae69','leaf','#c3df83'),stone=makeMat('#82999a','stone','#dce1ce'),cream=makeMat('#ffe6b5','plaster','#fff5dc'),roof=makeMat('#bd694c','roof','#e8a27a'),water=new THREE.MeshStandardMaterial({color:0x45b9c9,roughness:.22,metalness:.06});
+// Opaque, double-sided architectural surfaces prevent see-through exterior faces when viewed from unusual angles.
+[cream,roof,wood,wood2].forEach(material=>{material.side=THREE.DoubleSide;material.transparent=false;material.opacity=1;});
 function add(mesh,x,y,z){mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh;}
 function sphere(x,y,z,r,m,detail=1){return add(new THREE.Mesh(new THREE.IcosahedronGeometry(r,detail),m),x,y,z);}
 function cylinder(x,y,z,rt,rb,h,m,seg=12){return add(new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m),x,y,z);}
@@ -162,7 +164,7 @@ function addWall(x,y,z,sx,sy,sz,material,collide=true){
 }
 function buildHouse(x,z,scale=1,style='cottage'){
  const base=groundAt(x,z),w=8*scale,d=7*scale,h=2.8*scale,t=.28*scale;
- const wallMat=style==='inn'?makeMat('#f2d5a0','plaster','#fff0c8'):cream,glass=new THREE.MeshStandardMaterial({color:0x9ce8f0,transparent:true,opacity:.22,roughness:.18,metalness:.08});
+ const wallMat=style==='inn'?makeMat('#f2d5a0','plaster','#fff0c8'):cream,glass=new THREE.MeshStandardMaterial({color:0x8bcbd0,transparent:false,opacity:1,roughness:.3,metalness:.02,side:THREE.DoubleSide});
  const roofMat=style==='inn'?makeMat('#7652a0','roof','#b79bd0'):roof;
  const floorTop=base+.22*scale;
  const floor=box(x,base+.1*scale,z,w-.45*scale,.2*scale,d-.45*scale,wood2);
@@ -179,7 +181,7 @@ function buildHouse(x,z,scale=1,style='cottage'){
   addWall(wx,base+.42*scale,z+d/2,w*.2,.84*scale,t,wallMat,false);
   addWall(wx,base+2.42*scale,z+d/2,w*.2,.76*scale,t,wallMat,false);
   // Window frames and blue glass are visual only; the opening remains traversable.
-  box(wx,base+1.62*scale,z+d/2+.035*scale,1.22*scale,1.3*scale,.045*scale,glass);
+  box(wx,base+1.62*scale,z+d/2+.035*scale,1.58*scale,1.22*scale,.055*scale,glass);
   box(wx,base+1.62*scale,z+d/2+.07*scale,1.34*scale,.09*scale,.1*scale,wood);
   box(wx,base+1.62*scale,z+d/2+.07*scale,1.34*scale,.09*scale,.1*scale,wood);
   box(wx,base+1.62*scale,z+d/2+.07*scale,.09*scale,1.42*scale,.1*scale,wood);
@@ -191,14 +193,14 @@ function buildHouse(x,z,scale=1,style='cottage'){
  }
  addWall(x,base+.38*scale,z-d/2,w*.22,.76*scale,t,wallMat,false);
  addWall(x,base+2.55*scale,z-d/2,w*.22,.5*scale,t,wallMat,false);
- box(x,base+1.55*scale,z-d/2-.04*scale,1.55*scale,1.5*scale,.05*scale,glass);
+ box(x,base+1.55*scale,z-d/2-.04*scale,1.78*scale,1.3*scale,.06*scale,glass);
  // Side walls with a central window opening.
  for(const side of [-1,1]){
   addWall(x+side*w/2,wallY,z-d*.36,w===0?0:t,h,d*.28,wallMat);
   addWall(x+side*w/2,wallY,z+d*.36,t,h,d*.28,wallMat);
   addWall(x+side*w/2,base+.4*scale,z,t,.8*scale,d*.22,wallMat,false);
   addWall(x+side*w/2,base+2.48*scale,z,t,.64*scale,d*.22,wallMat,false);
-  box(x+side*(w/2+.035*scale),base+1.62*scale,z, .05*scale,1.25*scale,1.35*scale,glass);
+  box(x+side*(w/2+.035*scale),base+1.62*scale,z, .06*scale,1.22*scale,1.48*scale,glass);
  }
  // Upper floor, with a stairwell kept open at the back-left corner.
  const upperY=base+3.18*scale;
@@ -222,7 +224,7 @@ function buildHouse(x,z,scale=1,style='cottage'){
   const wx=x+side*w*.29;
   addWall(wx,base+3.6*scale,z+d/2,w*.2,.84*scale,t,wallMat,false);
   addWall(wx,base+5.6*scale,z+d/2,w*.2,.76*scale,t,wallMat,false);
-  box(wx,base+4.8*scale,z+d/2+.035*scale,1.22*scale,1.3*scale,.045*scale,glass);
+  box(wx,base+4.8*scale,z+d/2+.035*scale,1.58*scale,1.22*scale,.055*scale,glass);
  }
  // Side upper walls; the open central window is a deliberate escape route.
  for(const side of [-1,1]){
@@ -230,7 +232,7 @@ function buildHouse(x,z,scale=1,style='cottage'){
   addWall(x+side*w/2,upperWallY,z+d*.36,t,h,d*.28,wallMat);
   addWall(x+side*w/2,base+3.58*scale,z,t,.8*scale,d*.22,wallMat,false);
   addWall(x+side*w/2,base+5.55*scale,z,t,.7*scale,d*.22,wallMat,false);
-  box(x+side*(w/2+.04*scale),base+4.75*scale,z,.05*scale,1.3*scale,1.3*scale,glass);
+  box(x+side*(w/2+.04*scale),base+4.75*scale,z,.06*scale,1.25*scale,1.48*scale,glass);
  }
  const roofMesh=new THREE.Mesh(new THREE.ConeGeometry(w*.77,2.2*scale,4),roofMat);roofMesh.rotation.y=Math.PI/4;add(roofMesh,x,base+6.15*scale,z);
  // Porch, door leaf and lanterns make the entrance readable.
@@ -254,7 +256,6 @@ function buildHideout(x,z,scale=.82){
  const roofMesh=new THREE.Mesh(new THREE.ConeGeometry(w*.78,1.75*scale,4),roof);roofMesh.rotation.y=Math.PI/4;add(roofMesh,x,base+h+.85*scale,z);
  box(x,base+1.05*scale,z+d/2+.16*scale,1.05*scale,1.9*scale,.12*scale,wood);
 }
-buildHouse(15,0,1.05,'inn');
 buildHideout(29,8,.9);
 buildHideout(-5,-27,.82);
 // A broad, winding river ribbon with animated surface vertices.
@@ -319,11 +320,15 @@ avatar.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
 const spawn={x:0,z:17};avatar.position.set(spawn.x,groundAt(spawn.x,spawn.z),spawn.z);
 const keys=new Set();addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys.add(k);if(e.code==='Space'){keys.add('space');e.preventDefault();}});addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());if(e.code==='Space')keys.delete('space');});
 document.querySelectorAll('[data-key]').forEach(btn=>{const k=btn.dataset.key;btn.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k);btn.setPointerCapture(e.pointerId);});const up=()=>keys.delete(k);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',up);});
-let yaw=0,zoom=8,drag=null,vy=0,onGround=true,score=0,fallLock=0,moveVX=0,moveVZ=0,dustClock=0;const collected=new Set(),clock=new THREE.Clock();
-renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||e.clientX>innerWidth*.42)drag={x:e.clientX,y:e.clientY,id:e.pointerId};});addEventListener('pointerup',()=>drag=null);addEventListener('pointercancel',()=>drag=null);
-addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId){yaw-=(e.clientX-drag.x)*.0065;drag={x:e.clientX,y:e.clientY,id:e.pointerId};}});
+let yaw=0,pitch=.48,zoom=8,drag=null,vy=0,onGround=true,score=0,fallLock=0,moveVX=0,moveVZ=0,dustClock=0;const collected=new Set(),clock=new THREE.Clock(),stickInput={x:0,y:0};
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||e.clientX>innerWidth*.42){drag={x:e.clientX,y:e.clientY,id:e.pointerId};renderer.domElement.setPointerCapture?.(e.pointerId);}});addEventListener('pointerup',()=>drag=null);addEventListener('pointercancel',()=>drag=null);
+addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId){yaw-=(e.clientX-drag.x)*.0065;pitch=THREE.MathUtils.clamp(pitch+(e.clientY-drag.y)*.0055,-.12,1.12);drag={x:e.clientX,y:e.clientY,id:e.pointerId};}});
+const joystick=document.querySelector('#joystick'),stick=document.querySelector('#stick');let stickPointer=null;
+function updateStick(e){const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=43,len=Math.hypot(dx,dy),scale=len>max?max/len:1;stickInput.x=dx*scale/max;stickInput.y=-dy*scale/max;stick.style.transform='translate('+dx*scale+'px,'+dy*scale+'px)';}
+function releaseStick(){stickPointer=null;stickInput.x=0;stickInput.y=0;stick.style.transform='translate(0,0)';}
+joystick.addEventListener('pointerdown',e=>{e.preventDefault();stickPointer=e.pointerId;joystick.setPointerCapture(e.pointerId);updateStick(e);});joystick.addEventListener('pointermove',e=>{if(stickPointer===e.pointerId)updateStick(e);});joystick.addEventListener('pointerup',releaseStick);joystick.addEventListener('pointercancel',releaseStick);joystick.addEventListener('lostpointercapture',releaseStick);
 renderer.domElement.addEventListener('wheel',e=>{zoom=THREE.MathUtils.clamp(zoom+e.deltaY*.008,4.8,15);},{passive:true});
-document.querySelector('#lookLeft').addEventListener('pointerdown',()=>yaw+=.28);document.querySelector('#lookRight').addEventListener('pointerdown',()=>yaw-=.28);
+
 const orbPositions=[[-8,-3],[-14,-8],[-20,2],[-7,-14],[5,-9],[12,-21],[23,4],[28,-14],[-30,15],[22,-30]];
 function pathKindAt(x,z){
  let best=Infinity,kind=null;
@@ -360,7 +365,7 @@ function blocked(x,z,y=avatar.position.y){
 }
 function respawn(){avatar.position.set(spawn.x,groundAt(spawn.x,spawn.z),spawn.z);vy=0;onGround=true;yaw=0;fallLock=1.2;message.textContent='Visszataláltál a kezdőrétre. Próbáld meg másik ösvényen!';}
 function move(dt){
- const forward=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown')),side=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),len=Math.hypot(forward,side)||1,speed=keys.has('shift')?8.3:5.1;
+ const keyForward=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown')),keySide=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),forward=THREE.MathUtils.clamp(keyForward+stickInput.y,-1,1),side=THREE.MathUtils.clamp(keySide+stickInput.x,-1,1),len=Math.hypot(forward,side)||1,speed=keys.has('shift')?8.3:5.1;
  const targetX=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed/len,targetZ=(Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed/len,blend=1-Math.exp(-dt*10);
  moveVX+=(targetX-moveVX)*blend;moveVZ+=(targetZ-moveVZ)*blend;
  const dx=moveVX*dt,dz=moveVZ*dt,bounded=clampWorldPosition(avatar.position.x+dx,avatar.position.z+dz);
@@ -382,7 +387,7 @@ function move(dt){
  if((!isInsideIsland(x,z,43)||avatar.position.y< -5)&&fallLock<=0)respawn();
  fallLock=Math.max(0,fallLock-dt);
 }
-function updateCamera(){const target=avatar.position.clone().add(new THREE.Vector3(0,1.35,0));const offset=new THREE.Vector3(Math.sin(yaw)*zoom,zoom*.5,Math.cos(yaw)*zoom);camera.position.lerp(target.clone().add(offset),.13);camera.lookAt(target);}
+function updateCamera(){const target=avatar.position.clone().add(new THREE.Vector3(0,1.35,0));const horizontal=Math.cos(pitch)*zoom,offset=new THREE.Vector3(Math.sin(yaw)*horizontal,Math.sin(pitch)*zoom,Math.cos(yaw)*horizontal);camera.position.lerp(target.clone().add(offset),.13);camera.lookAt(target);}
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);move(dt);updateCamera();const time=clock.elapsedTime;updateDust(dt);spirit.userData.update(time);const rp=riverGeo.attributes.position;for(let i=0;i<rp.count;i++){rp.setY(i,riverBase[i*3+1]+Math.sin(time*1.7+riverBase[i*3]*.23+riverBase[i*3+2]*.17)*.055);}rp.needsUpdate=true;riverGeo.computeVertexNormals();
 riverRipples.forEach(r=>{const pulse=(Math.sin(time*1.45+r.phase)+1)*.5;r.mesh.scale.setScalar(.72+pulse*.85);r.mesh.position.y=r.origin.y+.025+Math.sin(time*1.8+r.phase)*.018;r.material.opacity=.12+pulse*.22;});
 wildlife.forEach(a=>{const t=time*.42+a.phase,dx=Math.sin(t)*2.1,dz=Math.cos(t*.73)*1.7,gx=a.start.x+dx,gz=a.start.z+dz,step=Math.sin(t*5);a.group.position.set(gx,groundAt(gx,gz)+(a.kind==='deer'?Math.abs(step)*.035:Math.max(0,Math.sin(t*4))*.16),gz);a.group.rotation.y=Math.atan2(Math.cos(t)*1.4,-Math.sin(t*.73)*1.2);if(a.kind==='deer')a.legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(t*5+(i%2)*Math.PI+(i>1?Math.PI:0))*.32;});});

@@ -57,3 +57,7 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 
 ### Zöldsziget – karaktermozgás és víz
 A Smuky füstteste a járás, futás és ugrás állapotához igazítja a pára mozgását, nyúlását és a karok lendülését. A folyó felszínén finoman pulzáló vízgyűrűk teszik élőbbé a látványt. A víz továbbra is vizuális elem, úszás és sodrás még nincs.
+
+
+### Zöldsziget irányítás és épületmegjelenítés
+A kamera függőlegesen is dönthető, a mobilos karakterirányítást analóg joystick és külön ugrógomb biztosítja. A nagy fogadóház duplikált példánya eltávolítva, az ablakfelületek és külső anyagok átlátszósági/kétoldalas beállításai javítva.
