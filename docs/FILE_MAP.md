@@ -80,3 +80,6 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 - `src/character/face-mesh.js` – külön geometriával építi az orrnyerget és orrcsúcsot; öt szegmensből álló görbített szájvonalat készít.
 
 | `world.html` | Folyó/tó vízfelület-felismerés, úszó mozgás, fröccsenések és böngészőbarát csobbanáshang | Vízi interakció prototípus |
+
+| `src/capture/auto-capture-gate.js` | Három egymást követő megfelelő képkocka után engedélyezi az automatikus fotórögzítést | Unit tesztelt; front/bal/jobb nézet |
+| `tests/auto-capture-gate.test.js` | Stabil képkockák, megszakítás és nézetváltás regressziós tesztjei | Új |
