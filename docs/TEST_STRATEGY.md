@@ -29,3 +29,6 @@ Futtatás: `npm test`.
 - A fotó nem kerül hálózatra; a Three.js könyvtár CDN-ről töltődik be.
 
 - Nézetenkénti capture guidance: frontális arc középre igazítás, méret, két szemkörnyék és szájkörnyék; oldalnézeti aszimmetria; fel/le automatikus jóváhagyás tiltása.
+
+- Kamera-képkocka invariáns: álló és fekvő forrásnál is a mentett fotó teljes képkockát tartalmazzon, képaránya egyezzen a videó natív képarányával; az élő elemzés csak méretezhet, nem vághat.
+- Mobil vizuális elfogadás: az előnézeten látható teljes képnek egyeznie kell a landmark-szerkesztőben megjelenő fotóval; a kép körüli letterbox terület nem lehet landmark-koordináta-terület.
