@@ -86,3 +86,8 @@ The procedural body provides stable pivots for shoulders, elbows, wrists, finger
 ## Rig pose transitions
 
 The rig exposes `transitionTo(action, now, duration)`. It snapshots the current joint rotations, evaluates the target action pose, and interpolates each available pivot with smoothstep easing over the host-supplied time. `setAction` remains an immediate compatibility API. The state machine uses `transitionTo` when a positive duration is supplied and the rig supports it; custom legacy rigs continue to work with immediate action switching.
+
+
+## Facial expression controller
+
+The composer exposes `parts.faceController`, created independently from the body rig. The public API exports `createFaceController(face)`. Supported expressions are `neutral`, `happy`, `sad`, `angry`, `surprised`, and `talking`; `setExpression(name)` updates available mouth meshes and brow transforms. `setGaze(x, y)` (also `lookAt`) clamps normalized gaze inputs to -1..1. `blink(closed)` applies or releases a deterministic eye-scale pose. The host owns blink timing and animation scheduling; this module creates no timers and has no dependency on the body rig.
