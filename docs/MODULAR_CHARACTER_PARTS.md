@@ -59,3 +59,17 @@ const blob = createGLBBlob(arrayBuffer);
 ```
 
 The export API is intentionally separate from UI/download behavior. This allows browser apps, desktop wrappers, and server-side pipelines to reuse the same character geometry and export validation.
+
+
+## Procedural rig
+
+The composer now returns `parts.rig`, a renderer-independent controller built from stable pivot groups:
+
+- `parts.body.pivots.torso`
+- `parts.body.pivots.leftArm`
+- `parts.body.pivots.rightArm`
+- `parts.head`
+
+The controller API is `setAction(name, timeSeconds)`, `update(timeSeconds)`, `reset()`, and `getState()`. Initial actions are `idle`, `wave`, `cheer`, `look`, and `turn`. The host supplies the animation clock; the module does not create timers or depend on a render loop.
+
+A dedicated browser test page is available at `character-engine-test.html`. It builds a project-neutral character from profile controls, tests rig actions, supports orbit controls, and exports GLB through the shared quality gate.
