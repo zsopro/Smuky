@@ -74,6 +74,7 @@ function smokeMaterial(T,color,opacity,seed){
 
 // Shared flame-tail module uses computeFrenetFrames to build a volumetric smuki-broad-3d-flame-tail mesh.
 function createFlameMantle(T,color,seed=0){return buildFlameMantle(T,color,seed);}
+// Shared flame-hair-lock geometry is provided by the reusable hairstyle module.
 function addFlameHair(T,head,hairMat,seed=0){return createFlameHair(T,head,hairMat,seed);}
 
 function addParazsHair(T,head,red,orange){return createParazsHair(T,head,red,orange);}
