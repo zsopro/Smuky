@@ -10,6 +10,6 @@ export function analyzeReferences({front,side,back=null,threeQuarter=null,thresh
  return {masks,quality:{frontForeground:masks.front.foregroundRatio,sideForeground:masks.side.foregroundRatio,heightAgreement:agreement,hasBack:!!masks.back,hasThreeQuarter:!!masks.threeQuarter,warnings:[...(agreement<.72?["A front és oldalnézet karaktermagassága jelentősen eltér; igazítsd azonos méretre a képeket."]:[]),...(!masks.back?["A hátulnézet hiányzik; a hátsó térfogat a frontnézetből becsült."]:[]),...(!masks.threeQuarter?["A háromnegyedes nézet hiányzik; ellenőrző referenciaként később hozzáadható."]:[])]}};
 }
 export function generateCharacter({front,side,back=null,threeQuarter=null,threshold=46,resolution=72,depthScale=.72}){
- const a=analyzeReferences({front,side,back,threeQuarter,threshold}),mesh=buildVisualHull({frontMask:a.masks.front,sideMask:a.masks.side,frontImage:front,resolution,depthScale});
+ const a=analyzeReferences({front,side,back,threeQuarter,threshold}),mesh=buildVisualHull({frontMask:a.masks.front,sideMask:a.masks.side,backMask:a.masks.back,frontImage:front,resolution,depthScale});
  return {version:MULTIVIEW_ENGINE_VERSION,algorithm:"orthographic-silhouette-visual-hull",mesh,quality:a.quality,masks:a.masks};
 }
