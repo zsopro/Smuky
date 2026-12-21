@@ -1,5 +1,5 @@
 export const SMUKI_CAST = Object.freeze([
-{id:"bubi",name:"Bubi",role:"A kíváncsi",group:"Alap",body:"round",skin:0x78c9f5,accent:0xffd45b,smoke:0x70d9ed,hair:0x258fc8,accessory:"star",smokeStyle:"curl",description:"Kerek, barátságos, csillagdísszel."},
+{id:"bubi",name:"Bubi",role:"A kíváncsi",group:"Alap",body:"round",skin:0xffc77f,accent:0xd83c22,smoke:0xff6a24,hair:0xf04a18,accessory:"none",smokeStyle:"curl",description:"Kerek, barátságos, csillagdísszel."},
 {id:"lili",name:"Lili",role:"A kedves",group:"Alap",body:"drop",skin:0xffc0d8,accent:0xf38bb9,smoke:0xff9ed0,hair:0xe875ac,accessory:"flower",smokeStyle:"ribbon",description:"Csepp alakú, virágdísszel."},
 {id:"ferko",name:"Ferkó",role:"A felfedező",group:"Tüzes",body:"pear",skin:0xffb35d,accent:0xff743e,smoke:0xff9a42,hair:0xf47a28,accessory:"goggles",smokeStyle:"burst",description:"Narancsszínű, energikus felfedező."},
 {id:"zola",name:"Zola",role:"A bölcs",group:"Varázslatos",body:"cloud",skin:0xb9a4f3,accent:0xffd66e,smoke:0xa98af2,hair:0x7256ba,accessory:"wizard",smokeStyle:"spiral",description:"Puha lila felhőlény."},
@@ -65,64 +65,92 @@ function smokeMaterial(T,color,opacity,seed){
  });
 }
 
-function createCurlBody(T,color,seed=0){
- // Broad flame/smoke mantle: a filled, open sweep, not a narrow serpent or closed ring.
+function createFlameMantle(T,color,seed=0){
+ // A volumetric swept flame plume: broad through the middle, curled at the tip, tapered at both ends.
  const points=[
-  new T.Vector3(0,-.34,0),new T.Vector3(-.12,-.63,.015),new T.Vector3(-.34,-.91,.025),
-  new T.Vector3(-.57,-1.2,.035),new T.Vector3(-.61,-1.48,.02),new T.Vector3(-.42,-1.7,-.015),
-  new T.Vector3(-.08,-1.82,-.04),new T.Vector3(.29,-1.78,-.055),new T.Vector3(.55,-1.59,-.04),
-  new T.Vector3(.57,-1.38,-.015),new T.Vector3(.39,-1.29,.015),new T.Vector3(.18,-1.39,.025)
- ];
- const curve=new T.CatmullRomCurve3(points,false,"centripetal"),rings=88,segments=32;
- const positions=[],colors=[],indices=[],normals=[],binormals=[];
- const baseColor=new T.Color(color),highlight=baseColor.clone().lerp(new T.Color(0xffffff),.34),shadow=baseColor.clone().lerp(new T.Color(0x182b48),.18);
- const widthAt=u=>{
-  if(u<.12)return .31+.95*u;
-  if(u<.62)return .43+.13*Math.sin((u-.12)/.5*Math.PI);
-  if(u<.88)return .55-.12*((u-.62)/.26);
-  return Math.max(.018,.43*Math.pow(1-(u-.88)/.12,1.1));
+  [0,-.43,0],[-.16,-.62,.015],[-.42,-.91,0],[-.48,-1.2,-.015],
+  [-.28,-1.46,-.02],[.12,-1.58,-.025],[.48,-1.48,-.01],
+  [.62,-1.22,.015],[.47,-1.02,.025],[.25,-.94,.035]
+ ].map(p=>new T.Vector3(...p));
+ const curve=new T.CatmullRomCurve3(points,false,"catmullrom",.45);
+ const segments=96,sides=32,frames=curve.computeFrenetFrames(segments,false);
+ const positions=[],colors=[],indices=[],base=new T.Color(color);
+ const warm=base.clone().lerp(new T.Color(0xff9a32),.62),tip=base.clone().lerp(new T.Color(0xffe6a0),.82);
+ const radiusAt=u=>{
+  const knots=[[0,.105],[.12,.2],[.3,.34],[.48,.43],[.64,.4],[.78,.29],[.9,.16],[1,.008]];
+  for(let k=1;k<knots.length;k++)if(u<=knots[k][0]){
+   const [u0,r0]=knots[k-1],[u1,r1]=knots[k],f=(u-u0)/(u1-u0);
+   return r0+(r1-r0)*f;
+  }
+  return .008;
  };
- const depthAt=u=>widthAt(u)*.7;
- const sideAt=t=>new T.Vector3(-t.y,t.x,0).normalize();
- for(let j=0;j<=rings;j++){
-  const u=j/rings,center=curve.getPointAt(u),tangent=curve.getTangentAt(u).normalize(),side=sideAt(tangent);
-  normals.push(side.clone());binormals.push(new T.Vector3(0,0,1));
-  for(let i=0;i<=segments;i++){
-   const a=i/segments*Math.PI*2,bulge=1+.045*Math.sin(u*11+seed+a*2),w=widthAt(u)*bulge,d=depthAt(u)*bulge;
-   const v=center.clone().addScaledVector(side,Math.cos(a)*w).add(new T.Vector3(0,0,Math.sin(a)*d));
-   positions.push(v.x,v.y,v.z);
-   const shade=baseColor.clone().lerp(highlight,.18+.18*Math.max(0,Math.sin(a+u*5+seed))).lerp(shadow,.1*Math.sin(u*Math.PI));
-   colors.push(shade.r,shade.g,shade.b);
-   if(j<rings&&i<segments){const k=j*(segments+1)+i;indices.push(k,k+segments+1,k+1,k+1,k+segments+1,k+segments+2);}
+ for(let i=0;i<=segments;i++){
+  const u=i/segments,center=curve.getPointAt(u),radius=radiusAt(u),normal=frames.normals[i],binormal=frames.binormals[i];
+  for(let j=0;j<=sides;j++){
+   const angle=j/sides*Math.PI*2,ca=Math.cos(angle),sa=Math.sin(angle);
+   const p=center.clone().addScaledVector(normal,ca*radius).addScaledVector(binormal,sa*radius*.78);
+   positions.push(p.x,p.y,p.z);
+   const colorMix=Math.max(0,Math.min(1,(u-.48)*1.8+Math.max(0,sa)*.18));
+   const col=base.clone().lerp(warm,Math.min(.78,.28+u*.42)).lerp(tip,colorMix*.68);
+   colors.push(col.r,col.g,col.b);
   }
  }
- const geometry=new T.BufferGeometry();geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));geometry.setAttribute("color",new T.Float32BufferAttribute(colors,3));geometry.setIndex(indices);geometry.computeVertexNormals();
- const material=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.48,emissive:baseColor,emissiveIntensity:.055,side:T.DoubleSide});
- const mesh=new T.Mesh(geometry,material);mesh.name="broad-curled-flame-body";mesh.castShadow=true;mesh.receiveShadow=true;
+ for(let i=0;i<segments;i++)for(let j=0;j<sides;j++){
+  const p=i*(sides+1)+j,q=p+sides+1;
+  indices.push(p,q,p+1,q,q+1,p+1);
+ }
+ const geometry=new T.BufferGeometry();
+ geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
+ geometry.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+ geometry.setIndex(indices);geometry.computeVertexNormals();
+ const material=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.31,metalness:.015,emissive:base,emissiveIntensity:.13,side:T.DoubleSide});
+ const mesh=new T.Mesh(geometry,material);mesh.name="smuki-broad-3d-flame-tail";mesh.castShadow=true;mesh.receiveShadow=true;
+ const original=positions.slice();
  const update=time=>{
   const attr=geometry.attributes.position;
-  for(let j=0;j<=rings;j++){
-   const u=j/rings,center=curve.getPointAt(u),tangent=curve.getTangentAt(u).normalize(),side=sideAt(tangent);
-   const sway=Math.sin(time*.72+u*4.2+seed)*(.012+.025*Math.sin(u*Math.PI));
-   for(let i=0;i<=segments;i++){
-    const k=j*(segments+1)+i,a=i/segments*Math.PI*2,wave=1+.018*Math.sin(time*.8+u*4.5+seed);
-    const bulge=1+.045*Math.sin(u*11+seed+a*2),w=widthAt(u)*bulge*wave,d=depthAt(u)*bulge*wave;
-    const v=center.clone().addScaledVector(side,Math.cos(a)*w).add(new T.Vector3(sway,0,Math.sin(a)*d));
-    attr.setXYZ(k,v.x,v.y,v.z);
+  for(let i=0;i<=segments;i++){
+   const u=i/segments,r=radiusAt(u);
+   for(let j=0;j<=sides;j++){
+    const idx=i*(sides+1)+j,angle=j/sides*Math.PI*2;
+    const wave=Math.sin(time*.82+u*4.4+seed)*(.008+.025*u);
+    const pulse=1+Math.sin(time*.68-u*3.1+seed)*.025;
+    attr.setXYZ(idx,original[idx*3]+wave*Math.cos(angle),original[idx*3+1]+Math.sin(time*.72+u*3.7+seed)*.012*u,original[idx*3+2]+wave*Math.sin(angle)*.8+(r*(pulse-1))*Math.sin(angle));
    }
   }
   attr.needsUpdate=true;geometry.computeVertexNormals();
  };
- return {mesh,curve,frames:{normals,binormals},update,radiusAt:widthAt};
+ return {mesh,update};
 }
-
+function addFlameHair(T,head,hairMat,seed=0){
+ // Layered swept locks frame the face and rise into a flame-shaped crest.
+ const locks=[
+  [[-.43,.28,.04],[-.67,.52,.02],[-.78,.82,-.01],[-.66,1.02,-.02]],
+  [[-.34,.48,.12],[-.43,.83,.08],[-.3,1.13,.02],[-.08,1.25,0]],
+  [[-.12,.53,.2],[.02,.91,.16],[.27,1.12,.08],[.48,1.02,.02]],
+  [[.22,.48,.13],[.48,.72,.08],[.65,.91,0],[.69,.68,-.02]],
+  [[.38,.22,.02],[.68,.38,-.02],[.78,.61,-.04],[.7,.78,-.03]],
+  [[-.42,.08,-.02],[-.66,.18,-.08],[-.72,.42,-.08],[-.58,.59,-.04]]
+ ];
+ locks.forEach((pts,i)=>{
+  const curve=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)));
+  const mesh=new T.Mesh(new T.TubeGeometry(curve,32,.105+(i%2)*.025,10,false),hairMat);
+  mesh.name="flame-hair-lock";mesh.castShadow=true;head.add(mesh);
+ });
+}
 export function createSmuki(T,input){
  const s=typeof input==="string"?SMUKI_CAST.find(v=>v.id===input):input;if(!s)throw Error("Unknown Smuki");
  const profile=SMOKE_PROFILES[s.smokeStyle]||SMOKE_PROFILES.curl;
  const root=new T.Group(),head=new T.Group();root.name="smuki-"+s.id;root.add(head);
- const m={skin:mat(T,s.skin),accent:mat(T,s.accent),hair:mat(T,s.hair),white:mat(T,0xfffbf4),iris:mat(T,s.id==="galaxis"?0x9cecf2:0x5c8bba),pupil:mat(T,0x263344),shine:mat(T,0xffffff),cheek:mat(T,0xf58fa1,.9,{transparent:true,opacity:.38}),nose:mat(T,0xe99b83),mouth:mat(T,0x754b51),tongue:mat(T,0xef8298),gold:mat(T,0xffe6a0)};
+ const m={skin:mat(T,s.skin),accent:mat(T,s.accent),hair:mat(T,s.hair),white:mat(T,0xfffbf4),iris:mat(T,s.id==="galaxis"?0x9cecf2:s.id==="bubi"?0x6a351c:0x5c8bba),pupil:mat(T,0x263344),shine:mat(T,0xffffff),cheek:mat(T,0xf58fa1,.9,{transparent:true,opacity:.38}),nose:mat(T,0xe99b83),mouth:mat(T,0x754b51),tongue:mat(T,0xef8298),gold:mat(T,0xffe6a0)};
  const shapes={round:[.68,.68,.54],drop:[.62,.78,.54],pear:[.72,.62,.57],cloud:[.7,.61,.54],orb:[.65,.65,.58]};
  puff(T,head,m.skin,0,0,0,...shapes[s.body]);
+ addFlameHair(T,head,m.hair,SMUKI_CAST.findIndex(v=>v.id===s.id));
+ // Small upper torso and crossed arms make the complete character read as a little fire child.
+ const torso=puff(T,root,m.accent,0,-.55,.015,.39,.43,.29);torso.name="upper-torso";
+ const armMat=mat(T,s.skin,.62);
+ const armLeft=tube(T,[[-.29,-.43,.25],[-.42,-.57,.38],[-.18,-.72,.43],[.12,-.64,.45]],.115,armMat);root.add(armLeft);
+ const armRight=tube(T,[[.29,-.43,.25],[.43,-.56,.39],[.19,-.72,.47],[-.1,-.64,.48]],.115,armMat);root.add(armRight);
+ const handLeft=puff(T,root,armMat,-.1,-.64,.47,.12,.105,.1),handRight=puff(T,root,armMat,.1,-.64,.47,.12,.105,.1);
  if(s.body==="cloud"){for(const [x,y,sx,sy] of [[-.43,-.12,.35,.37],[.43,-.1,.35,.36],[-.25,.35,.35,.32],[.25,.34,.35,.32]])puff(T,head,m.skin,x,y,0,sx,sy,.4);}
  const eyes=[],brows=[];
  for(const side of [-1,1]){
@@ -139,18 +167,24 @@ export function createSmuki(T,input){
  const frown=tube(T,[[-.14,-.045,0],[-.07,.015,.012],[0,.035,.018],[.07,.015,.012],[.14,-.045,0]],.018,m.mouth);mouth.add(frown);frown.visible=false;
  const open=puff(T,mouth,mat(T,0x633e52),0,-.005,.02,.075,.012,.02);open.visible=false;
  const tongue=puff(T,mouth,m.tongue,0,-.045,.035,.038,.018,.01);tongue.visible=false;
- if(s.accessory==="star"){const a=new T.Mesh(new T.IcosahedronGeometry(.15,0),m.accent);a.position.set(.48,.39,.39);a.scale.setScalar(.52);head.add(a);}
+ if(s.accessory==="star"){const a=new T.Mesh(new T.IcosahedronGeometry(.15,0),m.accent);a.position.set(0,-.56,.34);a.scale.setScalar(.42);root.add(a);}
  if(s.accessory==="flower"){for(let i=0;i<5;i++){const a=i*Math.PI*2/5;puff(T,head,m.accent,Math.cos(a)*.14,.86+Math.sin(a)*.12,.25,.1,.12,.07);}puff(T,head,m.gold,0,.86,.34,.08,.08,.06);}
  if(s.accessory==="goggles"){for(const x of [-.22,.22]){const a=new T.Mesh(new T.TorusGeometry(.13,.03,8,24),m.hair);a.position.set(x,.62,.48);head.add(a);}}
  if(s.accessory==="wizard"){const a=new T.Mesh(new T.ConeGeometry(.28,.5,24),m.hair);a.position.set(0,.98,0);head.add(a);const brim=new T.Mesh(new T.CylinderGeometry(.31,.31,.045,24),m.accent);brim.position.y=.74;head.add(brim);}
  if(s.accessory==="stars"){for(let i=0;i<7;i++){const a=i*2.399,o=new T.Mesh(new T.IcosahedronGeometry(.05,0),m.accent);o.position.set(Math.cos(a)*.45,.2+Math.sin(a)*.45,.4);head.add(o);}}
-   // Curled lower-body volume replaces legs; animated billows emerge from its surface.
-  const smoke=new T.Group();smoke.name="signature-smoke-"+profile.style;root.add(smoke);
-  const curlBody=createCurlBody(T,s.smoke,SMUKI_CAST.findIndex(v=>v.id===s.id)*1.91);smoke.add(curlBody.mesh);
+   // Broad flame mantle is the actual lower body; wisps are accents, not structural tubes.
+  const smoke=new T.Group();smoke.name="signature-flame-"+profile.style;root.add(smoke);
+  const mantle=createFlameMantle(T,s.smoke,SMUKI_CAST.findIndex(v=>v.id===s.id)*1.91);smoke.add(mantle.mesh);
   const clouds=[];
-  for(let i=0;i<SMOKE_RENDER_CONFIG.cloudCount;i++){const u=.06+(i/(SMOKE_RENDER_CONFIG.cloudCount-1))*.88,angle=i*2.399963,material=smokeMaterial(T,s.smoke,i%3===0?.3:.48,i*.731+SMUKI_CAST.findIndex(v=>v.id===s.id)*2.17),size=.15+(i%4)*.025,p=puff(T,smoke,material,0,0,0,size,size*1.1,size);clouds.push({p,material,u,angle,phase:i*1.43,size});}
-  const wisps=[];for(let i=0;i<SMOKE_RENDER_CONFIG.wispCount;i++){const material=smokeMaterial(T,s.smoke,.22,13+i*2.31),p=puff(T,smoke,material,0,0,0,.12,.2,.12);wisps.push({p,material,phase:i*1.57,u:.12+(i/(SMOKE_RENDER_CONFIG.wispCount-1))*.76,branch:i%3});}
-  // The curled lower-body mesh now replaces the old separate accent-colored torso.
+  for(let i=0;i<SMOKE_RENDER_CONFIG.cloudCount;i++){
+   const u=i/(SMOKE_RENDER_CONFIG.cloudCount-1),phase=i*1.43,material=smokeMaterial(T,s.smoke,i%3===0?.19:.27,i*.731+SMUKI_CAST.findIndex(v=>v.id===s.id)*2.17),size=.105+(i%4)*.018,p=puff(T,smoke,material,0,0,0,size,size*1.1,size);
+   clouds.push({p,material,u,phase,size});
+  }
+  const wisps=[];
+  for(let i=0;i<SMOKE_RENDER_CONFIG.wispCount;i++){
+   const material=smokeMaterial(T,s.smoke,.16,13+i*2.31),p=puff(T,smoke,material,0,0,0,.09,.15,.09);
+   wisps.push({p,material,phase:i*1.57,u:.12+(i/(SMOKE_RENDER_CONFIG.wispCount-1))*.76});
+  }
  // Action timestamps use the same seconds-based clock as update(time, mood).
  let action={type:"idle",startedAt:0};
  root.userData.setAction=(type,at=0)=>{
@@ -183,20 +217,35 @@ export function createSmuki(T,input){
   const running=action.type==="run";
   const runPulse=running?Math.sin(t*17):0;
   const locomotion=running?1.65:jumping?1.45:1;
-  // The smoke trails behind the body: a small velocity-based offset creates visible inertia.
+  // The lower flame mantle moves as one soft volume; smaller smoke wisps drift off its edges.
   smoke.position.x=-driftVelocityX*SMOKE_RENDER_CONFIG.inertia;
   smoke.position.z=-driftVelocityZ*SMOKE_RENDER_CONFIG.inertia;
   smoke.rotation.y=-Math.cos(t*.61+s.id.length)*.61*.13*SMOKE_RENDER_CONFIG.inertia*3.2;
-  // Flex the curled silhouette as one body; translucent puffs drift outward from its surface.
-   curlBody.update(t*speed*locomotion);
-   clouds.forEach(({p,material,u,angle,phase,size},i)=>{const point=curlBody.curve.getPointAt(u),fi=Math.min(64,Math.max(0,Math.round(u*64))),normal=curlBody.frames.normals[fi],binormal=curlBody.frames.binormals[fi],wave=t*speed*.55+phase,spread=size*(1+.22*Math.sin(wave)),outward=normal.clone().multiplyScalar(Math.cos(angle+wave*.18)).add(binormal.clone().multiplyScalar(Math.sin(angle+wave*.18))),drift=Math.sin(wave*.7+u*5)*(.07+profile.spread*.07)+(running?-.1:0),lift=Math.cos(wave*.52+u*4)*.07+jumpPulse*.08;p.position.copy(point).addScaledVector(outward,spread*1.2).add(new T.Vector3(drift,lift,0));p.scale.set(spread*(1.15+u*.2),spread*(.9+.15*Math.sin(wave)),spread*(1.05+.12*Math.cos(wave*.8)));p.rotation.z=Math.sin(wave*.4)*.28;material.uniforms.uTime.value=t*.24+u*.65;material.uniforms.uOpacity.value=(.26+Math.max(0,Math.sin(wave*.32))*.18+jumpPulse*.08+(running?.08:0))*SMOKE_RENDER_CONFIG.smokeVisibility;});
-   wisps.forEach(({p,material,phase,u},i)=>{const point=curlBody.curve.getPointAt(u),fi=Math.min(64,Math.round(u*64)),normal=curlBody.frames.normals[fi],binormal=curlBody.frames.binormals[fi],w=t*speed*.42+phase*.18,side=Math.sin(w*.55+i*.31)*(.16+i*.009)+(running?-.18:0),lift=Math.cos(w*.42+i*.23)*(.1+i*.008);p.position.copy(point).addScaledVector(normal,side).addScaledVector(binormal,Math.sin(w*.48+i*.27)*.12).add(new T.Vector3(0,lift+jumpPulse*.1,0));p.rotation.z=Math.sin(w*.34+i*.2)*.42;p.scale.set(.11+Math.abs(Math.sin(w*.3+i*.2))*(.12+i*.003),.14+Math.abs(Math.cos(w*.27+i*.3))*(.13+i*.006),.11+i*.003);material.uniforms.uTime.value=t*.28;material.uniforms.uOpacity.value=(.15+Math.max(0,Math.sin(w*.32+i*.15))*.13+jumpPulse*.1+(running?.1:0))*SMOKE_RENDER_CONFIG.smokeVisibility;});
-   smoke.rotation.z=profile.style==="spiral"?Math.sin(t*speed*.28)*.055:Math.sin(t*speed*.22)*.025*energy;
-  
+  mantle.update(t*speed*locomotion);
+  clouds.forEach(({p,material,u,phase,size},i)=>{
+   const wave=t*speed*.5+phase,side=Math.sin(wave*.58+u*5)*(.12+profile.spread*.08)+(running?-.12:0);
+   const y=-.52-u*1.02+Math.sin(wave*.4+u*3)*.035;
+   const x=-.12+Math.sin(u*5.2+phase*.14)*(.43+.12*Math.sin(u*Math.PI))+side;
+   p.position.set(x,y,.23+Math.cos(wave*.42+phase)*.12);
+   const scale=size*(1+.2*Math.sin(wave));
+   p.scale.set(scale*1.5,scale*(1.15+u*.3),scale);
+   p.rotation.z=Math.sin(wave*.32)*.35;
+   material.uniforms.uTime.value=t*.22+u*.4;
+   material.uniforms.uOpacity.value=(.13+Math.max(0,Math.sin(wave*.3))*.11+jumpPulse*.05+(running?.05:0))*SMOKE_RENDER_CONFIG.smokeVisibility;
+  });
+  wisps.forEach(({p,material,phase,u},i)=>{
+   const w=t*speed*.38+phase,side=Math.sin(w*.5+i*.31)*(.22+i*.012)+(running?-.2:0);
+   p.position.set(-.1+Math.sin(u*5.2+phase*.14)*.55+side,-.55-u*.95+Math.cos(w*.4)*.1,.24+Math.sin(w*.37)*.13);
+   p.rotation.z=Math.sin(w*.34+i*.2)*.5;
+   p.scale.set(.09+Math.abs(Math.sin(w*.3+i*.2))*.13,.13+Math.abs(Math.cos(w*.27+i*.3))*.15,.09+i*.003);
+   material.uniforms.uTime.value=t*.24;
+   material.uniforms.uOpacity.value=(.1+Math.max(0,Math.sin(w*.32+i*.15))*.1+jumpPulse*.06+(running?.07:0))*SMOKE_RENDER_CONFIG.smokeVisibility;
+  });
+  smoke.rotation.z=Math.sin(t*speed*.22)*.025*energy;
   root.position.y=Math.sin(t*2.2+s.id.length)*.035+(happy?Math.max(0,Math.sin(t*5))*.07:0)-(sad?.045:0)+jumpHeight+(running?Math.abs(runPulse)*.035:0);
   root.rotation.z=Math.sin(t*2.2+s.id.length)*.025+(running?Math.sin(t*17)*.055:0)+(jumping?-jumpPulse*.08:0);
   root.scale.set(1+(jumping?jumpPulse*.06:running?Math.abs(runPulse)*.025:0),1-(jumping?jumpPulse*.08:running?Math.abs(runPulse)*.035:0),1+(jumping?jumpPulse*.06:0));
   if(surprised)root.scale.multiplyScalar(1+Math.max(0,Math.sin(t*5))*.035);
  };
- root.userData.smokeStyle=profile.style;root.userData.smokeBody=curlBody.mesh;root.userData.update(0);return root;
+ root.userData.smokeStyle=profile.style;root.userData.smokeBody=mantle.mesh;root.userData.lowerBody=mantle.mesh;root.userData.update(0);return root;
 }
