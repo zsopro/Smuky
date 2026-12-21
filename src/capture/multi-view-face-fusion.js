@@ -21,7 +21,7 @@ function normalizeMesh(points,cols){
  const center={x:(points[234].x+points[454].x)/2,y:(points[10].y+points[152].y)/2,z:(points[234].z+points[454].z)/2};
  const width=Math.hypot(points[454].x-points[234].x,points[454].y-points[234].y,points[454].z-points[234].z);
  if(width<.04)return null;
- return points.slice(0,REQUIRED).map(p=>{if(!finitePoint(p))return null;const q=rotateToLocal({x:p.x-center.x,y:p.y-center.y,z:p.z-center.z},cols);return {x:q.x/width,y:q.y/width,z:q.z/width};});
+ return points.slice(0,REQUIRED).map(p=>{if(!finitePoint(p))return null;const q=rotateToLocal({x:p.x-center.x,y:p.y-center.y,z:p.z-center.z},cols);return {x:q.x/width,y:-q.y/width,z:-q.z/width};});
 }
 export function fuseMultiViewFaceMeshes(captures){
  const views=Object.entries(captures||{}).filter(([,v])=>v&&Array.isArray(v.landmarks)&&v.landmarks.length>=REQUIRED&&rotationFrom(v.matrix));
