@@ -113,3 +113,8 @@ The optional `createCharacterProfileRepository(storage, options)` adapter adds n
 ## GLB import validation
 
 `importCharacterGLB(arrayBuffer, { GLTFLoader, validate })` complements export with an injected Three.js GLTFLoader. It validates the GLB magic, version and declared byte length before parsing, then runs the same geometry preflight against the imported default scene. The consumer still owns file selection, download, scene disposal and renderer integration.
+
+
+## Photo Character Studio
+
+The standalone `photo-character-studio.html` workflow accepts a local portrait, runs capture-quality analysis and conservative landmark suggestions, lets the user drag all 16 editable landmarks, and generates four procedural 3D face candidates. The chosen candidate can be saved as a versioned character profile JSON file. The page links to the Multi-View Studio for a separate silhouette-based full-body reconstruction. The original photograph is not uploaded or embedded in the saved profile.
