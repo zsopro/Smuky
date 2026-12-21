@@ -35,3 +35,27 @@ The builders depend only on the shared injected-Three.js primitives. They do not
 
 ## Validation
 `npm test` runs the full project suite. `tests/character-parts.test.js` verifies that the face, hair, and flame-tail modules build finite, separately named geometry and that the flame tail updates over time.
+
+
+## Geometry quality gate and GLB export
+
+The reusable package exposes `inspectCharacterGeometry(root, options)` from the core API. It performs a non-mutating preflight over mesh position buffers and triangle indices, checking finite coordinates, minimum vertex counts, triangle index alignment, and index bounds. Degenerate triangles and missing materials are reported as warnings so projects can choose their own acceptance policy.
+
+The package entry point also exports:
+
+- `exportCharacterGLB(root, { GLTFExporter, options, validate })`: creates a binary GLB using an injected Three.js `GLTFExporter`. Injection keeps the engine independent of a particular Three.js version and bundler.
+- `createGLBBlob(arrayBuffer)`: wraps the binary result in a `model/gltf-binary` Blob. It does not trigger a browser download or access the DOM.
+
+Consumer example:
+
+```js
+import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+import { createCharacterBase, exportCharacterGLB, createGLBBlob } from "./src/character/index.js";
+
+const { root } = createCharacterBase(THREE, profile);
+const { arrayBuffer, report } = await exportCharacterGLB(root, { GLTFExporter });
+const blob = createGLBBlob(arrayBuffer);
+// The consuming application decides whether to save, upload, or preview the Blob.
+```
+
+The export API is intentionally separate from UI/download behavior. This allows browser apps, desktop wrappers, and server-side pipelines to reuse the same character geometry and export validation.
