@@ -1,0 +1,57 @@
+# Multi-View Character Engine – A verzió
+
+## Cél
+Projektfüggetlen, AI nélküli, determinisztikus 3D karakter-alaprekonstrukció többnézetes referenciaképekből. A modul a Smuky repóban él, de a src/multiview könyvtár önállóan átemelhető.
+
+## Bemenetek
+- Kötelező: front és side ImageData-szerű objektum (width, height, data).
+- Opcionális: back és threeQuarter sziluettkorlátozó referenciák. A háromnegyedes nézet vetületi szöge és iránya paraméterezhető.
+- threshold: háttérleválasztási színküszöb.
+- resolution: voxelrács X irányú felbontása.
+- depthScale: mélységi felbontás aránya.
+
+## Algoritmus
+1. A képek négy sarkából háttérszín-mintát vesz.
+2. A képszélekből induló flood fill megkeresi a háttérhez kapcsolódó pixeleket.
+3. A maradék képpontokból előállítja a karakter sziluettjét és levágja a felesleges margót.
+4. A front sziluett X/Y, az oldal sziluett Z/Y irányban korlátozza a voxelrácsot.
+5. Opcionálisan a hátulnézet vízszintesen tükrözött sziluettje is korlátozza a front vetületet.
+6. A háromnegyedes kép a beállított azimutú ortografikus vetületen keresztül további korlátozást ad.
+7. A maszkok metszete adja a konzervatív vizuális burkot.
+8. A határfelületekből indexelt háromszögháló és a frontképből színminta készül.
+9. A Three.js adapter BufferGeometry objektummá alakítja az eredményt; a tesztoldal GLB formátumba exportálhatja.
+
+## Nyilvános API
+generateCharacter({front, side, back?, threeQuarter?, threshold?, resolution?, depthScale?})
+Visszatérés: verzió, algoritmusazonosító, mesh-adatok, minőségjelzések és sziluettmaszkok.
+A core nem importál Three.js-t, DOM-ot, AI SDK-t vagy hálózati modult.
+
+## Korlátok
+- Ortografikus, közel azonos léptékű front- és oldalnézet szükséges.
+- A háttérleválasztás egyszerű, sarokszín-alapú, flood-fill algoritmus; összetett vagy a karakterrel összeérő háttér esetén hibázhat.
+- A hátulnézet a front vetületet szűkíti; a háromnegyedes nézet ortografikus, felhasználó által kalibrálható vetületként korlátozza a térfogatot.
+- A visual hull nem tud konkáv, minden referenciában takart belső részleteket rekonstruálni.
+- A frontképből származó vertexszín a teljes felületre vetül; ez nem fotórealisztikus, UV-zett textúra.
+- A voxelrács enyhén facettált felületet eredményez. A felbontás növelése növeli a memória- és számítási igényt.
+
+## Fájlok és felelősség
+| Fájl | Felelősség |
+|---|---|
+| src/multiview/mask-extraction.js | Háttér flood-fill és sziluett |
+| src/multiview/visual-hull.js | Front/oldal/hátul/háromnegyedes sziluett metszet és felületi háló |
+| src/multiview/engine.js | Nyilvános, Three.js-független API |
+| src/multiview/three-adapter.js | Three.js BufferGeometry/Mesh adapter |
+| src/multiview/image-loader.js | Böngészőoldali helyi képdekódolás |
+| src/multiview/studio.js | Tesztoldal vezérlése, preview és GLB export |
+| multiview-studio.html | Önálló tesztoldal |
+| tests/multiview-engine.test.js | Core regressziós tesztek |
+
+## Átemelés más projektbe
+Másold át a src/multiview/ mappát. A core belső importjai relatívak és böngésző natív ES modulok. A Three.js megjelenítéshez a célprojektnek Three.js-t kell biztosítania, majd a createThreeMesh(THREE, result.mesh) adapter használható. A tesztoldal CDN importmapet alkalmaz; más projektben a függőség helyi csomagra is cserélhető.
+
+## Elfogadási kritériumok
+- Hibás/hiányzó front vagy oldal bemenet egyértelmű hibával leáll.
+- Az azonos képek és beállítások determinisztikusan azonos hálót adnak.
+- Üres előtér nem generál üres modellt, hanem hibát jelez.
+- A generált háló tartalmaz pozíciót, vertexszínt, indexeket és pozitív háromszögszámot.
+- A felhasználó a tesztoldalon forgathatja, drótvázban nézheti és GLB-be exportálhatja a modellt.

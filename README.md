@@ -30,20 +30,15 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 
 | `src/capture/capture-guidance.js` | Nézetenkénti középre igazítási, méret- és arcrész-jelzés | Első konzervatív változat |
 | `tests/capture-guidance.test.js` | Front/oldal/fel-le útmutatási állapotok tesztjei | Új |
-
 | `src/capture/frame-dimensions.js` | A teljes kameraképkocka képaránytartó méretezése kivágás nélkül | Kamera-előnézet és mentés |
 | `tests/frame-dimensions.test.js` | Teljes képkocka képarányának és méretezésének regressziós tesztjei | Kamera-előnézet és mentés |
-
-
 | `world.html` | Zöldsziget 3D világdemó, karakter, terep, gyűjthetők, mobil HUD | Első játszható prototípus |
 | `src/world/world-physics.js` | Terepmagasság, szigethatár, platform-footprint és érkezés | Rendererfüggetlen |
 | `tests/world-physics.test.js` | Terep, határ, kör/doboz/farönk platform és érkezés tesztek | Első változat |
 | `src/character/smoke-body.js` | Újrahasznosítható lebegő füstlény-test | A világdemó használja |
 | `docs/GREEN_ISLE_WORLD.md` | Világterületek, fizikai és vizuális elfogadási kritériumok | Első változat |
-
-| `src/capture/contain-rect.js` | A teljes kép pontos, középre igazított `object-fit: contain` megjelenítési téglalapja | Unit tesztelt |
+| `src/capture/contain-rect.js` | A teljes kép pontos, középre igazított object-fit: contain megjelenítési téglalapja | Unit tesztelt |
 | `tests/contain-rect.test.js` | Álló/fekvő preview és letterbox geometria regressziós tesztjei | Új |
-
 
 ## Arcpont-javaslatok
 - `src/image/landmark-suggestions.js` – az észlelt arcterülethez viszonyított, szerkeszthető 16 pontos kezdőbecslés; a szemkörnyéki kontrasztcue-k korlátozott felhasználása.
@@ -51,20 +46,16 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 
 | `world.html` | Zöldsziget: többemeletes bejárható házak, lépcsők, ablaknyílások, animált folyó, híd, sűrűbb erdő és automatikus élővilág | Élővilág és épületbejárás prototípus |
 | `docs/GREEN_ISLE_WORLD.md` | A bejárható házak, folyó, híd, állatmozgás és elfogadási kritériumok dokumentációja | Frissítve |
-
 | `world.html` | Domborzatra simuló homokos és kavicsos ösvények, földszintes búvóházak, kidőlt fatörzsek, futás közbeni homokpor és finomított mozgásanimáció | Természetes világ iteráció |
 
 - `src/image/landmark-symmetry.js` – kétoldali arcvonás-jelöltek szimmetrikus kiegészítése az észlelt arcközép körül; nincs külső függőség.
 - `tests/landmark-symmetry.test.js` – egyoldali jelzés tükrözése, kétoldali átlagolás, sablonos visszaesés és hibás bemenet tesztje.
 
-
 ### Zöldsziget – karaktermozgás és víz
 A Smuky füstteste a járás, futás és ugrás állapotához igazítja a pára mozgását, nyúlását és a karok lendülését. A folyó felszínén finoman pulzáló vízgyűrűk teszik élőbbé a látványt. A víz továbbra is vizuális elem, úszás és sodrás még nincs.
 
-
 ### Zöldsziget irányítás és épületmegjelenítés
 A kamera függőlegesen is dönthető, a mobilos karakterirányítást analóg joystick és külön ugrógomb biztosítja. A nagy fogadóház duplikált példánya eltávolítva, az ablakfelületek és külső anyagok átlátszósági/kétoldalas beállításai javítva.
-
 
 ### Zöldsziget – irányítás és terepfizika
 A bal alsó képernyőnegyedből indítható lebegő, áttetsző joystick, jobb oldali kamerahúzás, asztali WASD/nyilak és egérrel indítható analóg vezérlés. A világ tárgyainak ütközése, fokozatos szigetszéli leesés, süllyesztett tómeder és kifelé néző arcgeometria regressziós tesztekkel védett.
@@ -76,3 +67,12 @@ A Zöldsziget ütközéskezelése részlépéses, tengelyenkénti mozgásfelold�
 A Zöldsziget állatai önállóan barangolnak, Smuky közeledésére elmenekülnek, és időnként a folyópartra mennek inni.
 
 A Zöldsziget folyójában és tavában úszás, lassított vízi mozgás, fröccsenés-részecskék és felhasználói interakció után engedélyezett csobbanáshang érhető el.
+
+## Multi-View Character Engine – A verzió
+- Tesztoldal: [multiview-studio.html](./multiview-studio.html)
+- Részletes architektúra: [docs/MULTIVIEW_CHARACTER_ENGINE.md](./docs/MULTIVIEW_CHARACTER_ENGINE.md)
+- A `src/multiview/` modul két ortografikus sziluett metszetéből épít determinisztikus visual-hull hálót.
+- Kötelező bemenet: front- és oldalnézet. A hátulnézet és a háromnegyedes kép további vetületi sziluettkorlátot ad; a háromnegyedes kamera szöge és iránya állítható.
+- A core Three.js- és AI-független; a Three.js adapter külön réteg.
+- A tesztoldal helyben dolgozza fel a képeket, forgatható előnézetet és GLB exportot biztosít.
+- Regressziós tesztek: `tests/multiview-engine.test.js`.
