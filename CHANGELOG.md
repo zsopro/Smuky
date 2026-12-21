@@ -76,3 +76,14 @@
 - A kézi felvétel gomb megmarad tartaléknak.
 - A fel/le billentés egyelőre kézi rögzítésű: a jelenlegi klasszikus 2D képelemzés nem tudja megbízhatóan megkülönböztetni a fej billentését a kamera dőlésétől.
 - Új unit tesztek az automatikus rögzítési kapuhoz.
+
+
+## 2026-12-21 – Teljes karaktergenerátor-végrehajtás
+
+- Javítva a landmarkok homlok–áll függőleges normalizálása és 3D Y-tengelyre leképezése; az arcvonások nem csúsznak a fej alsó részére.
+- Új, simított, arcpontokból profilozott fejfelület: homlok, halánték, szemüreg, arccsont, orr, szájkörnyék és áll.
+- Lekerekített hajtömegek, geometriai felső szemhéj és folytonos szájív.
+- A felvételi munkamenet megőrzi az öt nézet 3D arcpontjait és pózmátrixait.
+- Confidence-súlyozott többnézetes fúzió és a mélységadat tényleges bekötése a fejfelületbe.
+- A 3D felvételi adatok helyben maradnak; a fotó nem válik karaktertextúrává.
+- 149/149 Node teszt sikeres; a dokumentáció frissítve.
