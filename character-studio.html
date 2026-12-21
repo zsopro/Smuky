@@ -27,7 +27,7 @@ main{max-width:1320px;margin:26px auto;padding:0 24px}.intro{margin-bottom:20px}
 <section class="intro"><div class="eyebrow">Első karakterprototípusok</div><h1>Ismerd meg a Smukikat!</h1><p>Válassz karaktert, forgasd körbe, és próbáld ki a különböző hangulatokat. A füst a test alsó részéből indul: animált, zajalapú felülete lágyabb gomolygást ad. A hangulat az arcot és a füst energiáját is megváltoztatja.</p></section>
 <div class="layout">
 <section class="viewer-panel">
- <div class="viewer-head"><div><strong id="selectedName">Bubi</strong><br><small id="selectedRole">A kíváncsi · Alapkarakter</small></div><button class="btn" id="resetView" type="button">Kamera visszaállítása</button></div>
+ <div class="viewer-head"><div><strong id="selectedName">Bubi</strong><br><small id="selectedRole">A kíváncsi · Alapkarakter</small></div><div class="control-row"><button class="btn" id="exportGlb" type="button">GLB export</button><button class="btn" id="resetView" type="button">Kamera visszaállítása</button></div></div>
  <div id="viewport" aria-label="Forgatható 3D Smuki karakter nézet"><div class="hint">Húzd az egeret vagy az ujjad a forgatáshoz · Görgess a nagyításhoz</div><div id="renderError" role="alert" hidden style="position:absolute;inset:12px;z-index:4;align-content:center;padding:18px;border:1px solid #d88b8b;border-radius:12px;background:#281d2beF;color:#ffe7e7;white-space:pre-wrap;overflow-wrap:anywhere"><strong>A 3D karakter nézet nem indult el.</strong><div id="renderErrorText" style="margin-top:8px;font-size:12px"></div></div></div>
  <div class="controls"><strong>Mozgás és hangulat</strong><div class="control-row" id="moodControls">
   <button class="btn active" data-mood="idle">Lebegés</button><button class="btn" data-mood="happy">Öröm</button><button class="btn" data-mood="sad">Szomorúság</button><button class="btn" data-mood="surprised">Meglepetés</button><button class="btn" data-mood="angry">Harag</button>
@@ -42,6 +42,8 @@ main{max-width:1320px;margin:26px auto;padding:0 24px}.intro{margin-bottom:20px}
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { exportCharacterGLB, createGLBBlob } from './src/character/export/character-export.js';
 import { SMUKI_CAST, createSmuki } from './src/character/smuki-cast.js?v=parazs-c03-1';
 import { createParazs } from './src/character/parazs-reference-model.js?v=parazs-ref-01';
 
@@ -102,6 +104,21 @@ document.querySelectorAll('[data-action]').forEach(button=>button.addEventListen
 }));
 document.querySelector('#autoRotate').addEventListener('click',e=>{autoRotate=!autoRotate;e.currentTarget.textContent='Automatikus forgatás: '+(autoRotate?'be':'ki');controls.autoRotate=autoRotate;controls.autoRotateSpeed=1.15;});
 document.querySelector('#resetView').addEventListener('click',()=>{camera.position.set(0,.15,7.6);controls.target.set(0,-.28,0);controls.update();});
+document.querySelector('#exportGlb').addEventListener('click',async event=>{
+ const button=event.currentTarget;if(!current)return;
+ const original=button.textContent;button.disabled=true;button.textContent='Exportálás…';
+ try{
+  current.updateMatrixWorld(true);
+  const {arrayBuffer,report}=await exportCharacterGLB(current,{GLTFExporter});
+  const blob=createGLBBlob(arrayBuffer),url=URL.createObjectURL(blob),link=document.createElement('a');
+  const safeName=(current.name||'smuky-character').toLowerCase().replace(/[^a-z0-9-_]+/g,'-');
+  link.href=url;link.download=safeName+'.glb';document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  button.textContent='GLB kész · '+Math.round(blob.size/1024)+' KB';
+  if(report?.warnings?.length)console.warn('Character geometry warnings:',report.warnings);
+ }catch(error){show(error?.stack||error?.message||error);button.textContent='Export sikertelen';}
+ finally{setTimeout(()=>{button.disabled=false;button.textContent=original;},2200);}
+});
 function animate(ms){requestAnimationFrame(animate);const t=ms/1000,dt=Math.min(.05,(ms-last)/1000||0);last=ms;if(current)current.userData.update(t,currentMood);controls.update();renderer.render(scene,camera);}
 select('parazs');animate(0);
 </script>
