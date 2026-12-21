@@ -99,6 +99,9 @@ test("project-neutral character composer returns named reusable parts from a pro
  assert.equal(result.root.name,"character-test-fire");
  assert.equal(result.parts.body.torso.name,"upper-torso");
  assert.equal(result.parts.face.eyes.length,2);
+ assert.equal(result.parts.faceBase.name,"face-base");
+ assert.ok(result.parts.faceBase.geometry.attributes.position.array.length>0);
+ assert.equal(result.parts.faceBase.geometry.userData.faceParameters.faceWidth,.8);
  assert.equal(result.parts.face.eyelids.length,2);
  assert.equal(result.parts.face.eyelids[0].upper.name,"eyelid-upper");
  assert.ok(result.parts.hair.length>=8);
@@ -182,6 +185,7 @@ test("measured face parameters change the composed 3D face geometry",()=>{
  const profile={id:"measured-face",name:"Measured Face",body:"round",skin:0xffbd83,accent:0xc92518,hair:0xf04418,smoke:0xff4b12,hairstyle:"parazs",accessory:"none",faceParameters:{faceWidth:1.02,eyeSpacing:.55,eyeWidth:.32,noseWidth:.35,noseProjection:.14,mouthWidth:.58,mouthLevel:.82}};
  const result=createCharacterBase(THREE,profile);
  assert.ok(result.parts.face.eyes[0].position.value[0]<-.25);
+ assert.equal(result.parts.faceBase.geometry.userData.faceParameters.faceWidth,1.02);
  assert.ok(result.parts.face.mouth.scale.x>1.4);
  assert.ok(result.parts.face.eyes[0].children[0].scale.value[0]>.145);
 });
