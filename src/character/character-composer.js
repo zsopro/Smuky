@@ -1,5 +1,6 @@
 import {normalizeCharacterProfile,createStandardMaterial,createEllipsoid} from "./core/index.js";
 import {createSmukyFace} from "./parts/face.js";
+import {createFaceGeometry} from "./face-mesh.js";
 import {createFlameHair,createParazsHair} from "./parts/hair.js";
 import {createCharacterBody} from "./parts/body.js";
 import {createCharacterAccessory} from "./parts/accessories.js";
@@ -40,8 +41,9 @@ export function createCharacterBase(THREE,input,{materials:overrides={}}={}){
   tongue:createStandardMaterial(THREE,0xef8298),
   gold:createStandardMaterial(THREE,0xffe6a0)
  };
- const shape=HEAD_SHAPES[profile.body]??HEAD_SHAPES.round;
- puff(THREE,head,mat.skin,0,0,0,...shape);
+ const faceParameters={faceWidth:.8,faceHeight:.68,chinLength:.25,...(profile.faceParameters??{})};
+ const faceBase=new THREE.Mesh(createFaceGeometry(THREE,faceParameters),mat.skin);
+ faceBase.name="face-base";head.add(faceBase);
  if(profile.body==="cloud"){
   for(const [x,y,sx,sy] of [[-.43,-.12,.35,.37],[.43,-.1,.35,.36],[-.25,.35,.35,.32],[.25,.34,.35,.32]])puff(THREE,head,mat.skin,x,y,0,sx,sy,.4);
  }
@@ -49,12 +51,13 @@ export function createCharacterBase(THREE,input,{materials:overrides={}}={}){
  if(profile.hairstyle==="parazs")createParazsHair(THREE,head,mat.hair,mat.accent);
  else createFlameHair(THREE,head,mat.hair,profile.seed??0);
  const body=createCharacterBody(THREE,root,{skin:profile.skin,accent:profile.accent,proportions:profile.proportions});
- const face=createSmukyFace(THREE,head,mat,profile.faceParameters??{});
+ const face=createSmukyFace(THREE,head,mat,faceParameters);
+ face.base=faceBase;
  const accessories=createCharacterAccessory(THREE,head,root,profile.accessory??"none",{accent:mat.accent,hair:mat.hair,gold:mat.gold});
  const rig=createCharacterRig({head,body});
  const faceController=createFaceController(face);
  const behavior=createCharacterBehaviorController({rig,faceController});
- const parts={head,body,face,faceController,behavior,hair:head.children.filter(part=>String(part.name).includes("flame")),accessories,rig};
+ const parts={head,body,face,faceBase,faceController,behavior,hair:head.children.filter(part=>String(part.name).includes("flame")),accessories,rig};
  root.userData.profile=profile;
  root.userData.parts=parts;
  return {root,head,materials:mat,parts,profile};
