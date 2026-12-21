@@ -41,7 +41,7 @@ test("shared face module returns independent eyes, brows and switchable expressi
  for(const key of ["smile","sadMouth","angryMouth","frown","open","tongue"])assert.ok(face[key]);
  assert.ok(head.children.length>=8);
 });
-test("shared hairstyle modules create separate named 3D locks",()=>{
+test("face builder adds independent upper and lower eyelid geometry for both eyes",()=>{\n const head=new Group(),face=createSmukyFace(THREE,head,mats);\n assert.equal(face.eyelids.length,2);\n for(const lids of face.eyelids){assert.equal(lids.upper.name,"eyelid-upper");assert.equal(lids.lower.name,"eyelid-lower");assert.ok(lids.upper.position.y>lids.lower.position.y);}\n});\n\ntest("shared hairstyle modules create separate named 3D locks",()=>{
  const standard=new Group(),parazs=new Group();
  createFlameHair(THREE,standard,mats.hair,1);createParazsHair(THREE,parazs,mats.hair,mats.nose);
  assert.equal(standard.children.length,6);assert.equal(parazs.children.length,8);
@@ -92,7 +92,7 @@ test("project-neutral character composer returns named reusable parts from a pro
  const result=createCharacterBase(THREE,profile);
  assert.equal(result.root.name,"character-test-fire");
  assert.equal(result.parts.body.torso.name,"upper-torso");
- assert.equal(result.parts.face.eyes.length,2);
+ assert.equal(result.parts.face.eyes.length,2);\n assert.equal(result.parts.face.eyelids.length,2);\n assert.equal(result.parts.face.eyelids[0].upper.parent,result.parts.face.eyes[0]);
  assert.ok(result.parts.hair.length>=8);
  assert.equal(result.root.userData.profile.id,"test-fire");
  assert.equal(result.root.userData.parts,result.parts);
