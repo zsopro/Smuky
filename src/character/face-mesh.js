@@ -33,7 +33,7 @@ export function createFaceGeometry(THREE,p,segments=56){
  const geometry=new THREE.BufferGeometry();
  geometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
  geometry.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));
- geometry.setIndex(indices);geometry.computeVertexNormals();geometry.userData.faceParameters={...p};return geometry;
+ geometry.setIndex(indices);geometry.computeVertexNormals();geometry.userData??={};geometry.userData.faceParameters={...p};return geometry;
 }
 export function createFaceModel(THREE,p,materials={},segments=56){
  const group=new THREE.Group(),skin=material(THREE,materials.skin,0xf1c9a5),hair=material(THREE,materials.hair,0x493326),
