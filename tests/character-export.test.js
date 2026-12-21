@@ -74,3 +74,8 @@ test("GLB import rejects invalid container headers and missing loader",async()=>
  await assert.rejects(()=>importCharacterGLB(new ArrayBuffer(12),{GLTFLoader:class{}}),/magic/);
  await assert.rejects(()=>importCharacterGLB(new ArrayBuffer(12)),/GLTFLoader/);
 });
+
+test("GLB export rejects non-GLB buffers returned by an exporter",async()=>{
+ class BadExporter{async parseAsync(){return new ArrayBuffer(16);}}
+ await assert.rejects(()=>exportCharacterGLB(rootWith(mesh([0,0,0,1,0,0,0,1,0])),{GLTFExporter:BadExporter}),/GLB magic/);
+});
