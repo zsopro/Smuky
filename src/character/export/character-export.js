@@ -23,13 +23,14 @@ export async function importCharacterGLB(arrayBuffer,{GLTFLoader,validate=true,p
 }
 
 export async function exportCharacterGLB(root,{GLTFExporter,options={},validate=true}={}){
+ if(!options||typeof options!=="object"||Array.isArray(options))throw new TypeError("GLTFExporter options must be an object");
  if(typeof GLTFExporter!=="function")throw new TypeError("GLTFExporter constructor is required");
  const report=validate?inspectCharacterGeometry(root):null;
  if(report&&!report.valid)throw new Error("Character export preflight failed: "+report.errors.join(", "));
  const exporter=new GLTFExporter();
  let result;
  if(typeof exporter.parseAsync==="function")result=await exporter.parseAsync(root,{...options,binary:true});
- else result=await new Promise((resolve,reject)=>exporter.parse(root,resolve,reject,{binary:true,...options}));
+ else result=await new Promise((resolve,reject)=>exporter.parse(root,resolve,reject,{...options,binary:true}));
  if(!(result instanceof ArrayBuffer))throw new TypeError("GLTFExporter did not return a binary GLB ArrayBuffer");
  validateGLBContainer(result);
  return {arrayBuffer:result,report};
