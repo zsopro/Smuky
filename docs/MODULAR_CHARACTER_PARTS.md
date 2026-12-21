@@ -91,3 +91,12 @@ The rig exposes `transitionTo(action, now, duration)`. It snapshots the current 
 ## Facial expression controller
 
 The composer exposes `parts.faceController`, created independently from the body rig. The public API exports `createFaceController(face)`. Supported expressions are `neutral`, `happy`, `sad`, `angry`, `surprised`, and `talking`; `setExpression(name)` updates available mouth meshes and brow transforms. `setGaze(x, y)` (also `lookAt`) clamps normalized gaze inputs to -1..1. `blink(closed)` applies or releases a deterministic eye-scale pose. The host owns blink timing and animation scheduling; this module creates no timers and has no dependency on the body rig.
+
+
+## Coordinated character behavior
+
+The composer now exposes `parts.behavior`, a host-clock-driven coordinator that combines the body rig and face controller. Its API is `play(action, options)`, `setMood(mood)`, `lookAt(x, y)`, `blink(closed)`, `update(timeSeconds)`, `stop(timeSeconds)`, and `getState()`. Supported moods are neutral, happy, sad, angry, surprised, and talking. Idle blinking is scheduled deterministically from the supplied monotonic clock; no timers, DOM APIs, or render loop are created. The lower-level rig and face controller remain independently usable.
+
+## Portable profile persistence
+
+The core exports `serializeCharacterProfile(profile)` and `deserializeCharacterProfile(json)`. The JSON envelope carries a format identifier and explicit schema version. Unknown versions, malformed JSON, and invalid profiles are rejected rather than silently coerced. The API returns normalized immutable profile data; storage location and synchronization remain the responsibility of the embedding application.
