@@ -18,7 +18,7 @@ main{max-width:1100px;margin:24px auto;padding:0 18px}.top{display:flex;justify-
 <div class="top"><strong>SMUKY / CHARACTER ENGINE</strong><span><a href="./character-studio.html">← Karakterstúdió</a> · <a href="./photo-character-studio.html">Fotóalapú generálás</a></span></div>
 <h1>Moduláris karakter- és rigteszt</h1><p class="muted">Ez az oldal közvetlenül a projektfüggetlen Character Composer modult teszteli, nem a Smuky szereplőlistájának előre elkészített modelljeit.</p>
 <div class="layout"><section class="panel"><div id="view"><div class="hint">Húzd a forgatáshoz · görgess a nagyításhoz</div></div>
-<div class="controls"><button class="btn primary" id="export">GLB export</button><button class="btn" id="reset">Kamera visszaállítása</button><button class="btn" id="spin">Automatikus forgatás: ki</button></div></section>
+<div class="controls"><button class="btn primary" id="export">GLB export</button><button class="btn" id="roundtrip">GLB visszaimport teszt</button><button class="btn" id="reset">Kamera visszaállítása</button><button class="btn" id="spin">Automatikus forgatás: ki</button></div></section>
 <aside class="panel"><strong>Karakterprofil</strong>
 <div class="field"><label for="shape">Fejforma</label><select id="shape"><option value="round">Kerek</option><option value="drop">Csepp</option><option value="pear">Körte</option><option value="cloud">Felhő</option><option value="orb">Gömb</option></select></div>
 <div class="field"><label for="hair">Hajstílus</label><select id="hair"><option value="parazs">Parázs</option><option value="flame">Láng</option></select></div>
@@ -30,7 +30,8 @@ main{max-width:1100px;margin:24px auto;padding:0 18px}.top{display:flex;justify-
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
-import {createCharacterBase,exportCharacterGLB,createGLBBlob} from './src/character/index.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {createCharacterBase,exportCharacterGLB,importCharacterGLB,createGLBBlob} from './src/character/index.js';
 const mount=document.querySelector('#view'),status=document.querySelector('#status');
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1,.1,100);camera.position.set(0,.1,6.6);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;mount.appendChild(renderer.domElement);
@@ -52,6 +53,7 @@ function build(){
 ['shape','hair','accessory'].forEach(id=>document.querySelector('#'+id).addEventListener('change',build));
 document.querySelector('#reset').addEventListener('click',()=>{camera.position.set(0,.1,6.6);controls.target.set(0,-.25,0);controls.update();});
 document.querySelector('#spin').addEventListener('click',e=>{spin=!spin;controls.autoRotate=spin;controls.autoRotateSpeed=1.2;e.currentTarget.textContent='Automatikus forgatás: '+(spin?'be':'ki');});
+document.querySelector('#roundtrip').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Ellenőrzés…';try{model.updateMatrixWorld(true);const out=await exportCharacterGLB(model,{GLTFExporter});const imported=await importCharacterGLB(out.arrayBuffer,{GLTFLoader});status.textContent='GLB export + visszaimport sikeres.\\nEredeti mesh: '+out.report.meshCount+' · visszaimport mesh: '+imported.report.meshCount+'\\nVisszaimport háromszög: '+imported.report.triangleCount;}catch(err){status.textContent='GLB visszaimport hiba: '+(err?.stack||err);}finally{b.disabled=false;b.textContent='GLB visszaimport teszt';}});
 document.querySelector('#export').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Exportálás…';try{model.updateMatrixWorld(true);const {arrayBuffer,report}=await exportCharacterGLB(model,{GLTFExporter});const blob=createGLBBlob(arrayBuffer),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='smuky-character-engine.glb';a.click();URL.revokeObjectURL(url);status.textContent='GLB export sikeres · '+Math.round(blob.size/1024)+' KB\nMesh: '+report.meshCount+' · háromszög: '+report.triangleCount+'\nFigyelmeztetés: '+report.warnings.length;}catch(err){status.textContent='Export hiba: '+(err?.stack||err);}finally{b.disabled=false;b.textContent='GLB export';}});
 document.querySelector('#blink').addEventListener('click',()=>{behavior?.blink(true);setTimeout(()=>behavior?.blink(false),140);});
 document.querySelector('#gazeLeft').addEventListener('click',()=>behavior?.lookAt(-1,0));document.querySelector('#gazeCenter').addEventListener('click',()=>behavior?.lookAt(0,0));document.querySelector('#gazeRight').addEventListener('click',()=>behavior?.lookAt(1,0));
