@@ -19,6 +19,7 @@ export const SMOKE_PROFILES=Object.freeze({
 });
 function puff(T,p,m,x,y,z,sx,sy,sz){return createEllipsoid(T,p,m,[x,y,z],[sx,sy,sz]);}
 function tube(T,pts,r,m){return createTubeMesh(T,pts,r,m,{segments:24,sides:8});}
+// Shared tapered-flame-lock primitive; wrapper preserves the original cast-builder signature.
 function addTaperedFlameLock(T,parent,points,material,radius=.14){return createTaperedFlameLockPrimitive(T,parent,points,material,{radius});}
 function smokeMaterial(T,color,opacity,seed){
  return new T.ShaderMaterial({
