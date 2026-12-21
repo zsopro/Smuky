@@ -21,7 +21,7 @@ export function createCharacterBehaviorController({rig,faceController,initialAct
   faceController.setExpression(mood);
   function play(action,options={}){return animation.play(action,options);}
   function setMood(next){if(!Object.hasOwn(MOODS,next))throw new RangeError("Unknown character mood: "+next);mood=next;faceController.setExpression(mood);return mood;}
-  function lookAt(x=0,y=0){gaze={x:clamp(x,-1,1),y:clamp(y,-1,1)};faceController.setGaze(gaze.x,gaze.y);return {...gaze};}
+  function lookAt(x=0,y=0){if(!Number.isFinite(x)||!Number.isFinite(y))throw new TypeError("Gaze coordinates must be finite");gaze={x:clamp(x,-1,1),y:clamp(y,-1,1)};faceController.setGaze(gaze.x,gaze.y);return {...gaze};}
   function blink(closed=true){manualBlink=Boolean(closed);faceController.blink(manualBlink||autoBlinkClosed);return manualBlink;}
   function update(now){
     if(!Number.isFinite(now))throw new TypeError("Character update time must be finite");
