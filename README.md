@@ -72,7 +72,7 @@ A Zöldsziget folyójában és tavában úszás, lassított vízi mozgás, fröc
 - Tesztoldal: [multiview-studio.html](./multiview-studio.html)
 - Részletes architektúra: [docs/MULTIVIEW_CHARACTER_ENGINE.md](./docs/MULTIVIEW_CHARACTER_ENGINE.md)
 - A `src/multiview/` modul két ortografikus sziluett metszetéből épít determinisztikus visual-hull hálót.
-- Kötelező bemenet: front- és oldalnézet. Hátul- és háromnegyedes kép jelenleg minőségellenőrző referencia.
+- Kötelező bemenet: front- és oldalnézet. A hátulnézet sziluettje további korlát; a háromnegyedes kép egyelőre minőségellenőrző referencia.
 - A core Three.js- és AI-független; a Three.js adapter külön réteg.
 - A tesztoldal helyben dolgozza fel a képeket, forgatható előnézetet és GLB exportot biztosít.
 - Regressziós tesztek: `tests/multiview-engine.test.js`.
