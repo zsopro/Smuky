@@ -2,6 +2,7 @@ import {analyzeCapture} from "./quality-analysis.js";
 import {suggestFaceLandmarks} from "./landmark-suggestions.js";
 import {deriveFaceParameters} from "../character/face-parameters.js";
 import {generateFaceVariants} from "../character/face-variants.js";
+import {normalizeCharacterProfile} from "../character/core/profile.js";
 
 /**
  * Local-only photo analysis. Suggestions are never treated as confirmed anatomy.
@@ -25,4 +26,14 @@ export function createCandidateProfiles(baseProfile,confirmedLandmarks,{seed=1}=
   faceParameters:variant.parameters,
   sourceMeasurements:measured
  })));
+}
+ 
+/**
+ * Produces ready-to-compose, validated and deeply immutable character profiles.
+ * The input landmarks must already have been reviewed by the user; this
+ * function never promotes automatic suggestions to confirmed measurements.
+ */
+export function createComposablePhotoProfiles(baseProfile,confirmedLandmarks,{seed=1}={}){
+ const candidates=createCandidateProfiles(baseProfile,confirmedLandmarks,{seed});
+ return Object.freeze(candidates.map(candidate=>normalizeCharacterProfile(candidate)));
 }
