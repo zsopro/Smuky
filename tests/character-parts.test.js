@@ -189,3 +189,18 @@ test("measured face parameters change the composed 3D face geometry",()=>{
  assert.ok(result.parts.face.mouth.scale.x>1.4);
  assert.ok(result.parts.face.eyes[0].children[0].scale.value[0]>.145);
 });
+
+test("photo landmark coordinates place eyes and mouth on the composed 3D face",()=>{
+ const profile={id:"landmark-face",name:"Landmark Face",body:"round",skin:0xffbd83,accent:0xc92518,hair:0xf04418,hairstyle:"parazs",accessory:"none",
+  faceParameters:{faceWidth:.8,faceHeight:.68,featurePoints:{
+   leftEyeOuter:{x:-.32,y:.3},leftEyeInner:{x:-.12,y:.3},
+   rightEyeInner:{x:.12,y:.3},rightEyeOuter:{x:.32,y:.3},
+   leftBrow:{x:-.22,y:.2},rightBrow:{x:.22,y:.2},
+   noseTip:{x:.02,y:.52},mouthLeft:{x:-.18,y:.68},mouthRight:{x:.22,y:.68},mouthCenter:{x:.02,y:.68}
+  }}};
+ const result=createCharacterBase(THREE,profile);
+ assert.ok(Math.abs(result.parts.face.eyes[0].position.x-(-.1584))<1e-9);
+ assert.ok(Math.abs(result.parts.face.eyes[0].position.y-.14994)<1e-9);
+ assert.ok(Math.abs(result.parts.face.mouth.position.x-.010368)<1e-9);
+ assert.ok(Math.abs(result.parts.face.mouth.position.y-(-.134232))<1e-9);
+});
