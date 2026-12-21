@@ -1,7 +1,8 @@
 import {sampleMask} from "./mask-extraction.js";
-function vertex(map,positions,colors,gx,gy,gz,dims,image){
+function vertex(map,positions,colors,gx,gy,gz,dims,image,frontMask){
  const key=gx+","+gy+","+gz;if(map.has(key))return map.get(key);const id=positions.length/3;positions.push((gx/dims.x-.5)*2,gy/dims.y,(gz/dims.z-.5)*dims.depth);
- const u=Math.max(0,Math.min(1,gx/dims.x)),v=Math.max(0,Math.min(1,1-gy/dims.y)),sx=Math.max(0,Math.min(image.width-1,Math.round(u*(image.width-1)))),sy=Math.max(0,Math.min(image.height-1,Math.round(v*(image.height-1)))),p=(sy*image.width+sx)*4;
+ const u=Math.max(0,Math.min(1,gx/dims.x)),v=Math.max(0,Math.min(1,1-gy/dims.y)),b=frontMask.bounds;
+ const sx=Math.max(0,Math.min(image.width-1,Math.round(b.x+u*(b.width-1)))),sy=Math.max(0,Math.min(image.height-1,Math.round(b.y+v*(b.height-1)))),p=(sy*image.width+sx)*4;
  colors.push(image.data[p]/255,image.data[p+1]/255,image.data[p+2]/255);map.set(key,id);return id;
 }
 export function buildVisualHull({frontMask,sideMask,frontImage,resolution=72,depthScale=.72}){
@@ -13,6 +14,6 @@ export function buildVisualHull({frontMask,sideMask,frontImage,resolution=72,dep
  {d:[-1,0,0],c:[[0,0,0],[0,0,1],[0,1,1],[0,1,0]]},{d:[1,0,0],c:[[1,0,0],[1,1,0],[1,1,1],[1,0,1]]},
  {d:[0,-1,0],c:[[0,0,0],[1,0,0],[1,0,1],[0,0,1]]},{d:[0,1,0],c:[[0,1,0],[0,1,1],[1,1,1],[1,1,0]]},
  {d:[0,0,-1],c:[[0,0,0],[0,1,0],[1,1,0],[1,0,0]]},{d:[0,0,1],c:[[0,0,1],[1,0,1],[1,1,1],[0,1,1]]}];
- for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){if(!occ[at(x,y,z)])continue;for(const f of faces){const xx=x+f.d[0],yy=y+f.d[1],zz=z+f.d[2];if(xx>=0&&xx<nx&&yy>=0&&yy<ny&&zz>=0&&zz<nz&&occ[at(xx,yy,zz)])continue;const ids=f.c.map(([cx,cy,cz])=>vertex(map,positions,colors,x+cx,y+cy,z+cz,dims,frontImage));indices.push(ids[0],ids[1],ids[2],ids[0],ids[2],ids[3]);}}
+ for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){if(!occ[at(x,y,z)])continue;for(const f of faces){const xx=x+f.d[0],yy=y+f.d[1],zz=z+f.d[2];if(xx>=0&&xx<nx&&yy>=0&&yy<ny&&zz>=0&&zz<nz&&occ[at(xx,yy,zz)])continue;const ids=f.c.map(([cx,cy,cz])=>vertex(map,positions,colors,x+cx,y+cy,z+cz,dims,frontImage,frontMask));indices.push(ids[0],ids[1],ids[2],ids[0],ids[2],ids[3]);}}
  return {positions:new Float32Array(positions),colors:new Float32Array(colors),indices:new Uint32Array(indices),stats:{resolution:{x:nx,y:ny,z:nz},occupiedVoxels:occupied,vertices:positions.length/3,triangles:indices.length/3,foregroundVolumeRatio:occupied/(nx*ny*nz),dimensions:{width:2,height:1,depth:dims.depth}}};
 }
