@@ -120,3 +120,19 @@ test("composed character exposes reusable rig controller and pivot groups",()=>{
  result.parts.rig.setAction("cheer",0);result.parts.rig.update(.3);
  assert.notEqual(result.parts.body.pivots.leftArm.rotation.z,0);
 });
+
+import {createAnimationStateMachine} from "../src/character/animation/animation-state-machine.js";
+test("animation state machine validates actions and advances on host-supplied time",()=>{
+ const body=createCharacterBody(THREE,new Group(),{skin:0xffbd83,accent:0xc92518}),rig=createCharacterRig({head:new Group(),body}),machine=createAnimationStateMachine(rig);
+ assert.equal(machine.getState().current,"idle");machine.play("wave",{now:4,duration:2,loop:false});
+ assert.equal(machine.getState().status,"transitioning");assert.equal(machine.update(5).progress,.5);
+ assert.equal(machine.getState().current,"wave");assert.equal(machine.update(6).status,"completed");
+ assert.equal(rig.getState().action,"wave");assert.throws(()=>machine.play("dance",{now:7}),/Unknown character action/);
+ assert.throws(()=>machine.play("idle",{now:7,duration:-1}),/duration/);
+});
+test("animation state machine supports looping and explicit stop without owning a timer",()=>{
+ const body=createCharacterBody(THREE,new Group(),{skin:0xffbd83,accent:0xc92518}),rig=createCharacterRig({head:new Group(),body}),machine=createAnimationStateMachine(rig);
+ machine.play("cheer",{now:10,duration:4,loop:true,easing:"linear"});assert.equal(machine.update(12).progress,.5);
+ assert.equal(machine.update(14).progress,0);const stopped=machine.stop(15);
+ assert.equal(stopped.current,"idle");assert.equal(stopped.status,"stopped");assert.equal(rig.getState().action,"idle");
+});
