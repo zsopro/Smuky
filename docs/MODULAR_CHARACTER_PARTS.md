@@ -100,3 +100,6 @@ The composer now exposes `parts.behavior`, a host-clock-driven coordinator that 
 ## Portable profile persistence
 
 The core exports `serializeCharacterProfile(profile)` and `deserializeCharacterProfile(json)`. The JSON envelope carries a format identifier and explicit schema version. Unknown versions, malformed JSON, and invalid profiles are rejected rather than silently coerced. The API returns normalized immutable profile data; storage location and synchronization remain the responsibility of the embedding application.
+
+
+The optional `createCharacterProfileRepository(storage, options)` adapter adds namespaced `save`, `load`, `remove`, and `list` operations on top of the versioned profile format. Pass browser `localStorage` or a compatible storage implementation explicitly. The core never reads browser globals and does not synchronize data to a server.
