@@ -27,7 +27,12 @@ export function createSmukyFace(T,head,m,parameters={}){
   puff(T,eye,m.white,0,0,0,.145*eyeWidth,.19,.075);
   puff(T,eye,m.iris,.018*eyeWidth,-.015,.062,.085*eyeWidth,.115,.04);
   puff(T,eye,m.pupil,.025*eyeWidth,-.015,.095,.046*eyeWidth,.075,.022);
-  puff(T,eye,m.shine,-.012*eyeWidth,.055,.116,.027,.035,.015);\n  // Separate skin-colored upper/lower lids move over the eyeball during a blink.\n  const upperLid=puff(T,eye,m.skin,0,.165,.105,.151,.075,.035);upperLid.name="eyelid-upper";\n  const lowerLid=puff(T,eye,m.skin,0,-.165,.105,.151,.055,.032);lowerLid.name="eyelid-lower";\n  const eyelids={upper:upperLid,lower:lowerLid,openUpperY:upperLid.position.y,openLowerY:lowerLid.position.y,closedUpperY:.025,closedLowerY:-.025,openUpperScaleY:upperLid.scale.y,openLowerScaleY:lowerLid.scale.y,closedUpperScaleY:.105,closedLowerScaleY:.085};\n  eye.userData??={};eye.userData.eyelids=eyelids;eyes.push(eye);
+  puff(T,eye,m.shine,-.012*eyeWidth,.055,.116,.027,.035,.015);
+  // Separate skin-colored upper/lower lids move over the eyeball during a blink.
+  const upperLid=puff(T,eye,m.skin,0,.165,.105,.151,.075,.035);upperLid.name="eyelid-upper";
+  const lowerLid=puff(T,eye,m.skin,0,-.165,.105,.151,.055,.032);lowerLid.name="eyelid-lower";
+  const eyelids={upper:upperLid,lower:lowerLid,openUpperY:upperLid.position.y,openLowerY:lowerLid.position.y,closedUpperY:.025,closedLowerY:-.025,openUpperScaleY:upperLid.scale.y,openLowerScaleY:lowerLid.scale.y,closedUpperScaleY:.105,closedLowerScaleY:.085};
+  eye.userData??={};eye.userData.eyelids=eyelids;eyes.push(eye);
   const brow=puff(T,head,m.hair,side*.235*eyeSpacing,.34+eyeLevel*.5+(side<0?browAsymmetry:-browAsymmetry),.47,.13*eyeWidth,.035,.035);if(brow.rotation)brow.rotation.z=side*eyeTilt;
   brows.push({brow,side});
   puff(T,head,m.cheek,side*.43*width,-.12,.405,.105*width,.055,.025);
@@ -40,5 +45,6 @@ export function createSmukyFace(T,head,m,parameters={}){
  const frown=tube(T,[[-.14,-.045,0],[-.07,.015,.012],[0,.035,.018],[.07,.015,.012],[.14,-.045,0]],.018,m.mouth);mouth.add(frown);frown.visible=false;
  const open=puff(T,mouth,mat(T,0x633e52),0,-.005,.02,.075,.012,.02);open.visible=false;
  const tongue=puff(T,mouth,m.tongue,0,-.045,.035,.038,.018,.01);tongue.visible=false;
- const eyelids=eyes.map(eye=>eye.userData.eyelids);\n return {eyes,brows,eyelids,mouth,smile,sadMouth,angryMouth,frown,open,tongue};
+ const eyelids=eyes.map(eye=>eye.userData.eyelids);
+ return {eyes,brows,eyelids,mouth,smile,sadMouth,angryMouth,frown,open,tongue};
 }
