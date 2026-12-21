@@ -66,49 +66,54 @@ function smokeMaterial(T,color,opacity,seed){
 }
 
 function createCurlBody(T,color,seed=0){
- // One open, asymmetric S-shaped lower body. The curve never closes into a ring.
+ // Broad flame/smoke mantle: a filled, open sweep, not a narrow serpent or closed ring.
  const points=[
-  new T.Vector3(0,-.24,0),new T.Vector3(-.06,-.53,.015),new T.Vector3(-.24,-.82,.025),
-  new T.Vector3(-.48,-1.12,.035),new T.Vector3(-.58,-1.42,.02),new T.Vector3(-.48,-1.68,-.015),
-  new T.Vector3(-.18,-1.84,-.04),new T.Vector3(.18,-1.82,-.055),new T.Vector3(.48,-1.65,-.04),
-  new T.Vector3(.62,-1.42,-.015),new T.Vector3(.56,-1.25,.015),new T.Vector3(.38,-1.2,.025)
+  new T.Vector3(0,-.34,0),new T.Vector3(-.12,-.63,.015),new T.Vector3(-.34,-.91,.025),
+  new T.Vector3(-.57,-1.2,.035),new T.Vector3(-.61,-1.48,.02),new T.Vector3(-.42,-1.7,-.015),
+  new T.Vector3(-.08,-1.82,-.04),new T.Vector3(.29,-1.78,-.055),new T.Vector3(.55,-1.59,-.04),
+  new T.Vector3(.57,-1.38,-.015),new T.Vector3(.39,-1.29,.015),new T.Vector3(.18,-1.39,.025)
  ];
- const curve=new T.CatmullRomCurve3(points,false,"centripetal"),rings=72,segments=24;
- const positions=[],colors=[],indices=[],centers=[],normals=[],binormals=[];
- const baseColor=new T.Color(color),highlight=new T.Color(0xffe2a0),shadow=new T.Color(0xff875c);
- const widthAt=u=>u<.1?.23+u*.85:u<.68?.31+.055*Math.sin((u-.1)/.58*Math.PI):Math.max(.012,.36*Math.pow(1-(u-.68)/.32,1.15));
- const depthAt=u=>widthAt(u)*.72;
+ const curve=new T.CatmullRomCurve3(points,false,"centripetal"),rings=88,segments=32;
+ const positions=[],colors=[],indices=[],normals=[],binormals=[];
+ const baseColor=new T.Color(color),highlight=baseColor.clone().lerp(new T.Color(0xffffff),.34),shadow=baseColor.clone().lerp(new T.Color(0x182b48),.18);
+ const widthAt=u=>{
+  if(u<.12)return .31+.95*u;
+  if(u<.62)return .43+.13*Math.sin((u-.12)/.5*Math.PI);
+  if(u<.88)return .55-.12*((u-.62)/.26);
+  return Math.max(.018,.43*Math.pow(1-(u-.88)/.12,1.1));
+ };
+ const depthAt=u=>widthAt(u)*.7;
+ const sideAt=t=>new T.Vector3(-t.y,t.x,0).normalize();
  for(let j=0;j<=rings;j++){
-  const u=j/rings,center=curve.getPointAt(u),tangent=curve.getTangentAt(u).normalize();
-  const side=new T.Vector3(-tangent.y,tangent.x,0).normalize(),depthAxis=new T.Vector3(0,0,1);
-  normals.push(side.clone());binormals.push(depthAxis.clone());
+  const u=j/rings,center=curve.getPointAt(u),tangent=curve.getTangentAt(u).normalize(),side=sideAt(tangent);
+  normals.push(side.clone());binormals.push(new T.Vector3(0,0,1));
   for(let i=0;i<=segments;i++){
-   const a=i/segments*Math.PI*2,sideOffset=Math.cos(a)*widthAt(u),depthOffset=Math.sin(a)*depthAt(u);
-   const v=center.clone().addScaledVector(side,sideOffset).addScaledVector(depthAxis,depthOffset);
-   centers.push(center.clone());positions.push(v.x,v.y,v.z);
-   const shade=baseColor.clone().lerp(highlight,.16+.2*Math.max(0,Math.sin(a+u*4+seed)));
-   shade.lerp(shadow,.1*Math.sin(u*Math.PI));colors.push(shade.r,shade.g,shade.b);
+   const a=i/segments*Math.PI*2,bulge=1+.045*Math.sin(u*11+seed+a*2),w=widthAt(u)*bulge,d=depthAt(u)*bulge;
+   const v=center.clone().addScaledVector(side,Math.cos(a)*w).add(new T.Vector3(0,0,Math.sin(a)*d));
+   positions.push(v.x,v.y,v.z);
+   const shade=baseColor.clone().lerp(highlight,.18+.18*Math.max(0,Math.sin(a+u*5+seed))).lerp(shadow,.1*Math.sin(u*Math.PI));
+   colors.push(shade.r,shade.g,shade.b);
    if(j<rings&&i<segments){const k=j*(segments+1)+i;indices.push(k,k+segments+1,k+1,k+1,k+segments+1,k+segments+2);}
   }
  }
  const geometry=new T.BufferGeometry();geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));geometry.setAttribute("color",new T.Float32BufferAttribute(colors,3));geometry.setIndex(indices);geometry.computeVertexNormals();
- const material=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.43,emissive:baseColor,emissiveIntensity:.1,side:T.DoubleSide});
- const mesh=new T.Mesh(geometry,material);mesh.name="curled-smoke-lower-body";mesh.castShadow=true;mesh.receiveShadow=true;
+ const material=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.48,emissive:baseColor,emissiveIntensity:.055,side:T.DoubleSide});
+ const mesh=new T.Mesh(geometry,material);mesh.name="broad-curled-flame-body";mesh.castShadow=true;mesh.receiveShadow=true;
  const update=time=>{
   const attr=geometry.attributes.position;
   for(let j=0;j<=rings;j++){
-   const u=j/rings,center=curve.getPointAt(u),tangent=curve.getTangentAt(u).normalize(),side=new T.Vector3(-tangent.y,tangent.x,0).normalize();
-   const sway=Math.sin(time*.82+u*4.8+seed)*(.018+.025*Math.sin(u*Math.PI));
+   const u=j/rings,center=curve.getPointAt(u),tangent=curve.getTangentAt(u).normalize(),side=sideAt(tangent);
+   const sway=Math.sin(time*.72+u*4.2+seed)*(.012+.025*Math.sin(u*Math.PI));
    for(let i=0;i<=segments;i++){
-    const k=j*(segments+1)+i,a=i/segments*Math.PI*2,wave=1+.025*Math.sin(time*.9+u*5+seed);
-    const v=center.clone().addScaledVector(side,Math.cos(a)*widthAt(u)*wave).add(new T.Vector3(sway,0,Math.sin(a)*depthAt(u)));
+    const k=j*(segments+1)+i,a=i/segments*Math.PI*2,wave=1+.018*Math.sin(time*.8+u*4.5+seed);
+    const bulge=1+.045*Math.sin(u*11+seed+a*2),w=widthAt(u)*bulge*wave,d=depthAt(u)*bulge*wave;
+    const v=center.clone().addScaledVector(side,Math.cos(a)*w).add(new T.Vector3(sway,0,Math.sin(a)*d));
     attr.setXYZ(k,v.x,v.y,v.z);
    }
   }
   attr.needsUpdate=true;geometry.computeVertexNormals();
  };
- const frames={normals,binormals};
- return {mesh,curve,frames,update,radiusAt:widthAt};
+ return {mesh,curve,frames:{normals,binormals},update,radiusAt:widthAt};
 }
 
 export function createSmuki(T,input){
@@ -134,7 +139,7 @@ export function createSmuki(T,input){
  const frown=tube(T,[[-.14,-.045,0],[-.07,.015,.012],[0,.035,.018],[.07,.015,.012],[.14,-.045,0]],.018,m.mouth);mouth.add(frown);frown.visible=false;
  const open=puff(T,mouth,mat(T,0x633e52),0,-.005,.02,.075,.012,.02);open.visible=false;
  const tongue=puff(T,mouth,m.tongue,0,-.045,.035,.038,.018,.01);tongue.visible=false;
- if(s.accessory==="star"){const a=new T.Mesh(new T.IcosahedronGeometry(.15,0),m.accent);a.position.set(0,-.52,.47);head.add(a);}
+ if(s.accessory==="star"){const a=new T.Mesh(new T.IcosahedronGeometry(.15,0),m.accent);a.position.set(.48,.39,.39);a.scale.setScalar(.52);head.add(a);}
  if(s.accessory==="flower"){for(let i=0;i<5;i++){const a=i*Math.PI*2/5;puff(T,head,m.accent,Math.cos(a)*.14,.86+Math.sin(a)*.12,.25,.1,.12,.07);}puff(T,head,m.gold,0,.86,.34,.08,.08,.06);}
  if(s.accessory==="goggles"){for(const x of [-.22,.22]){const a=new T.Mesh(new T.TorusGeometry(.13,.03,8,24),m.hair);a.position.set(x,.62,.48);head.add(a);}}
  if(s.accessory==="wizard"){const a=new T.Mesh(new T.ConeGeometry(.28,.5,24),m.hair);a.position.set(0,.98,0);head.add(a);const brim=new T.Mesh(new T.CylinderGeometry(.31,.31,.045,24),m.accent);brim.position.y=.74;head.add(brim);}
