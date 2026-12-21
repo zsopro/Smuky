@@ -36,7 +36,17 @@ export function createFaceGeometry(THREE,p,segments=72){
    const chinVolume=gauss(worldY-chinY,.13)*gauss(normalizedX,.32);
    const baseDepth=.46*(1-.09*Math.abs(vertical));
    const sculpt=front*(.035*cheekVolume+.022*browRidge-.018*eyeSocket+.075*noseBridge+.095*noseTip+.025*mouthMuzzle+.045*chinVolume);
-   const z=Math.cos(angle)*baseDepth+sculpt;
+   let multiViewDepth=0;
+   const surface=p.multiViewSurface;
+   if(front>.35&&Array.isArray(surface)){
+    let sum=0,weight=0;
+    for(let i=0;i<surface.length;i+=4){const point=surface[i];if(!point)continue;
+     const px=point.x*2*width,py=point.y*2*width,dx=nx*rx-px,dy=worldY-py,d2=dx*dx+dy*dy;
+     if(d2<.055){const w=Math.exp(-d2/.012)*Math.max(.05,point.confidence||.5);sum+=point.z*w;weight+=w;}
+    }
+    if(weight)multiViewDepth=(sum/weight)*.12;
+   }
+   const z=Math.cos(angle)*baseDepth+sculpt+multiViewDepth*front;
    positions.push(nx*rx,worldY,z);
    uvs.push(u,1-v);
   }
