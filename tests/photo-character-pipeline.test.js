@@ -29,3 +29,11 @@ test("reviewed photo landmarks become validated immutable profiles ready for the
  assert.ok(profiles.every(profile=>profile.id.startsWith("photo-ready-")));
  assert.throws(()=>createComposablePhotoProfiles({...base,skin:-1},landmarks),/Invalid character profile/);
 });
+
+test("reviewed profiles preserve finite measured feature coordinates",()=>{
+ const base={id:"feature-points",name:"Feature Points",body:"round",skin:0xffbd83,accent:0xc92518,hair:0xf04418,smoke:0xff4b12};
+ const profiles=createComposablePhotoProfiles(base,landmarks,{seed:3});
+ const points=profiles[0].faceParameters.featurePoints;
+ assert.ok(points.leftEyeOuter&&points.rightEyeOuter&&points.noseTip&&points.mouthCenter);
+ assert.ok(Object.values(points).every(point=>Number.isFinite(point.x)&&Number.isFinite(point.y)));
+});
