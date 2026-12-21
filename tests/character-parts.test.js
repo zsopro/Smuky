@@ -96,6 +96,7 @@ test("character rig exposes stable pivots and deterministic action controls",()=
  const head=new Group(),rig=createCharacterRig({head,body});
  assert.deepEqual(rig.actions,["idle","wave","cheer","look","turn"]);
  rig.setAction("wave",10);rig.update(10.5);
+ assert.equal(rig.getState().elapsed,.5);
  assert.ok(body.pivots.rightArm.rotation.z<-.8);
  rig.setAction("look",20);rig.update(20.5);
  assert.ok(Math.abs(head.rotation.y)>0);
