@@ -1,0 +1,20 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createCandidateProfiles} from "../src/image/photo-character-pipeline.js";
+const landmarks={
+ faceTop:{x:.5,y:.08},chin:{x:.5,y:.91},leftCheek:{x:.18,y:.53},rightCheek:{x:.82,y:.53},
+ leftEyeOuter:{x:.28,y:.37},leftEyeInner:{x:.43,y:.38},rightEyeInner:{x:.57,y:.38},rightEyeOuter:{x:.72,y:.37},
+ leftBrow:{x:.35,y:.29},rightBrow:{x:.65,y:.29},noseTip:{x:.5,y:.59},noseLeft:{x:.44,y:.55},noseRight:{x:.56,y:.55},
+ mouthLeft:{x:.39,y:.7},mouthRight:{x:.61,y:.7},mouthCenter:{x:.5,y:.7}
+};
+test("photo pipeline creates four distinct procedural profiles from confirmed landmarks",()=>{
+ const base={id:"photo",name:"Photo",body:"round",skin:0xffbd83,accent:0xc92518,hair:0xf04418,smoke:0xff4b12};
+ const candidates=createCandidateProfiles(base,landmarks,{seed:2});
+ assert.equal(candidates.length,4);
+ assert.equal(new Set(candidates.map(x=>x.id)).size,4);
+ assert.ok(candidates.every(x=>Number.isFinite(x.faceParameters.noseProjection)));
+ assert.ok(candidates.every(x=>x.sourceMeasurements.eyeWidth>0));
+});
+test("photo pipeline rejects incomplete user-confirmed landmarks",()=>{
+ assert.throws(()=>createCandidateProfiles({id:"x",name:"X"},{}),/Invalid face landmarks/);
+});
