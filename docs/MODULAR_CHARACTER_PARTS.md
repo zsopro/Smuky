@@ -103,3 +103,8 @@ The core exports `serializeCharacterProfile(profile)` and `deserializeCharacterP
 
 
 The optional `createCharacterProfileRepository(storage, options)` adapter adds namespaced `save`, `load`, `remove`, and `list` operations on top of the versioned profile format. Pass browser `localStorage` or a compatible storage implementation explicitly. The core never reads browser globals and does not synchronize data to a server.
+
+
+## Landmark-driven facial geometry
+
+`deriveFaceParameters(landmarks)` converts the editable 16-point face landmark set into normalized face proportions. `generateFaceVariants(landmarks, seed)` creates four bounded candidate profiles. Pass one candidate's `parameters` as `profile.faceParameters` to `createCharacterBase`; the composer applies the measured face width, eye spacing/size/level, nose dimensions/projection and mouth width/level to actual 3D geometry. The face remains procedural and editable: no source photo is embedded as a texture and no remote AI service is required.
