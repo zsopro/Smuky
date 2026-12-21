@@ -34,10 +34,12 @@ function mockThree() {
     }
   }
   class Material { constructor(options) { this.options = options; } }
+  class Curve { constructor(points) { this.points = points; } }
+  class TubeGeometry extends Geometry { constructor(curve, ...args) { super(curve, ...args); } }
   return {
     BufferGeometry: Geometry,
     Float32BufferAttribute: class { constructor(array, size) { this.array = array; this.itemSize = size; } },
-    BoxGeometry: Geometry, SphereGeometry: Geometry, CapsuleGeometry: Geometry, Group, Mesh,
+    BoxGeometry: Geometry, SphereGeometry: Geometry, CapsuleGeometry: Geometry, TubeGeometry, CatmullRomCurve3: Curve, Group, Mesh,
     MeshStandardMaterial: Material
   };
 }
@@ -74,12 +76,13 @@ test("creates finite indexed head geometry with computed normals", () => {
   assert.ok(geometry.attributes.position.array.every(Number.isFinite));
   assert.ok(geometry.index.every(i => i >= 0 && i < geometry.attributes.position.array.length / 3));
   assert.equal(geometry.normalsComputed, true);
+  assert.equal(geometry.userData.sculptedLandmarkSurface,true);
   assert.deepEqual(geometry.index.slice(0,3),[0,1,49]);
 });
 test("builds a complete stylized face with separate eyes, brows, nose, mouth and ears", () => {
   const THREE = mockThree();
   const model = createFaceModel(THREE, deriveFaceParameters(sample));
-  assert.equal(model.children.length, 28);
+  assert.equal(model.children.length, 26);
   assert.equal(model.userData.faceStyle, "smuky-smooth-cartoon");
   assert.ok(model.children.some(part => part.material.options?.color === 0x493326));
   assert.ok(model.children.every(part => part.geometry && part.material));
