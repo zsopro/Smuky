@@ -94,7 +94,7 @@ export function createSmuki(T,input){
  const bodyParts=createCharacterBody(T,root,{skin:s.skin,accent:s.accent,proportions:s.proportions});
  if(s.body==="cloud"){for(const [x,y,sx,sy] of [[-.43,-.12,.35,.37],[.43,-.1,.35,.36],[-.25,.35,.35,.32],[.25,.34,.35,.32]])puff(T,head,m.skin,x,y,0,sx,sy,.4);}
  const {eyes,brows,mouth,smile,sadMouth,angryMouth,frown,open,tongue}=createSmukyFace(T,head,m);
- createCharacterAccessory(T,head,root,s.accessory,{accent:m.accent,hair:m.hair,gold:m.gold});
+ const accessoryParts=createCharacterAccessory(T,head,root,s.accessory,{accent:m.accent,hair:m.hair,gold:m.gold});
    // Broad flame mantle is the actual lower body; wisps are accents, not structural tubes.
   const smoke=new T.Group();smoke.name="signature-flame-"+profile.style;root.add(smoke);
   const mantle=createFlameMantle(T,s.smoke,SMUKI_CAST.findIndex(v=>v.id===s.id)*1.91);smoke.add(mantle.mesh);
@@ -176,5 +176,7 @@ export function createSmuki(T,input){
   root.scale.set(1+(jumping?jumpPulse*.06:running?Math.abs(runPulse)*.025:0),1-(jumping?jumpPulse*.08:running?Math.abs(runPulse)*.035:0),1+(jumping?jumpPulse*.06:0));
   if(surprised)root.scale.multiplyScalar(1+Math.max(0,Math.sin(t*5))*.035);
  };
- root.userData.smokeStyle=profile.style;root.userData.smokeBody=mantle.mesh;root.userData.lowerBody=mantle.mesh;root.userData.update(0);return root;
+ root.userData.smokeStyle=profile.style;root.userData.smokeBody=mantle.mesh;root.userData.lowerBody=mantle.mesh;
+ root.userData.parts={head,body:bodyParts,face:{eyes,brows,mouth,smile,sadMouth,angryMouth,frown,open,tongue},hair:head.children.filter(part=>String(part.name).includes("flame")),accessories:accessoryParts,flame:{mesh:mantle.mesh,update:mantle.update}};
+ root.userData.update(0);return root;
 }
