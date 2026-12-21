@@ -4,3 +4,5 @@ export * from "./core/index.js";
 export * from "./parts/index.js";
 export {exportCharacterGLB,createGLBBlob} from "./export/character-export.js";
 export {createCharacterRig} from "./animation/character-rig.js";
+
+export {createAnimationStateMachine} from "./animation/animation-state-machine.js";
