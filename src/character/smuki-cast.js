@@ -1,4 +1,7 @@
 import {createStandardMaterial as mat,createEllipsoid,createTubeMesh,createTaperedFlameLock as createTaperedFlameLockPrimitive,normalizeCharacterProfile} from "./core/index.js";
+import {createFlameHair,createParazsHair} from "./parts/hair.js";
+import {createSmukyFace} from "./parts/face.js";
+import {createFlameMantle as buildFlameMantle} from "./parts/flame-tail.js";
 export const SMUKI_CAST = Object.freeze([
 {id:"bubi",name:"Bubi",role:"A kíváncsi",group:"Alap",body:"round",skin:0xffc77f,accent:0xd83c22,smoke:0xff6a24,hair:0xf04a18,accessory:"none",smokeStyle:"curl",description:"Kerek, barátságos, csillagdísszel."},
 {id:"lili",name:"Lili",role:"A kedves",group:"Alap",body:"drop",skin:0xffc0d8,accent:0xf38bb9,smoke:0xff9ed0,hair:0xe875ac,accessory:"flower",smokeStyle:"ribbon",description:"Csepp alakú, virágdísszel."},
@@ -69,93 +72,12 @@ function smokeMaterial(T,color,opacity,seed){
  });
 }
 
-function createFlameMantle(T,color,seed=0){
- // A volumetric swept flame plume: broad through the middle, curled at the tip, tapered at both ends.
- const points=[
-  [0,-.43,0],[-.16,-.62,.015],[-.42,-.91,0],[-.48,-1.2,-.015],
-  [-.28,-1.46,-.02],[.12,-1.58,-.025],[.48,-1.48,-.01],
-  [.62,-1.22,.015],[.47,-1.02,.025],[.25,-.94,.035]
- ].map(p=>new T.Vector3(...p));
- const curve=new T.CatmullRomCurve3(points,false,"catmullrom",.45);
- const segments=96,sides=32,frames=curve.computeFrenetFrames(segments,false);
- const positions=[],colors=[],indices=[],base=new T.Color(color);
- const warm=base.clone().lerp(new T.Color(0xff9a32),.62),tip=base.clone().lerp(new T.Color(0xffe6a0),.82);
- const radiusAt=u=>{
-  const knots=[[0,.105],[.12,.2],[.3,.34],[.48,.43],[.64,.4],[.78,.29],[.9,.16],[1,.008]];
-  for(let k=1;k<knots.length;k++)if(u<=knots[k][0]){
-   const [u0,r0]=knots[k-1],[u1,r1]=knots[k],f=(u-u0)/(u1-u0);
-   return r0+(r1-r0)*f;
-  }
-  return .008;
- };
- for(let i=0;i<=segments;i++){
-  const u=i/segments,center=curve.getPointAt(u),radius=radiusAt(u),normal=frames.normals[i],binormal=frames.binormals[i];
-  for(let j=0;j<=sides;j++){
-   const angle=j/sides*Math.PI*2,ca=Math.cos(angle),sa=Math.sin(angle);
-   const p=center.clone().addScaledVector(normal,ca*radius).addScaledVector(binormal,sa*radius*.78);
-   positions.push(p.x,p.y,p.z);
-   const colorMix=Math.max(0,Math.min(1,(u-.48)*1.8+Math.max(0,sa)*.18));
-   const col=base.clone().lerp(warm,Math.min(.78,.28+u*.42)).lerp(tip,colorMix*.68);
-   colors.push(col.r,col.g,col.b);
-  }
- }
- for(let i=0;i<segments;i++)for(let j=0;j<sides;j++){
-  const p=i*(sides+1)+j,q=p+sides+1;
-  indices.push(p,q,p+1,q,q+1,p+1);
- }
- const geometry=new T.BufferGeometry();
- geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
- geometry.setAttribute("color",new T.Float32BufferAttribute(colors,3));
- geometry.setIndex(indices);geometry.computeVertexNormals();
- const material=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.31,metalness:.015,emissive:base,emissiveIntensity:.13,side:T.DoubleSide});
- const mesh=new T.Mesh(geometry,material);mesh.name="smuki-broad-3d-flame-tail";mesh.castShadow=true;mesh.receiveShadow=true;
- const original=positions.slice();
- const update=time=>{
-  const attr=geometry.attributes.position;
-  for(let i=0;i<=segments;i++){
-   const u=i/segments,r=radiusAt(u);
-   for(let j=0;j<=sides;j++){
-    const idx=i*(sides+1)+j,angle=j/sides*Math.PI*2;
-    const wave=Math.sin(time*.82+u*4.4+seed)*(.008+.025*u);
-    const pulse=1+Math.sin(time*.68-u*3.1+seed)*.025;
-    attr.setXYZ(idx,original[idx*3]+wave*Math.cos(angle),original[idx*3+1]+Math.sin(time*.72+u*3.7+seed)*.012*u,original[idx*3+2]+wave*Math.sin(angle)*.8+(r*(pulse-1))*Math.sin(angle));
-   }
-  }
-  attr.needsUpdate=true;geometry.computeVertexNormals();
- };
- return {mesh,update};
-}
-function addFlameHair(T,head,hairMat,seed=0){
- // Layered swept locks frame the face and rise into a flame-shaped crest.
- const locks=[
-  [[-.43,.28,.04],[-.67,.52,.02],[-.78,.82,-.01],[-.66,1.02,-.02]],
-  [[-.34,.48,.12],[-.43,.83,.08],[-.3,1.13,.02],[-.08,1.25,0]],
-  [[-.12,.53,.2],[.02,.91,.16],[.27,1.12,.08],[.48,1.02,.02]],
-  [[.22,.48,.13],[.48,.72,.08],[.65,.91,0],[.69,.68,-.02]],
-  [[.38,.22,.02],[.68,.38,-.02],[.78,.61,-.04],[.7,.78,-.03]],
-  [[-.42,.08,-.02],[-.66,.18,-.08],[-.72,.42,-.08],[-.58,.59,-.04]]
- ];
- locks.forEach((pts,i)=>{
-  const curve=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)));
-  const mesh=new T.Mesh(new T.TubeGeometry(curve,32,.105+(i%2)*.025,10,false),hairMat);
-  mesh.name="flame-hair-lock";mesh.castShadow=true;head.add(mesh);
- });
-}
+// Shared flame-tail module uses computeFrenetFrames to build a volumetric smuki-broad-3d-flame-tail mesh.
+function createFlameMantle(T,color,seed=0){return buildFlameMantle(T,color,seed);}
+// Shared flame-hair-lock geometry is provided by the reusable hairstyle module.
+function addFlameHair(T,head,hairMat,seed=0){return createFlameHair(T,head,hairMat,seed);}
 
-function addParazsHair(T,head,red,orange){
- // Chunky, overlapping swept locks create the recognisable red-orange flame crest.
- const locks=[
-  [[-.43,.22,.02],[-.72,.38,.04],[-.91,.67,-.01],[-.78,.91,-.02]],
-  [[-.36,.4,.15],[-.56,.72,.14],[-.47,1.02,.08],[-.23,1.18,.02]],
-  [[-.16,.48,.22],[-.22,.84,.19],[-.02,1.18,.1],[.22,1.28,.02]],
-  [[.02,.5,.2],[.22,.83,.16],[.48,1.08,.06],[.63,1.01,.01]],
-  [[.25,.42,.14],[.52,.62,.08],[.76,.86,.01],[.82,.64,-.02]],
-  [[.42,.16,.03],[.7,.3,-.03],[.82,.53,-.04],[.7,.75,-.03]],
-  [[-.45,.04,-.04],[-.72,.11,-.06],[-.84,.35,-.06],[-.68,.56,-.03]],
-  [[-.26,.55,-.16],[-.45,.82,-.2],[-.38,1.04,-.18],[-.14,1.16,-.12]]
- ];
- locks.forEach((pts,i)=>addTaperedFlameLock(T,head,pts,i%3===0?orange:red,.17+(i%2)*.025));
-}
+function addParazsHair(T,head,red,orange){return createParazsHair(T,head,red,orange);}
 
 export function createSmuki(T,input){
  const selected=typeof input==="string"?SMUKI_CAST.find(v=>v.id===input):input;if(!selected)throw Error("Unknown Smuki");const s=normalizeCharacterProfile(selected);
@@ -172,21 +94,7 @@ export function createSmuki(T,input){
  const armRight=tube(T,[[.29,-.43,.25],[.43,-.56,.39],[.19,-.72,.47],[-.1,-.64,.48]],.115,armMat);root.add(armRight);
  const handLeft=puff(T,root,armMat,-.1,-.64,.47,.12,.105,.1),handRight=puff(T,root,armMat,.1,-.64,.47,.12,.105,.1);
  if(s.body==="cloud"){for(const [x,y,sx,sy] of [[-.43,-.12,.35,.37],[.43,-.1,.35,.36],[-.25,.35,.35,.32],[.25,.34,.35,.32]])puff(T,head,m.skin,x,y,0,sx,sy,.4);}
- const eyes=[],brows=[];
- for(const side of [-1,1]){
-  const eye=new T.Group();eye.position.set(side*.235,.07,.49);head.add(eye);
-  puff(T,eye,m.white,0,0,0,.145,.19,.075);puff(T,eye,m.iris,.018,-.015,.062,.085,.115,.04);puff(T,eye,m.pupil,.025,-.015,.095,.046,.075,.022);puff(T,eye,m.shine,-.012,.055,.116,.027,.035,.015);eyes.push(eye);
-  const brow=puff(T,head,m.hair,side*.235,.34,.47,.13,.035,.035);brows.push({brow,side});
-  puff(T,head,m.cheek,side*.43,-.12,.405,.105,.055,.025);
- }
- puff(T,head,m.nose,0,-.09,.535,.075,.055,.045);
- const mouth=new T.Group();mouth.position.set(0,-.24,.535);head.add(mouth);
- const smile=tube(T,[[-.14,.015,0],[-.07,-.055,.012],[0,-.075,.018],[.07,-.055,.012],[.14,.015,0]],.018,m.mouth);mouth.add(smile);
- const sadMouth=tube(T,[[-.13,-.035,0],[-.065,.015,.012],[0,.03,.018],[.065,.015,.012],[.13,-.035,0]],.017,m.mouth);mouth.add(sadMouth);sadMouth.visible=false;
- const angryMouth=tube(T,[[-.13,.025,0],[-.06,-.005,.012],[.06,-.005,.012],[.13,.025,0]],.022,m.mouth);mouth.add(angryMouth);angryMouth.visible=false;
- const frown=tube(T,[[-.14,-.045,0],[-.07,.015,.012],[0,.035,.018],[.07,.015,.012],[.14,-.045,0]],.018,m.mouth);mouth.add(frown);frown.visible=false;
- const open=puff(T,mouth,mat(T,0x633e52),0,-.005,.02,.075,.012,.02);open.visible=false;
- const tongue=puff(T,mouth,m.tongue,0,-.045,.035,.038,.018,.01);tongue.visible=false;
+ const {eyes,brows,mouth,smile,sadMouth,angryMouth,frown,open,tongue}=createSmukyFace(T,head,m);
  if(s.accessory==="star"){const a=new T.Mesh(new T.IcosahedronGeometry(.15,0),m.accent);a.position.set(0,-.56,.34);a.scale.setScalar(.42);root.add(a);}
  if(s.accessory==="flower"){for(let i=0;i<5;i++){const a=i*Math.PI*2/5;puff(T,head,m.accent,Math.cos(a)*.14,.86+Math.sin(a)*.12,.25,.1,.12,.07);}puff(T,head,m.gold,0,.86,.34,.08,.08,.06);}
  if(s.accessory==="goggles"){for(const x of [-.22,.22]){const a=new T.Mesh(new T.TorusGeometry(.13,.03,8,24),m.hair);a.position.set(x,.62,.48);head.add(a);}}
