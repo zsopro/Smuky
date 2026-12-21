@@ -67,6 +67,8 @@ test("inn proportions, character scale, stair traversal and wall collision stay 
  const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
  assert.ok(html.includes("avatar.scale.setScalar(.9)"),"player model is uniformly scaled");
  assert.ok(html.includes("buildHouse(15,0,1.18,'inn')"),"main inn is enlarged proportionally");
+ assert.ok(html.includes("for(let i=0;i<8;i++)"),"eight stair treads provide a continuous climb to the upper landing");
+ assert.ok(html.includes("base+.38*scale+i*.4*scale"),"the final stair tread aligns with the upper floor height");
  assert.ok(html.includes("mesh:tread,stair:true"),"each visible stair tread is registered as a walkable stair");
  assert.ok(html.includes("function stairTopAt(x,z,baseY)"),"stair top height is resolved from actual tread footprints");
  assert.ok(html.includes("if(p.stair)return false"),"stair treads are not treated as blocking platform sides");
