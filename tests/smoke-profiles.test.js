@@ -70,9 +70,11 @@ test("complete fire-child model has swept hair, crossed arms and a broad animate
   assert.match(source, /smuki-broad-3d-flame-tail/);
   assert.match(source, /function addFlameHair/);
   assert.match(source, /flame-hair-lock/);
-  assert.match(source, /upper-torso/);
-  assert.match(source, /armLeft/);
-  assert.match(source, /armRight/);
+  assert.match(source, /createCharacterBody/);
+  const body = fs.readFileSync(new URL("../src/character/parts/body.js", import.meta.url), "utf8");
+  assert.match(body, /upper-torso/);
+  assert.match(body, /crossed-arm-left/);
+  assert.match(body, /crossed-arm-right/);
   assert.match(source, /mantle\.update\(t\*speed\*locomotion\)/);
   assert.match(source, /root\.userData\.lowerBody=mantle\.mesh/);
   assert.doesNotMatch(source, /createCurlBody/);
