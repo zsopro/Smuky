@@ -1,6 +1,6 @@
 /**
  * Deterministic, local-only photo quality checks.
- * These metrics assess capture usability, not identity or beauty.
+ * Metrics are evaluated on a small face-frame sample before accepting a capture.
  */
 export function analyzeCapture(imageData) {
   const { data, width, height } = imageData || {};
@@ -15,12 +15,10 @@ export function analyzeCapture(imageData) {
   }
   const mean = sum / gray.length;
   const variance = Math.max(0, sumSq / gray.length - mean * mean);
-  for (let y = 1; y < height - 1; y++) {
-    for (let x = 1; x < width - 1; x++) {
-      const i = y * width + x;
-      const lap = gray[i - width] + gray[i + width] + gray[i - 1] + gray[i + 1] - 4 * gray[i];
-      edgeEnergy += lap * lap; count++;
-    }
+  for (let y = 1; y < height - 1; y++) for (let x = 1; x < width - 1; x++) {
+    const i = y * width + x;
+    const lap = gray[i-width] + gray[i+width] + gray[i-1] + gray[i+1] - 4*gray[i];
+    edgeEnergy += lap * lap; count++;
   }
   const sharpness = count ? edgeEnergy / count : 0;
   const brightness = mean / 255;
@@ -28,12 +26,13 @@ export function analyzeCapture(imageData) {
   const scoreBrightness = Math.max(0, 1 - Math.abs(brightness - 0.52) / 0.52);
   const scoreContrast = Math.min(1, contrast / 0.35);
   const scoreSharpness = Math.min(1, sharpness / 180);
-  const score = Math.round((scoreBrightness * 0.35 + scoreContrast * 0.2 + scoreSharpness * 0.45) * 100);
+  const score = Math.round((scoreBrightness*.35 + scoreContrast*.2 + scoreSharpness*.45)*100);
   const feedback = [];
-  if (brightness < 0.22) feedback.push("Kevés a fény: fordulj világosabb hely felé.");
-  else if (brightness > 0.88) feedback.push("Túl erős a fény: kerüld a közvetlen ellenfényt.");
-  if (sharpness < 18) feedback.push("A kép életlennek tűnik: tartsd stabilan a telefont.");
-  if (contrast < 0.08) feedback.push("Túl alacsony a kontraszt: válassz egyenletesebb megvilágítást.");
-  if (!feedback.length) feedback.push("A kép fény- és élességi értékei megfelelőek.");
-  return Object.freeze({ score, brightness, contrast, sharpness, feedback, passed: score >= 55 && brightness >= 0.16 && brightness <= 0.94 && sharpness >= 8 });
+  if (brightness < .22) feedback.push("Kevés a fény: fordulj világosabb hely felé.");
+  else if (brightness > .88) feedback.push("Túl erős a fény: kerüld a közvetlen ellenfényt.");
+  if (sharpness < 22) feedback.push("A kép elmosódott vagy életlen. Tartsd stabilan a telefont, várd meg az élességet, majd próbáld újra.");
+  if (contrast < .08) feedback.push("Túl alacsony a kontraszt: válassz egyenletesebb megvilágítást.");
+  if (!feedback.length) feedback.push("A kép élessége, fényereje és kontrasztja megfelelő.");
+  const passed = score >= 60 && brightness >= .2 && brightness <= .9 && contrast >= .08 && sharpness >= 22;
+  return Object.freeze({ score, brightness, contrast, sharpness, feedback, passed });
 }
