@@ -66,15 +66,49 @@ function smokeMaterial(T,color,opacity,seed){
 }
 
 function createCurlBody(T,color,seed=0){
- const points=[new T.Vector3(0,-.55,0),new T.Vector3(-.16,-.78,.02),new T.Vector3(-.48,-1.02,.08),new T.Vector3(-.72,-1.3,.12),new T.Vector3(-.64,-1.56,.04),new T.Vector3(-.34,-1.73,-.08),new T.Vector3(.08,-1.77,-.13),new T.Vector3(.48,-1.62,-.08),new T.Vector3(.68,-1.36,.02),new T.Vector3(.57,-1.14,.12),new T.Vector3(.28,-1.08,.16),new T.Vector3(.12,-1.2,.12)];
- const curve=new T.CatmullRomCurve3(points,false,"catmullrom",.42),rings=64,segments=20,frames=curve.computeFrenetFrames(rings,false),positions=[],colors=[],indices=[],centers=[],radials=[];
- const baseColor=new T.Color(color),highlight=new T.Color(0xffd98c),shadow=new T.Color(0xff713f);
- const radiusAt=u=>u<.12?.27+u*.48:u<.68?.33+.055*Math.sin((u-.12)/.56*Math.PI):Math.max(.018,.36*(1-(u-.68)/.32));
- for(let j=0;j<=rings;j++){const u=j/rings,center=curve.getPointAt(u),radius=radiusAt(u);for(let i=0;i<=segments;i++){const a=i/segments*Math.PI*2,n=frames.normals[j],b=frames.binormals[j],radial=n.clone().multiplyScalar(Math.cos(a)).add(b.clone().multiplyScalar(Math.sin(a))).normalize(),v=center.clone().addScaledVector(radial,radius);centers.push(center.clone());radials.push(radial);positions.push(v.x,v.y,v.z);const shade=baseColor.clone().lerp(highlight,.18+.18*Math.max(0,Math.sin(a+u*5+seed)));shade.lerp(shadow,.12*Math.sin(u*Math.PI));colors.push(shade.r,shade.g,shade.b);if(j<rings&&i<segments){const k=j*(segments+1)+i;indices.push(k,k+segments+1,k+1,k+1,k+segments+1,k+segments+2);}}}
+ // One open, asymmetric S-shaped lower body. The curve never closes into a ring.
+ const points=[
+  new T.Vector3(0,-.24,0),new T.Vector3(-.06,-.53,.015),new T.Vector3(-.24,-.82,.025),
+  new T.Vector3(-.48,-1.12,.035),new T.Vector3(-.58,-1.42,.02),new T.Vector3(-.48,-1.68,-.015),
+  new T.Vector3(-.18,-1.84,-.04),new T.Vector3(.18,-1.82,-.055),new T.Vector3(.48,-1.65,-.04),
+  new T.Vector3(.62,-1.42,-.015),new T.Vector3(.56,-1.25,.015),new T.Vector3(.38,-1.2,.025)
+ ];
+ const curve=new T.CatmullRomCurve3(points,false,"centripetal"),rings=72,segments=24;
+ const positions=[],colors=[],indices=[],centers=[],normals=[],binormals=[];
+ const baseColor=new T.Color(color),highlight=new T.Color(0xffe2a0),shadow=new T.Color(0xff875c);
+ const widthAt=u=>u<.1?.23+u*.85:u<.68?.31+.055*Math.sin((u-.1)/.58*Math.PI):Math.max(.012,.36*Math.pow(1-(u-.68)/.32,1.15));
+ const depthAt=u=>widthAt(u)*.72;
+ for(let j=0;j<=rings;j++){
+  const u=j/rings,center=curve.getPointAt(u),tangent=curve.getTangentAt(u).normalize();
+  const side=new T.Vector3(-tangent.y,tangent.x,0).normalize(),depthAxis=new T.Vector3(0,0,1);
+  normals.push(side.clone());binormals.push(depthAxis.clone());
+  for(let i=0;i<=segments;i++){
+   const a=i/segments*Math.PI*2,sideOffset=Math.cos(a)*widthAt(u),depthOffset=Math.sin(a)*depthAt(u);
+   const v=center.clone().addScaledVector(side,sideOffset).addScaledVector(depthAxis,depthOffset);
+   centers.push(center.clone());positions.push(v.x,v.y,v.z);
+   const shade=baseColor.clone().lerp(highlight,.16+.2*Math.max(0,Math.sin(a+u*4+seed)));
+   shade.lerp(shadow,.1*Math.sin(u*Math.PI));colors.push(shade.r,shade.g,shade.b);
+   if(j<rings&&i<segments){const k=j*(segments+1)+i;indices.push(k,k+segments+1,k+1,k+1,k+segments+1,k+segments+2);}
+  }
+ }
  const geometry=new T.BufferGeometry();geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));geometry.setAttribute("color",new T.Float32BufferAttribute(colors,3));geometry.setIndex(indices);geometry.computeVertexNormals();
- const material=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.48,emissive:baseColor,emissiveIntensity:.13}),mesh=new T.Mesh(geometry,material);mesh.name="curled-smoke-lower-body";mesh.castShadow=true;mesh.receiveShadow=true;
- const update=time=>{const attr=geometry.attributes.position;for(let k=0;k<centers.length;k++){const u=Math.floor(k/(segments+1))/rings,wave=1+.035*Math.sin(time*.95+u*5.4+seed)+.018*Math.sin(time*.61-u*8.2),p=centers[k].clone().addScaledVector(radials[k],radiusAt(u)*wave);attr.setXYZ(k,p.x,p.y,p.z);}attr.needsUpdate=true;geometry.computeVertexNormals();};
- return {mesh,curve,frames,update,radiusAt};
+ const material=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.43,emissive:baseColor,emissiveIntensity:.1,side:T.DoubleSide});
+ const mesh=new T.Mesh(geometry,material);mesh.name="curled-smoke-lower-body";mesh.castShadow=true;mesh.receiveShadow=true;
+ const update=time=>{
+  const attr=geometry.attributes.position;
+  for(let j=0;j<=rings;j++){
+   const u=j/rings,center=curve.getPointAt(u),tangent=curve.getTangentAt(u).normalize(),side=new T.Vector3(-tangent.y,tangent.x,0).normalize();
+   const sway=Math.sin(time*.82+u*4.8+seed)*(.018+.025*Math.sin(u*Math.PI));
+   for(let i=0;i<=segments;i++){
+    const k=j*(segments+1)+i,a=i/segments*Math.PI*2,wave=1+.025*Math.sin(time*.9+u*5+seed);
+    const v=center.clone().addScaledVector(side,Math.cos(a)*widthAt(u)*wave).add(new T.Vector3(sway,0,Math.sin(a)*depthAt(u)));
+    attr.setXYZ(k,v.x,v.y,v.z);
+   }
+  }
+  attr.needsUpdate=true;geometry.computeVertexNormals();
+ };
+ const frames={normals,binormals};
+ return {mesh,curve,frames,update,radiusAt:widthAt};
 }
 
 export function createSmuki(T,input){
@@ -111,7 +145,7 @@ export function createSmuki(T,input){
   const clouds=[];
   for(let i=0;i<SMOKE_RENDER_CONFIG.cloudCount;i++){const u=.06+(i/(SMOKE_RENDER_CONFIG.cloudCount-1))*.88,angle=i*2.399963,material=smokeMaterial(T,s.smoke,i%3===0?.3:.48,i*.731+SMUKI_CAST.findIndex(v=>v.id===s.id)*2.17),size=.15+(i%4)*.025,p=puff(T,smoke,material,0,0,0,size,size*1.1,size);clouds.push({p,material,u,angle,phase:i*1.43,size});}
   const wisps=[];for(let i=0;i<SMOKE_RENDER_CONFIG.wispCount;i++){const material=smokeMaterial(T,s.smoke,.22,13+i*2.31),p=puff(T,smoke,material,0,0,0,.12,.2,.12);wisps.push({p,material,phase:i*1.57,u:.12+(i/(SMOKE_RENDER_CONFIG.wispCount-1))*.76,branch:i%3});}
-  const torso=puff(T,root,m.accent,0,-.57,.01,.27,.3,.22);
+  // The curled lower-body mesh now replaces the old separate accent-colored torso.
  // Action timestamps use the same seconds-based clock as update(time, mood).
  let action={type:"idle",startedAt:0};
  root.userData.setAction=(type,at=0)=>{
@@ -153,7 +187,7 @@ export function createSmuki(T,input){
    clouds.forEach(({p,material,u,angle,phase,size},i)=>{const point=curlBody.curve.getPointAt(u),fi=Math.min(64,Math.max(0,Math.round(u*64))),normal=curlBody.frames.normals[fi],binormal=curlBody.frames.binormals[fi],wave=t*speed*.55+phase,spread=size*(1+.22*Math.sin(wave)),outward=normal.clone().multiplyScalar(Math.cos(angle+wave*.18)).add(binormal.clone().multiplyScalar(Math.sin(angle+wave*.18))),drift=Math.sin(wave*.7+u*5)*(.07+profile.spread*.07)+(running?-.1:0),lift=Math.cos(wave*.52+u*4)*.07+jumpPulse*.08;p.position.copy(point).addScaledVector(outward,spread*1.2).add(new T.Vector3(drift,lift,0));p.scale.set(spread*(1.15+u*.2),spread*(.9+.15*Math.sin(wave)),spread*(1.05+.12*Math.cos(wave*.8)));p.rotation.z=Math.sin(wave*.4)*.28;material.uniforms.uTime.value=t*.24+u*.65;material.uniforms.uOpacity.value=(.26+Math.max(0,Math.sin(wave*.32))*.18+jumpPulse*.08+(running?.08:0))*SMOKE_RENDER_CONFIG.smokeVisibility;});
    wisps.forEach(({p,material,phase,u},i)=>{const point=curlBody.curve.getPointAt(u),fi=Math.min(64,Math.round(u*64)),normal=curlBody.frames.normals[fi],binormal=curlBody.frames.binormals[fi],w=t*speed*.42+phase*.18,side=Math.sin(w*.55+i*.31)*(.16+i*.009)+(running?-.18:0),lift=Math.cos(w*.42+i*.23)*(.1+i*.008);p.position.copy(point).addScaledVector(normal,side).addScaledVector(binormal,Math.sin(w*.48+i*.27)*.12).add(new T.Vector3(0,lift+jumpPulse*.1,0));p.rotation.z=Math.sin(w*.34+i*.2)*.42;p.scale.set(.11+Math.abs(Math.sin(w*.3+i*.2))*(.12+i*.003),.14+Math.abs(Math.cos(w*.27+i*.3))*(.13+i*.006),.11+i*.003);material.uniforms.uTime.value=t*.28;material.uniforms.uOpacity.value=(.15+Math.max(0,Math.sin(w*.32+i*.15))*.13+jumpPulse*.1+(running?.1:0))*SMOKE_RENDER_CONFIG.smokeVisibility;});
    smoke.rotation.z=profile.style==="spiral"?Math.sin(t*speed*.28)*.055:Math.sin(t*speed*.22)*.025*energy;
-  torso.scale.y=happy?1+Math.max(0,Math.sin(t*6))*.12:1;
+  
   root.position.y=Math.sin(t*2.2+s.id.length)*.035+(happy?Math.max(0,Math.sin(t*5))*.07:0)-(sad?.045:0)+jumpHeight+(running?Math.abs(runPulse)*.035:0);
   root.rotation.z=Math.sin(t*2.2+s.id.length)*.025+(running?Math.sin(t*17)*.055:0)+(jumping?-jumpPulse*.08:0);
   root.scale.set(1+(jumping?jumpPulse*.06:running?Math.abs(runPulse)*.025:0),1-(jumping?jumpPulse*.08:running?Math.abs(runPulse)*.035:0),1+(jumping?jumpPulse*.06:0));
