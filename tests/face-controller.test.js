@@ -27,3 +27,21 @@ test("gaze clamps finite input and rejects NaN; blink is deterministic",()=>{
 test("face controller requires a complete reusable face contract",()=>{
  assert.throws(()=>createFaceController({eyes:[],brows:[]}),/two eyes and two brows/);
 });
+
+test("blink progress moves upper and lower geometric eyelids without scaling the eyeball",()=>{
+ const {face,eyes}=fixture();
+ face.eyelids=eyes.map(()=>({
+  upper:{position:{y:.16},scale:{y:.07}},lower:{position:{y:-.16},scale:{y:.05}},
+  openUpperY:.16,openLowerY:-.16,closedUpperY:.02,closedLowerY:-.02,
+  openUpperScaleY:.07,openLowerScaleY:.05,closedUpperScaleY:.1,closedLowerScaleY:.09
+ }));
+ const controller=createFaceController(face);
+ controller.setBlinkProgress(.5);
+ assert.equal(face.eyelids[0].upper.position.y,.09);
+ assert.equal(face.eyelids[0].lower.position.y,-.09);
+ assert.equal(eyes[0].scale.y,1);
+ controller.blink(true);
+ assert.equal(face.eyelids[1].upper.position.y,.02);
+ assert.equal(face.eyelids[1].lower.position.y,-.02);
+ assert.equal(controller.getState().blinkProgress,1);
+});
