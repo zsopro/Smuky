@@ -66,7 +66,7 @@ export function deriveFaceParameters(landmarks) {
     // Preserve measured 2D feature locations so the 3D builder can place parts directly.
     featurePoints: Object.freeze(Object.fromEntries(LANDMARK_KEYS.map(key => [key, Object.freeze({
       x: clamp((landmarks[key].x - (landmarks.leftCheek.x + landmarks.rightCheek.x) / 2) / cheekWidth, -0.65, 0.65),
-      y: clamp((landmarks.faceTop.y - landmarks[key].y) / faceHeight, -0.12, 1.12)
+      y: clamp((landmarks[key].y - landmarks.faceTop.y) / faceHeight, 0, 1)
     })])))
   });
 }
