@@ -5,7 +5,7 @@ import {serializeCharacterProfile,deserializeCharacterProfile} from "./profile-s
  * Storage is injected by the host; this module has no browser-global dependency.
  */
 export function createCharacterProfileRepository(storage,{namespace="smuky:characters"}={}){
- if(!storage||typeof storage.getItem!=="function"||typeof storage.setItem!=="function"||typeof storage.removeItem!=="function"||typeof storage.key!=="function"||!Number.isInteger(storage.length))throw new TypeError("A localStorage-compatible adapter with getItem, setItem, removeItem, key and length is required");
+ if(!storage||typeof storage.getItem!=="function"||typeof storage.setItem!=="function"||typeof storage.removeItem!=="function"||typeof storage.key!=="function"||!Number.isInteger(storage.length))throw new TypeError("A storage adapter compatible with localStorage (getItem, setItem, removeItem, key and length) is required");
  if(typeof namespace!=="string"||!namespace.trim())throw new TypeError("A non-empty storage namespace is required");
  const keyFor=id=>{if(typeof id!=="string"||!id.trim())throw new TypeError("A non-empty profile id is required");return namespace+":"+encodeURIComponent(id);};
  function save(profile){
