@@ -15,7 +15,8 @@ const sample = {
 };
 
 function mockThree() {
-  class Vector3 { constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z;} }\n  class Geometry {
+  class Vector3 { constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z;} }
+  class Geometry {
     constructor(...args) { this.args = args; this.attributes = {}; this.userData = {}; }
     setAttribute(name, value) { this.attributes[name] = value; }
     setIndex(value) { this.index = value; }
