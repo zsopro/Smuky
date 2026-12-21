@@ -12,10 +12,10 @@ export const CAPTURE_STEPS = Object.freeze([
 ]);
 
 export function createCaptureSession() {
-  return Object.freeze({ captures:Object.freeze({}), activeIndex:0 });
+  return Object.freeze({ captures:Object.freeze({}), faceMeshes:Object.freeze({}), activeIndex:0 });
 }
 
-export function recordCapture(session, stepId, imageDataUrl, confirmed = false) {
+export function recordCapture(session, stepId, imageDataUrl, confirmed = false, faceMesh = null) {
   const step = CAPTURE_STEPS.find(item => item.id === stepId);
   if (!step) throw new Error("Unknown capture step.");
   if (!imageDataUrl || typeof imageDataUrl !== "string" || !imageDataUrl.startsWith("data:image/")) {
@@ -23,8 +23,13 @@ export function recordCapture(session, stepId, imageDataUrl, confirmed = false) 
   }
   if (!confirmed) throw new Error("The user must confirm the captured view.");
   const captures = { ...session.captures, [stepId]: imageDataUrl };
+  const faceMeshes = { ...(session.faceMeshes || {}) };
+  if (faceMesh) {
+    if (!Array.isArray(faceMesh.landmarks) || faceMesh.landmarks.length < 468 || !faceMesh.matrix || (faceMesh.matrix.data || faceMesh.matrix).length !== 16) throw new TypeError("A valid local 3D face mesh and pose matrix are required.");
+    faceMeshes[stepId] = Object.freeze({ landmarks:Object.freeze(faceMesh.landmarks.slice(0,478).map(p=>Object.freeze({x:p.x,y:p.y,z:p.z,...(Number.isFinite(p.visibility)?{visibility:p.visibility}:{})}))), matrix:Object.freeze(Array.from(faceMesh.matrix.data || faceMesh.matrix)) });
+  }
   const nextIndex = Math.min(CAPTURE_STEPS.length, CAPTURE_STEPS.findIndex(item => item.id === stepId) + 1);
-  return Object.freeze({ captures:Object.freeze(captures), activeIndex:nextIndex });
+  return Object.freeze({ captures:Object.freeze(captures), faceMeshes:Object.freeze(faceMeshes), activeIndex:nextIndex });
 }
 
 export function getCaptureProgress(session) {
