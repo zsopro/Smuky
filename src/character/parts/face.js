@@ -13,24 +13,28 @@ export function createSmukyFace(T,head,m,parameters={}){
  const eyeWidth=bounded(parameters.eyeWidth,.24,.12,.34)/.24;
  const eyeLevel=bounded(parameters.eyeLevel,.38,.2,.58)-.38;
  const mouthWidth=bounded(parameters.mouthWidth,.38,.18,.62)/.38;
+ const eyeTilt=bounded(parameters.eyeTilt,0,-.22,.22);
+ const browAsymmetry=bounded(parameters.browAsymmetry,0,-.12,.12);
+ const smile=bounded(parameters.smileCurvature,0,-.08,.12);
+ const noseTipHeight=bounded(parameters.noseTipHeight,0,-.08,.12);
  const mouthLevel=bounded(parameters.mouthLevel,.68,.45,.9)-.68;
  const noseWidth=bounded(parameters.noseWidth,.2,.08,.42)/.2;
  const noseProjection=bounded(parameters.noseProjection,.06,.015,.16)/.06;
  const noseLength=bounded(parameters.noseLength,.08,.02,.24)/.08;
  const eyes=[],brows=[];
  for(const side of [-1,1]){
-  const eye=new T.Group();eye.position.set(side*.235*eyeSpacing,.07+eyeLevel*.5,.49);head.add(eye);
+  const eye=new T.Group();eye.position.set(side*.235*eyeSpacing,.07+eyeLevel*.5,.49);eye.rotation.z=side*eyeTilt;head.add(eye);
   puff(T,eye,m.white,0,0,0,.145*eyeWidth,.19,.075);
   puff(T,eye,m.iris,.018*eyeWidth,-.015,.062,.085*eyeWidth,.115,.04);
   puff(T,eye,m.pupil,.025*eyeWidth,-.015,.095,.046*eyeWidth,.075,.022);
   puff(T,eye,m.shine,-.012*eyeWidth,.055,.116,.027,.035,.015);eyes.push(eye);
-  const brow=puff(T,head,m.hair,side*.235*eyeSpacing,.34+eyeLevel*.5,.47,.13*eyeWidth,.035,.035);
+  const brow=puff(T,head,m.hair,side*.235*eyeSpacing,.34+eyeLevel*.5+(side<0?browAsymmetry:-browAsymmetry),.47,.13*eyeWidth,.035,.035);brow.rotation.z=side*eyeTilt;
   brows.push({brow,side});
   puff(T,head,m.cheek,side*.43*width,-.12,.405,.105*width,.055,.025);
  }
- puff(T,head,m.nose,0,-.09,.535+noseProjection*.06,.075*noseWidth,.055*noseLength,.045*noseProjection);
+ puff(T,head,m.nose,0,-.09-noseTipHeight,.535+noseProjection*.06,.075*noseWidth,.055*noseLength,.045*noseProjection);
  const mouth=new T.Group();mouth.position.set(0,-.24-mouthLevel*.5,.535);mouth.scale.x=mouthWidth;head.add(mouth);
- const smile=tube(T,[[-.14,.015,0],[-.07,-.055, .012],[0,-.075,.018],[.07,-.055,.012],[.14,.015,0]],.018,m.mouth);mouth.add(smile);
+ const smile=tube(T,[[-.14,.015,0],[-.07,-.055-smile*.4,.012],[0,-.075-smile,.018],[.07,-.055-smile*.4,.012],[.14,.015,0]],.018,m.mouth);mouth.add(smile);
  const sadMouth=tube(T,[[-.13,-.035,0],[-.065,.015,.012],[0,.03,.018],[.065,.015,.012],[.13,-.035,0]],.017,m.mouth);mouth.add(sadMouth);sadMouth.visible=false;
  const angryMouth=tube(T,[[-.13,.025,0],[-.06,-.005,.012],[.06,-.005,.012],[.13,.025,0]],.022,m.mouth);mouth.add(angryMouth);angryMouth.visible=false;
  const frown=tube(T,[[-.14,-.045,0],[-.07,.015,.012],[0,.035,.018],[.07,.015,.012],[.14,-.045,0]],.018,m.mouth);mouth.add(frown);frown.visible=false;
