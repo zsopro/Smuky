@@ -131,3 +131,11 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - Belépéskor nagyobb, úszás közben időszakos kisebb vízfröccsenés-részecskék jelennek meg.
 - Rövid szintetizált csobbanáshang szólal meg; az AudioContext csak felhasználói érintés vagy billentyűzetes interakció után jön létre.
 - Az úszó mozgás, a fröccsenés-részecskék és a hang regressziós ellenőrzést kapott. A sodrás, mélységváltozás és parton kimászás további iteráció tárgya.
+
+
+## Házarány, lépcsőjárás és falütközés – javítás
+- A fő fogadóház egységes méretezési paramétere nőtt; a karakter teljes modellje egyenletesen, torzítás nélkül kisebb lett.
+- A falütközés a karakter méretezett magasságát figyelembe veszi, és a falpaneleket külön kezeli, így az ajtó- és ablaknyílások nem kapnak automatikusan teljes fal-ütközőt.
+- A lépcsőfokok külön, járható platformként vannak jelölve. A játékos a tényleges lépcsőfok-footprintre lépve annak felső szintjére emelkedik; a lépcső nem blokkoló fal.
+- A vízszintes mozgás továbbra is kis részlépésekben, külön X/Z tengelyen ellenőrzi az ütközést.
+- Automatizált regressziós ellenőrzés vizsgálja a méretarányt, a lépcsőfelismerést és a falütközést. A valódi böngészős bejárási próba külön elfogadási teszt.
