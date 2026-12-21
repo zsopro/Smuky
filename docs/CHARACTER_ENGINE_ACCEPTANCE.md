@@ -57,7 +57,7 @@ Minden hibához rögzítsd:
 
 ## Ismert műszaki határok
 - A fotóelemzés klasszikus, helyi képfeldolgozás. A landmarkok javaslatok, nem automatikusan igazolt anatómiai pontok.
-- A jelenlegi szem-pislogás szemcsoport-skálázás; nem teljes anatómiai szemhéjrig.
+- A pislogás külön felső és alsó 3D szemhéj-geometriát mozgat; stilizált megoldás, nem teljes anatómiai szemhéjrig.
 - A többnézetes motor sziluettalapú visual hull rekonstrukció. Nem rekonstruál minden takart konkáv részletet, és nem garantál gyártásra alkalmas manifold hálót.
 - A GLB visszaimportot a böngészőben, a ténylegesen használt Three.js verzióval is ellenőrizni kell.
 - A szerveroldali fiókszinkron, mobilos adatvédelmi és kiadási elfogadás külön platformintegrációs feladat.
