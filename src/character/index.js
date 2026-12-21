@@ -6,3 +6,4 @@ export {exportCharacterGLB,createGLBBlob} from "./export/character-export.js";
 export {createCharacterRig} from "./animation/character-rig.js";
 
 export {createAnimationStateMachine} from "./animation/animation-state-machine.js";
+export {createFaceController} from "./animation/face-controller.js";
