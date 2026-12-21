@@ -153,3 +153,18 @@ test("rig transitionTo blends from the current pose to the next action over host
  rig.update(1.3);assert.equal(rig.getState().transitioning,false);
  assert.ok(Math.abs(body.pivots.leftArm.rotation.z)>.5);
 });
+
+
+test("composed character exposes coordinated behavior for body and facial animation",()=>{
+ const profile={id:"behavior-test",name:"Behavior Test",body:"round",skin:0xffbd83,accent:0xc92518,hair:0xf04418,smoke:0xff4b12,hairstyle:"parazs",accessory:"none"};
+ const result=createCharacterBase(THREE,profile),behavior=result.parts.behavior;
+ assert.ok(behavior);
+ assert.deepEqual(behavior.actions,["idle","wave","cheer","look","turn"]);
+ behavior.setMood("happy");behavior.play("wave",{now:0,duration:.3});
+ const state=behavior.update(.2);
+ assert.equal(state.mood,"happy");
+ assert.equal(result.parts.face.smile.visible,true);
+ assert.equal(result.parts.body.pivots.rightArm.rotation.z<-.8,true);
+ behavior.setMood("neutral");behavior.update(.4);
+ assert.equal(result.parts.face.smile.visible,false);
+});
