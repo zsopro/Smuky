@@ -49,7 +49,7 @@ export function createCharacterBase(THREE,input,{materials:overrides={}}={}){
  if(profile.hairstyle==="parazs")createParazsHair(THREE,head,mat.hair,mat.accent);
  else createFlameHair(THREE,head,mat.hair,profile.seed??0);
  const body=createCharacterBody(THREE,root,{skin:profile.skin,accent:profile.accent,proportions:profile.proportions});
- const face=createSmukyFace(THREE,head,mat);
+ const face=createSmukyFace(THREE,head,mat,profile.faceParameters??{});
  const accessories=createCharacterAccessory(THREE,head,root,profile.accessory??"none",{accent:mat.accent,hair:mat.hair,gold:mat.gold});
  const rig=createCharacterRig({head,body});
  const faceController=createFaceController(face);
