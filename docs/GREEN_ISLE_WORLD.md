@@ -165,3 +165,11 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - A vízállapotot a ténylegesen megtett mozgás után újra lekérdezzük. Vízből kilépéskor, ha a karakter a talajszint alá került, a talajkontaktus és a függőleges sebesség azonnal helyreáll.
 - A mobil joystick és kameraforgatás külön pointerazonosítót kezel; a két érintés külön pointer capture-rel párhuzamosan használható a bal és jobb alsó képernyőnegyedben.
 - A kétszintes ház felső homlokzati ablakainak oldalsó falpilléreit a tényleges nyílásszélességből számítjuk, a tető eresze és gerince pedig a felső fal tetejéhez igazodik.
+
+
+### Asztali vezérlés, tómegjelenítés és házbejárat finomhangolása
+- A függőleges asztali vezérlés megfordítva: W/FEL a karakter hátrafelé (a kamera szerinti lefelé), S/LE előrefelé (felfelé) mozgatja; a vízszintes irányok változatlanok.
+- A tó és folyó közös vízanyaga áttetsző, kétoldalas, `depthWrite:false` beállítású, hogy a víz alá kerülő karakter ne tűnjön el a vízfelület mélységírása miatt.
+- A kamera célpontja külön, simított vektor; vízben a talajhoz viszonyított magasságot követi, nem a karakter vízi lebegésének teljes kilengését.
+- A Smuki méretaránya 0.72-ről 0.56-ra csökkent.
+- A főház földszinti ajtónyílása 1.9-ről 2.9 egységnyi méretarányos szélességre nőtt a bejutás megkönnyítésére.
