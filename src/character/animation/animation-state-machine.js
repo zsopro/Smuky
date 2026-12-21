@@ -9,6 +9,7 @@ export function createAnimationStateMachine(rig,{initial="idle",easing="smoothst
  function play(name,options={}){
   if(!rig.actions.includes(name))throw new RangeError("Unknown character action: "+name);
   const now=options.now??lastTime,nextDuration=options.duration??0,nextEasing=options.easing??easing;
+  if(now<lastTime)throw new RangeError("Animation time must be monotonic");
   if(!Number.isFinite(now))throw new TypeError("Animation start time must be finite");
   if(!Number.isFinite(nextDuration)||nextDuration<0)throw new RangeError("Animation duration must be a non-negative finite number");
   if(!EASINGS[nextEasing])throw new RangeError("Unknown easing: "+nextEasing);
@@ -17,6 +18,7 @@ export function createAnimationStateMachine(rig,{initial="idle",easing="smoothst
  }
  function update(now){
   if(!Number.isFinite(now))return getState();
+  if(now<lastTime)throw new RangeError("Animation time must be monotonic");
   lastTime=now;const elapsed=Math.max(0,now-startedAt);
   if(duration===0){progress=1;status="running";}
   else if(loop){progress=EASINGS[easing]((elapsed%duration)/duration);status="transitioning";}
@@ -26,6 +28,8 @@ export function createAnimationStateMachine(rig,{initial="idle",easing="smoothst
  function stop(now=lastTime,{resetTo="idle"}={}){
   if(!rig.actions.includes(resetTo))throw new RangeError("Unknown reset action: "+resetTo);
   if(!Number.isFinite(now))throw new TypeError("Stop time must be finite");
+  if(now<lastTime)throw new RangeError("Animation time must be monotonic");
+  lastTime=now;
   previous=current;current=resetTo;startedAt=now;duration=0;loop=true;progress=1;status="stopped";rig.setAction(resetTo,now);return getState();
  }
  function getState(rigState=rig.getState?.()){return {current,previous,startedAt,duration,loop,progress,status,easing,rigState};}
