@@ -78,5 +78,6 @@ test("lower-body smoke wraps around the character in three dimensions", async ()
   assert.ok(source.includes("angle=i*2.399963"));
   assert.ok(source.includes("Math.cos(angle)*radialDrift"));
   assert.ok(source.includes("Math.sin(angle)*radialDrift"));
+  assert.match(source, /clouds\.forEach\(\(\{p,material,u,r,phase,base,radial,angle\},i\)=>\{/);
   assert.ok(source.includes("uOpacity.value=(.045*energy"));
 });

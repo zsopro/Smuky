@@ -172,7 +172,7 @@ export function createSmuki(T,input){
   smoke.rotation.y=-Math.cos(t*.61+s.id.length)*.61*.13*SMOKE_RENDER_CONFIG.inertia*3.2;
   spine.material.uniforms.uTime.value=t*speed*locomotion;spine.material.uniforms.uOpacity.value=(.045*energy+jumpPulse*.035+(running?.025:0))*SMOKE_RENDER_CONFIG.smokeVisibility;
   // Coherent buoyant flow: neighboring puffs drift together instead of vibrating independently.
-  clouds.forEach(({p,material,u,r,phase,base},i)=>{
+  clouds.forEach(({p,material,u,r,phase,base,radial,angle},i)=>{
    const w=t*speed*(running?1.12:1)*(jumping?1.08:1);
    const rise=w*.34+u*2.4+phase*.045;
    const broad=Math.sin(rise+profile.spread)*(.045+u*.27)*energy;
