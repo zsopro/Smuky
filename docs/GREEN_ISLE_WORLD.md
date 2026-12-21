@@ -131,3 +131,12 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - Belépéskor nagyobb, úszás közben időszakos kisebb vízfröccsenés-részecskék jelennek meg.
 - Rövid szintetizált csobbanáshang szólal meg; az AudioContext csak felhasználói érintés vagy billentyűzetes interakció után jön létre.
 - Az úszó mozgás, a fröccsenés-részecskék és a hang regressziós ellenőrzést kapott. A sodrás, mélységváltozás és parton kimászás további iteráció tárgya.
+
+
+## Vizuális és többérintéses javítás – új iteráció
+- A fő fogadóházat egységes, zárt alsó falszerkezettel, valódi középső bejárati nyílással és az alsó szint fölé közvetlenül illesztett felső födémmel építjük újra.
+- A felső szint és a két ferde tetősík egyetlen építészeti tömeget alkot; a lépcső kilenc járható fokból áll, amelyek a belső padlóról a felső szintre vezetnek.
+- A Smuky arca a törzs fölé került, a korábbi különálló, túlméretezett második hajkupak eltávolítva; a karakter egyetlen gyökérhez tartozik, egységes méretezéssel.
+- Mobilon a joystick és a kamera külön pointer-azonosítót birtokol. A második érintés fogadása nem függ az első érintés típusától vagy sorrendjétől; felengedéskor csak az adott vezérlő állapota szabadul fel.
+- Regressziós ellenőrzés vizsgálja a ház szerkezeti elemeit, a lépcsőjárást, a karakterfej illesztését és a két egyidejű pointer útvonalát.
+- A böngészős vizuális és tényleges kétujjas elfogadási teszt továbbra is szükséges.
