@@ -173,7 +173,7 @@ test("composed character exposes coordinated behavior for body and facial animat
 test("measured face parameters change the composed 3D face geometry",()=>{
  const profile={id:"measured-face",name:"Measured Face",body:"round",skin:0xffbd83,accent:0xc92518,hair:0xf04418,smoke:0xff4b12,hairstyle:"parazs",accessory:"none",faceParameters:{faceWidth:1.02,eyeSpacing:.55,eyeWidth:.32,noseWidth:.35,noseProjection:.14,mouthWidth:.58,mouthLevel:.82}};
  const result=createCharacterBase(THREE,profile);
- assert.ok(result.parts.face.eyes[0].position.x<-.25);
+ assert.ok(result.parts.face.eyes[0].position.value[0]<-.25);
  assert.ok(result.parts.face.mouth.scale.x>1.4);
  assert.ok(result.parts.face.eyes[0].children[0].scale.value[0]>.145);
 });
