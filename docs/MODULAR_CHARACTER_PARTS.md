@@ -3,13 +3,15 @@
 The character builder is composed from independently reusable part builders.
 
 ## Public API
-Import from `src/character/parts/index.js`:
+Import from `src/character/index.js` for the stable package API, or from `src/character/parts/index.js` for part-only use. The project-neutral `createCharacterBase(THREE, profile)` composer builds head, face, hair, body, and accessories from injected Three.js and a serializable profile. It returns `{ root, head, materials, parts, profile }`.
 - `createSmukyFace(THREE, headGroup, materials)` returns eye/brow references and switchable mouth-expression meshes.
 - `createFlameHair(THREE, headGroup, hairMaterial, seed)` creates a standard flame hairstyle.
 - `createParazsHair(THREE, headGroup, redMaterial, orangeMaterial)` creates the denser Parázs crest.
 - `createFlameMantle(THREE, color, seed)` returns `{ mesh, update(time) }` for a volumetric, animated flame lower body.
 - `createCharacterBody(THREE, parent, { skin, accent, proportions })` creates a torso, crossed arms, and hands, returning stable references.
 - `createCharacterAccessory(THREE, head, root, type, materials)` creates optional profile-selected accessories and returns their meshes.
+
+The package entry point `src/character/index.js` exports the composer, the existing Smuky cast builder, core primitives, and reusable part builders. A consuming project can import `createCharacterBase` without importing the Smuky game loop.
 
 The builders depend only on the shared injected-Three.js primitives. They do not import the Smuky game, DOM, viewer, or project-specific asset paths.
 
@@ -20,12 +22,9 @@ The builders depend only on the shared injected-Three.js primitives. They do not
 - Face expression parts are returned explicitly so an animation controller can switch visibility without searching the scene graph by name.
 
 ## Composition order
-1. Validate/normalize a character profile using `core/profile.js`.
-2. Create materials using `core/materials.js`.
-3. Create a head group and compose face + hair parts.
-4. Compose torso/arms using `createCharacterBody`; add optional profile accessories using `createCharacterAccessory`.
-5. Compose the lower-body part (flame mantle, smoke tail, or another silhouette).
-6. Attach an optional animation controller; geometry creation itself remains usable without the game loop.
+1. Call `createCharacterBase(THREE, profile)` to validate/normalize the profile, create materials, and compose head, face, hair, body, and accessories.
+2. Add a lower-body part such as `createFlameMantle` or a project-specific silhouette.
+3. Attach an optional animation controller; geometry creation itself remains usable without the game loop.
 
 ## Extension rules
 - Keep character-specific dimensions and colors in profiles/configuration.
