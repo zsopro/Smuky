@@ -17,6 +17,7 @@ test("behavior controller coordinates actions, moods, gaze and deterministic bli
  assert.equal(before.mood,"happy");
  const blink=controller.update(4);
  assert.equal(blink.blinkClosed,true);
+ assert.equal(controller.getState().blinkClosed,true);
  assert.equal(controller.update(4.2).blinkClosed,false);
  assert.equal(controller.update(8).blinkClosed,true);
  assert.equal(controller.getState().gaze.x,1);
