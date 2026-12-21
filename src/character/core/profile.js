@@ -14,8 +14,13 @@ export function validateCharacterProfile(profile){
  if(profile.faceParameters){for(const [key,value] of Object.entries(profile.faceParameters))if(!Number.isFinite(value))errors.push("faceParameters."+key+":not-finite");}
  return {valid:errors.length===0,errors};
 }
+function freezeTree(value){
+ if(!value||typeof value!=="object"||Object.isFrozen(value))return value;
+ for(const child of Object.values(value))freezeTree(child);
+ return Object.freeze(value);
+}
 export function normalizeCharacterProfile(profile){
  const result=validateCharacterProfile(profile);
  if(!result.valid)throw new TypeError("Invalid character profile: "+result.errors.join(", "));
- return Object.freeze({...profile,proportions:Object.freeze({...profile.proportions}),palette:Object.freeze({...profile.palette})});
+ return freezeTree({...profile,proportions:{...profile.proportions},palette:{...profile.palette},faceParameters:profile.faceParameters?{...profile.faceParameters}:undefined,sourceMeasurements:profile.sourceMeasurements?{...profile.sourceMeasurements}:undefined});
 }
