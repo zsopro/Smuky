@@ -61,3 +61,16 @@ test("Green Isle water supports swimming, splashes and gesture-gated sound",()=>
  const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
  for(const feature of ["function waterInfo(x,z)","function emitWaterSplash","function updateWaterSplashes","function enableWaterAudio","function playWaterSound","speed=(keys.has('shift')?8.3:5.1)*(swimming?.62:1)","if(swimming){const swimBase=water.surface-1.05","wasSwimming=false","updateWaterSplashes(dt)"])assert.ok(html.includes(feature),`water feature missing: ${feature}`);
 });
+
+
+test("inn proportions, character scale, stair traversal and wall collision stay aligned",()=>{
+ const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
+ assert.ok(html.includes("avatar.scale.setScalar(.9)"),"player model is uniformly scaled");
+ assert.ok(html.includes("buildHouse(15,0,1.18,'inn')"),"main inn is enlarged proportionally");
+ assert.ok(html.includes("mesh:tread,stair:true"),"each visible stair tread is registered as a walkable stair");
+ assert.ok(html.includes("function stairTopAt(x,z,baseY)"),"stair top height is resolved from actual tread footprints");
+ assert.ok(html.includes("if(p.stair)return false"),"stair treads are not treated as blocking platform sides");
+ assert.ok(html.includes("stairTopAt(x,z,avatar.position.y)"),"movement snaps the player onto stair treads");
+ assert.ok(html.includes("y+2.45>w.minY&&y<w.maxY"),"wall collision spans the scaled character height");
+ assert.ok(html.includes("Math.ceil(travel/.2)"),"movement uses substeps to prevent tunnelling through walls");
+});
