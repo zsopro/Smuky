@@ -114,3 +114,10 @@ These controls are a character-studio demonstration, not yet a full gameplay inp
 The smoke plume was revised after visual review showed a narrow, trembling column rather than soft billowing smoke. The central spine now has substantially lower opacity and slower deformation. Adjacent cloud puffs share a slow buoyant drift with overlapping, low-frequency motion; their scale pulses and rotations are reduced. Detached wisps are broader and drift away gently rather than oscillating rapidly. This aims for a cohesive volumetric plume while preserving character-specific drift and run/jump response.
 
 Visual acceptance still requires checking the deployed WebGL scene at normal playback speed on desktop and Android. The automated test validates source-level motion settings only.
+
+
+## 3-as kategória – Tüzes Muky első 3D karaktere
+
+A korábbi Bubi helyett külön karakterként bekerült Parázs, munkanéven. Nem Bubi átszínezése: saját C03 kategóriacímkével, meleg barackos arccal, barna szemmel, rétegzett vörös-narancs lánghajjal, piros felsőtesttel és széles, kunkorodó, narancs-arany lángtesttel rendelkezik. A lángtest külön animált, folytonos, Frenet-keretes csőfelületből épül, amelyet három elvékonyodó lángszalag egészít ki. A karakterstúdió induláskor ezt választja ki, a régi öt mintakarakter továbbra is elérhető.
+
+A munkanév és a végleges karakteridentitás később módosítható. Ez a commit a procedurális modell első változata; a tényleges formai elfogadás forgatható böngészős ellenőrzést igényel.

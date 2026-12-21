@@ -2,9 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { SMUKI_CAST, SMOKE_PROFILES, SMOKE_RENDER_CONFIG } from "../src/character/smuki-cast.js";
 
-test("all five starter Smukis have a valid and distinct signature smoke style", () => {
+test("all starter Smukis have a valid and distinct signature smoke style", () => {
   const styles = SMUKI_CAST.map(character => character.smokeStyle);
-  assert.equal(new Set(styles).size, 5);
+  assert.equal(new Set(styles).size, 6);
   for (const style of styles) {
     assert.ok(SMOKE_PROFILES[style], "Missing smoke profile: " + style);
     assert.ok(SMOKE_PROFILES[style].speed > 0);
@@ -15,7 +15,7 @@ test("all five starter Smukis have a valid and distinct signature smoke style", 
 test("each smoke profile has a distinct motion identity", () => {
   assert.deepEqual(
     Object.keys(SMOKE_PROFILES).sort(),
-    ["burst", "curl", "orbit", "ribbon", "spiral"]
+    ["burst", "curl", "firetail", "orbit", "ribbon", "spiral"]
   );
   assert.ok(SMOKE_PROFILES.burst.speed > SMOKE_PROFILES.ribbon.speed);
   assert.ok(SMOKE_PROFILES.spiral.description.includes("spirális"));
@@ -76,4 +76,18 @@ test("complete fire-child model has swept hair, crossed arms and a broad animate
   assert.match(source, /mantle\.update\(t\*speed\*locomotion\)/);
   assert.match(source, /root\.userData\.lowerBody=mantle\.mesh/);
   assert.doesNotMatch(source, /createCurlBody/);
+});
+
+test("category 3 Fire Muky is a separate full 3D character and the studio selects it first", async () => {
+  const fs = await import("node:fs");
+  const source = fs.readFileSync(new URL("../src/character/smuki-cast.js", import.meta.url), "utf8");
+  const studio = fs.readFileSync(new URL("../character-studio.html", import.meta.url), "utf8");
+  assert.match(source, /id:"parazs",name:"Parázs"/);
+  assert.match(source, /group:"3-as kategória · Tüzes"/);
+  assert.match(source, /smokeStyle:"firetail"/);
+  assert.match(source, /function addParazsHair/);
+  assert.match(source, /function addTaperedFlameLock/);
+  assert.match(source, /tapered-flame-lock/);
+  assert.match(studio, /select\('parazs'\)/);
+  assert.match(studio, /parazs-c03-1/);
 });
