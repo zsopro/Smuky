@@ -23,7 +23,7 @@ class Geometry{
  setIndex(v){this.index=v;}
  computeVertexNormals(){this.normalsComputed=true;}
 }
-class Group{constructor(){this.children=[];this.position={set:(...v)=>this.position.value=v};this.scale={set:(...v)=>this.scale.value=v,setScalar:(v)=>this.scale.value=[v,v,v]};this.rotation={set:(...v)=>this.rotation.value=v};}add(o){this.children.push(o);}}
+class Group{constructor(){this.children=[];this.userData={};this.position={set:(...v)=>this.position.value=v};this.scale={set:(...v)=>this.scale.value=v,setScalar:(v)=>this.scale.value=[v,v,v]};this.rotation={set:(...v)=>this.rotation.value=v};}add(o){this.children.push(o);}}
 class Mesh{constructor(geometry,material){this.geometry=geometry;this.material=material;this.position={set:(...v)=>this.position.value=v};this.scale={set:(...v)=>this.scale.value=v};}}
 class Color{
  constructor(value){this.set(value);}
