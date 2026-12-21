@@ -8,7 +8,8 @@ function bounded(value,fallback,min,max){return Number.isFinite(value)?Math.min(
  * deriveFaceParameters(); absent measurements preserve the legacy proportions.
  */
 export function createSmukyFace(T,head,m,parameters={}){
- const faceWidthValue=bounded(parameters.faceWidth,.8,.48,1.05);\n const width=faceWidthValue/.8;
+ const faceWidthValue=bounded(parameters.faceWidth,.8,.48,1.05);
+ const width=faceWidthValue/.8;
  const eyeSpacing=bounded(parameters.eyeSpacing,.47,.22,.58)/.47;
  const eyeWidth=bounded(parameters.eyeWidth,.24,.12,.34)/.24;
  const eyeLevel=bounded(parameters.eyeLevel,.38,.2,.58)-.38;
