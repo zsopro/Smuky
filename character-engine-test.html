@@ -44,7 +44,8 @@ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreferenc
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,-.25,0);controls.minDistance=3.5;controls.maxDistance=10;
 scene.add(new THREE.HemisphereLight(0xe8f5ff,0x59617e,2));const key=new THREE.DirectionalLight(0xffe6c6,3);key.position.set(-4,6,5);scene.add(key);const rim=new THREE.DirectionalLight(0x82e9df,2);rim.position.set(4,2,-4);scene.add(rim);
 const floor=new THREE.GridHelper(8,24,0x53688d,0x34445f);floor.position.y=-1.85;scene.add(floor);
-let model=null,behavior=null,spin=false,currentProfile=null;\nconst profileRepository=createCharacterProfileRepository(localStorage,{namespace:'smuky:character-engine-test'});
+let model=null,behavior=null,spin=false,currentProfile=null;
+const profileRepository=createCharacterProfileRepository(localStorage,{namespace:'smuky:character-engine-test'});
 const actions=['idle','wave','cheer','look','turn'];const labels={idle:'Nyugalom',wave:'Integetés',cheer:'Ujjongás',look:'Körülnézés',turn:'Fordulás'};
 for(const action of actions){const b=document.createElement('button');b.className='btn'+(action==='idle'?' active':'');b.textContent=labels[action];b.addEventListener('click',()=>{behavior?.play(action,{now:clock.getElapsedTime(),duration:.65,loop:false});document.querySelectorAll('#actions .btn').forEach(x=>x.classList.toggle('active',x===b));});document.querySelector('#actions').append(b);}
 const clock=new THREE.Clock();
