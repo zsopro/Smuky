@@ -47,7 +47,7 @@ test("accepts a complete normalized landmark set", () => {
 });
 test("derives bounded face parameters", () => {
   const p = deriveFaceParameters(sample);
-  for (const value of Object.values(p)) assert.ok(Number.isFinite(value));
+  for (const [key,value] of Object.entries(p)) { if(key==="featurePoints"){assert.ok(Object.values(value).every(point=>Number.isFinite(point.x)&&Number.isFinite(point.y)));}else assert.ok(Number.isFinite(value)); }
   assert.ok(p.faceWidth >= .48 && p.faceWidth <= 1.05);
   assert.ok(p.eyeWidth >= .12 && p.eyeWidth <= .34);
   assert.ok(p.eyeTilt >= -.22 && p.eyeTilt <= .22);
@@ -121,4 +121,10 @@ test("eye width, eye-line tilt and brow asymmetry respond to adjusted landmarks"
   assert.notEqual(changed.eyeWidth, baseline.eyeWidth);
   assert.notEqual(changed.eyeTilt, baseline.eyeTilt);
   assert.notEqual(changed.browAsymmetry, baseline.browAsymmetry);
+});
+
+test("measured feature coordinates remain attached to derived face parameters",()=>{
+ const p=deriveFaceParameters(sample);
+ assert.deepEqual(p.featurePoints.leftEyeOuter,{x:(sample.leftEyeOuter.x-.5)/.64,y:(sample.faceTop.y-sample.leftEyeOuter.y)/.83});
+ assert.deepEqual(p.featurePoints.noseTip,{x:0,y:(sample.faceTop.y-sample.noseTip.y)/.83});
 });
