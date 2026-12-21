@@ -15,4 +15,4 @@ export {createCharacterProfileRepository} from "./core/profile-repository.js";
 export {LANDMARK_KEYS,validateLandmarks,deriveFaceParameters} from "./face-parameters.js";
 export {generateFaceVariants} from "./face-variants.js";
 
-export {analyzePhotoForCharacter,createCandidateProfiles} from "../image/photo-character-pipeline.js";
+export {analyzePhotoForCharacter,createCandidateProfiles,createComposablePhotoProfiles} from "../image/photo-character-pipeline.js";
