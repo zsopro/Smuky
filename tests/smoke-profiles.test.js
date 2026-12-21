@@ -60,22 +60,17 @@ test("movement actions are callable and the character studio exposes all demo co
 });
 
 
-test("smoke lower body is a thick animated curl rather than a vertical plume", async () => {
+test("complete fire-child model has swept hair, crossed arms and a broad animated flame mantle", async () => {
   const fs = await import("node:fs");
   const source = fs.readFileSync(new URL("../src/character/smuki-cast.js", import.meta.url), "utf8");
-  assert.match(source, /function createCurlBody/);
-  assert.match(source, /curled-smoke-lower-body/);
-  assert.match(source, /new T\.CatmullRomCurve3\(points,false,"centripetal"\)/);
-  assert.match(source, /Broad flame\/smoke mantle/);
-  assert.match(source, /const widthAt=u=>/);
-  assert.match(source, /a.position.set\(\.48,\.39,\.39\)/);
-  assert.doesNotMatch(source, /const torso=puff\(T,root,m\.accent/);
-  assert.match(source, /const depthAt=u=>widthAt\(u\)\*\.72/);
-  assert.match(source, /curlBody\.update\(t\*speed\*locomotion\)/);
-  assert.match(source, /curlBody\.curve\.getPointAt\(u\)/);
-  assert.match(source, /addScaledVector\(outward,spread\*1\.2\)/);
-  assert.match(source, /clouds\.forEach/);
-  assert.match(source, /wisps\.forEach/);
-  assert.doesNotMatch(source, /spine\.material\.uniforms\.uTime\.value/);
+  assert.match(source, /function createFlameMantle/);
+  assert.match(source, /smuki-broad-flame-mantle/);
+  assert.match(source, /function addFlameHair/);
+  assert.match(source, /flame-hair-lock/);
+  assert.match(source, /upper-torso/);
+  assert.match(source, /armLeft/);
+  assert.match(source, /armRight/);
+  assert.match(source, /mantle\.update\(t\*speed\*locomotion\)/);
+  assert.match(source, /root\.userData\.lowerBody=mantle\.mesh/);
+  assert.doesNotMatch(source, /createCurlBody/);
 });
-
