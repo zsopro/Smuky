@@ -122,3 +122,24 @@ A MediaPipe betöltése vagy modellletöltése sikertelensége esetén az automa
 - [ ] Mobil/asztali vizuális, teljesítmény- és adatvédelmi elfogadási tesztek.
 
 A fenti kipipált elemek implementációs tények; a még üres tételek nem tekinthetők késznek pusztán azért, mert van hozzájuk kezdeti modul vagy demo.
+
+
+## 2026-12-21 – Öt terület végrehajtási állapota
+
+### Implementált
+- [x] Rig- és tesztforrás szintaktikai hibáinak javítása; a korábbi stabil commit CI-je igazoltan zöld volt.
+- [x] Host-clock alapú test- és arcviselkedés koordinátor, hangulatok, tekintet, kézi és automatikus pislogás.
+- [x] A koordinátor bekötése a projektfüggetlen karakterkompozícióba és külön tesztoldali vezérlők.
+- [x] A landmarkokból származó arcparaméterek alkalmazása a procedurális arcgeometriára (szemek, szemöldök, orr, száj).
+- [x] Helyi fotóminőség-ellenőrzés, konzervatív landmark-javaslatok és négy profiljelölt; a jelöltek csak felhasználói ellenőrzés után készülnek.
+- [x] Verziózott profil-JSON, injektálható tárolóadapter, GLB export és validált GLB visszaimport.
+
+### Még igazolandó / befejezendő
+- [ ] A legfrissebb main commit teljes Node tesztfuttatása és Pages buildje.
+- [ ] A teljes fotó- és arcrekonstrukciós munkafolyamat valós, engedéllyel használt képeken történő elfogadási tesztje.
+- [ ] Szemhéj- és finom mimikai geometria vizuális kalibrálása; a jelenlegi pislogás szemcsoport-skálázás, nem anatómiai szemhéjmodell.
+- [ ] Többnézetes fotórekonstrukció és a procedurális karakterprofil/test teljes összekapcsolása; a visual hull jelenleg sziluettalapú térfogat.
+- [ ] GLB export/import valódi Three.js verziókkal, böngészőkkel és nagy modellekkel történő elfogadási tesztje.
+- [ ] Profilverzió-migráció, szerveroldali szinkron, Android/iOS és adatvédelmi elfogadási teszt.
+
+A fenti nyitott tételek miatt az öt terület fejlesztése még nem tekinthető véglegesen lezártnak.
