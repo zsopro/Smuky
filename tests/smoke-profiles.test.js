@@ -66,7 +66,9 @@ test("smoke lower body is a thick animated curl rather than a vertical plume", a
   assert.match(source, /function createCurlBody/);
   assert.match(source, /curled-smoke-lower-body/);
   assert.match(source, /new T\.CatmullRomCurve3\(points,false,"centripetal"\)/);
-  assert.match(source, /One open, asymmetric S-shaped lower body/);
+  assert.match(source, /Broad flame\/smoke mantle/);
+  assert.match(source, /const widthAt=u=>/);
+  assert.match(source, /a.position.set\(\.48,\.39,\.39\)/);
   assert.doesNotMatch(source, /const torso=puff\(T,root,m\.accent/);
   assert.match(source, /const depthAt=u=>widthAt\(u\)\*\.72/);
   assert.match(source, /curlBody\.update\(t\*speed\*locomotion\)/);
