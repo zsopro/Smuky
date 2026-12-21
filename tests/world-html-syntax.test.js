@@ -31,11 +31,11 @@ test("world provides vertical orbit camera, touch joystick and only one inn inst
   assert.ok(html.includes("position:fixed;left:0;top:0"));
   assert.ok(html.includes("stickPointer===e.pointerId"));
   assert.ok(html.includes("if(stickPointer!==null)return"));
-  assert.ok(html.includes("inMoveZone=e.clientX<innerWidth*.5&&e.clientY>innerHeight*.5"));
+  assert.ok(html.includes("const inMoveZone=e.clientX<innerWidth*.5&&e.clientY>innerHeight*.5"));
   assert.ok(html.includes("background:#c9fff022"));
   assert.ok(html.includes("avatar.position.y< -8"));
   assert.ok(!html.includes("clampWorldPosition"));
-  assert.ok(html.includes("keyForward-stickInput.y","const rocksHit=rockColliders.some","Math.ceil(travel/.2)","if(!blocked(tryX,avatar.position.z,avatar.position.y))","if(!blocked(avatar.position.x,tryZ,avatar.position.y))"));
+  for(const feature of ["keyForward-stickInput.y","const rocksHit=rockColliders.some","Math.ceil(travel/.2)","if(!blocked(tryX,avatar.position.z,avatar.position.y))","if(!blocked(avatar.position.x,tryZ,avatar.position.y))"])assert.ok(html.includes(feature),`movement feature missing: ${feature}`);
   assert.equal((html.match(/buildHouse\(15,0,1\.05,'inn'\)/g) || []).length, 1);
 });
 test("building window glazing is opaque and double sided", () => {
