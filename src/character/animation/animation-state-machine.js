@@ -13,7 +13,7 @@ export function createAnimationStateMachine(rig,{initial="idle",easing="smoothst
   if(!Number.isFinite(now))throw new TypeError("Animation start time must be finite");
   if(!Number.isFinite(nextDuration)||nextDuration<0)throw new RangeError("Animation duration must be a non-negative finite number");
   if(!EASINGS[nextEasing])throw new RangeError("Unknown easing: "+nextEasing);
-  previous=current===name?null:current;current=name;startedAt=now;duration=nextDuration;loop=options.loop??true;easing=nextEasing;progress=duration===0?1:0;status=duration===0?"running":"transitioning";
+  previous=current===name?null:current;current=name;startedAt=now;lastTime=now;duration=nextDuration;loop=options.loop??true;easing=nextEasing;progress=duration===0?1:0;status=duration===0?"running":"transitioning";
   if(typeof rig.transitionTo==="function"&&nextDuration>0)rig.transitionTo(name,now,nextDuration);else rig.setAction(name,now);return getState();
  }
  function update(now){
