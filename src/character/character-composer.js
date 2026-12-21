@@ -4,6 +4,7 @@ import {createFlameHair,createParazsHair} from "./parts/hair.js";
 import {createCharacterBody} from "./parts/body.js";
 import {createCharacterAccessory} from "./parts/accessories.js";
 import {createCharacterRig} from "./animation/character-rig.js";
+import {createFaceController} from "./animation/face-controller.js";
 
 const HEAD_SHAPES=Object.freeze({
  round:[.68,.68,.54],drop:[.62,.78,.54],pear:[.72,.62,.57],cloud:[.7,.61,.54],orb:[.65,.65,.58]
@@ -50,7 +51,8 @@ export function createCharacterBase(THREE,input,{materials:overrides={}}={}){
  const face=createSmukyFace(THREE,head,mat);
  const accessories=createCharacterAccessory(THREE,head,root,profile.accessory??"none",{accent:mat.accent,hair:mat.hair,gold:mat.gold});
  const rig=createCharacterRig({head,body});
- const parts={head,body,face,hair:head.children.filter(part=>String(part.name).includes("flame")),accessories,rig};
+ const faceController=createFaceController(face);
+ const parts={head,body,face,faceController,hair:head.children.filter(part=>String(part.name).includes("flame")),accessories,rig};
  root.userData.profile=profile;
  root.userData.parts=parts;
  return {root,head,materials:mat,parts,profile};
