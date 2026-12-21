@@ -1,5 +1,5 @@
 const EASINGS=Object.freeze({linear:t=>t,smoothstep:t=>t*t*(3-2*t),easeInOut:t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2});
-/** Host-clock-driven coordinator for a renderer-independent character rig. Progress is metadata, not visual pose blending. */
+/** Host-clock-driven coordinator for a renderer-independent character rig. Transitions use rig pose interpolation when the rig supports it. */
 export function createAnimationStateMachine(rig,{initial="idle",easing="smoothstep"}={}){
  if(!rig||!Array.isArray(rig.actions)||typeof rig.setAction!=="function"||typeof rig.update!=="function")throw new TypeError("A compatible character rig is required");
  if(!rig.actions.includes(initial))throw new RangeError("Unknown initial animation: "+initial);
@@ -13,7 +13,7 @@ export function createAnimationStateMachine(rig,{initial="idle",easing="smoothst
   if(!Number.isFinite(nextDuration)||nextDuration<0)throw new RangeError("Animation duration must be a non-negative finite number");
   if(!EASINGS[nextEasing])throw new RangeError("Unknown easing: "+nextEasing);
   previous=current===name?null:current;current=name;startedAt=now;duration=nextDuration;loop=options.loop??true;easing=nextEasing;progress=duration===0?1:0;status=duration===0?"running":"transitioning";
-  rig.setAction(name,now);return getState();
+  if(typeof rig.transitionTo==="function"&&nextDuration>0)rig.transitionTo(name,now,nextDuration);else rig.setAction(name,now);return getState();
  }
  function update(now){
   if(!Number.isFinite(now))return getState();
