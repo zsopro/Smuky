@@ -199,8 +199,8 @@ test("photo landmark coordinates place eyes and mouth on the composed 3D face",(
    noseTip:{x:.02,y:.52},mouthLeft:{x:-.18,y:.68},mouthRight:{x:.22,y:.68},mouthCenter:{x:.02,y:.68}
   }}};
  const result=createCharacterBase(THREE,profile);
- assert.ok(Math.abs(result.parts.face.eyes[0].position.x-(-.12672))<1e-9);
- assert.ok(Math.abs(result.parts.face.eyes[0].position.y-.1428)<1e-9);
- assert.ok(Math.abs(result.parts.face.mouth.position.x-.01152)<1e-9);
- assert.ok(Math.abs(result.parts.face.mouth.position.y-(-.12852))<1e-9);
+ assert.ok(Math.abs(result.parts.face.eyes[0].position.value[0]-(-.12672))<1e-9);
+ assert.ok(Math.abs(result.parts.face.eyes[0].position.value[1]-.1428)<1e-9);
+ assert.ok(Math.abs(result.parts.face.mouth.position.value[0]-.01152)<1e-9);
+ assert.ok(Math.abs(result.parts.face.mouth.position.value[1]-(-.12852))<1e-9);
 });
