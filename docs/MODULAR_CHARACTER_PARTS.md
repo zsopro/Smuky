@@ -140,3 +140,8 @@ The GLB exporter always requests binary output, including the callback-based Thr
 ## Geometric eyelids and blink control
 
 The reusable face builder now returns two independent eyelid pairs through `face.eyelids`. Each eye owns a named upper and lower skin-colored 3D lid mesh; the parts move from their open positions toward the eye center during a blink. `createFaceController(face)` exposes `setBlinkProgress(0..1)` for host-driven interpolation and keeps `blink(true|false)` as the deterministic close/open shortcut. Custom legacy face objects without eyelid meshes retain the previous eye-scale blink fallback. The behavior controller continues to own no timers or render loop; the host supplies time and calls its update method.
+
+
+## Main composer face integration
+
+The project-neutral `createCharacterBase()` now uses `createFaceGeometry()` as the actual named `face-base` mesh instead of a generic ellipsoid head shell. The geometry is built from the same serializable `profile.faceParameters` passed to the facial feature builder, with stable defaults for width, height, and chin length. The resulting mesh is exposed as `parts.faceBase` and `parts.face.base` for inspection and downstream tooling. The existing face parts, controller, and profile contract remain available.
