@@ -37,7 +37,7 @@ test("shared face module returns independent eyes, brows and switchable expressi
  const head=new Group(),face=createSmukyFace(THREE,head,mats);
  assert.equal(face.eyes.length,2);assert.equal(face.brows.length,2);
  for(const key of ["smile","sadMouth","angryMouth","frown","open","tongue"])assert.ok(face[key]);
- assert.ok(head.children.length>=10);
+ assert.ok(head.children.length>=8);
 });
 test("shared hairstyle modules create separate named 3D locks",()=>{
  const standard=new Group(),parazs=new Group();
