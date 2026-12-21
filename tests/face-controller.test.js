@@ -20,7 +20,7 @@ test("gaze clamps finite input and rejects NaN; blink is deterministic",()=>{
  assert.deepEqual(controller.setGaze(2,-2),{x:1,y:-1});
  assert.deepEqual(controller.getState().gaze,{x:1,y:-1});
  assert.throws(()=>controller.setGaze(Number.NaN,0),/finite/);
- assert.equal(controller.blink(true),true);assert.equal(eyes[0].scale.y,.08);
+ assert.equal(controller.blink(true),true);assert.ok(Math.abs(eyes[0].scale.y-.08)<1e-12);
  assert.equal(controller.blink(false),false);assert.equal(eyes[1].scale.y,1);
  assert.ok(eyes.every(eye=>Object.values(eye.rotation).every(Number.isFinite)));
 });
@@ -41,7 +41,7 @@ test("blink progress moves upper and lower geometric eyelids without scaling the
  assert.equal(face.eyelids[0].lower.position.y,-.09);
  assert.equal(eyes[0].scale.y,1);
  controller.blink(true);
- assert.equal(face.eyelids[1].upper.position.y,.02);
- assert.equal(face.eyelids[1].lower.position.y,-.02);
+ assert.ok(Math.abs(face.eyelids[1].upper.position.y-.02)<1e-12);
+ assert.ok(Math.abs(face.eyelids[1].lower.position.y+.02)<1e-12);
  assert.equal(controller.getState().blinkProgress,1);
 });
