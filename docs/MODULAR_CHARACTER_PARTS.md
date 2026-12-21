@@ -121,3 +121,17 @@ The standalone `photo-character-studio.html` workflow accepts a local portrait, 
 
 
 The browser test page also provides a real Three.js GLB round-trip action: it exports the current composed character, parses the resulting binary with the injected GLTFLoader, and reports original/imported mesh and triangle counts. This is a manual browser acceptance control in addition to the deterministic injected-loader unit tests.
+
+
+## Complete profile portability and persistence contract
+
+The stable package entry point (src/character/index.js) exports the complete profile API:
+
+- validateCharacterProfile and normalizeCharacterProfile validate identity, colors and bounded numeric parameters. Normalization clones JSON-compatible input into a deeply immutable profile; it does not freeze or retain caller-owned nested objects.
+- serializeCharacterProfile and deserializeCharacterProfile use the smuky-character-profile envelope with an explicit schema version. Unknown format/version, malformed JSON, invalid profile values, circular references, exotic objects and non-JSON values are rejected.
+- createCharacterProfileRepository(storage, { namespace }) provides namespaced save, load, remove and list operations over an injected localStorage-compatible adapter. Storage errors are propagated to the host; no hidden network sync or browser-global storage access occurs in the portable core.
+- createComposablePhotoProfiles(base, confirmedLandmarks, options) turns user-reviewed photo landmarks into four validated, immutable profiles suitable for the normal composer.
+
+The Character Engine browser test page exercises the host integration: save/load/delete in local browser storage, portable versioned JSON import/export, GLB download, and an actual Three.js GLB export/import round-trip. Browser local storage remains local to the current browser profile/device; JSON export is the portable transfer mechanism. The core itself remains independent of browser storage and file-picker APIs.
+
+The GLB exporter always requests binary output, including the callback-based Three.js exporter API. It validates the GLB header, version, byte length and generated/imported geometry before returning a model. Exporter/loader implementations are injected so consuming projects can select a compatible Three.js release.
