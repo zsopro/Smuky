@@ -25,11 +25,14 @@ export function createCharacterRig(parts){
   }else if(action==="wave"){
    nodes.head.rotation.z+=Math.sin(t*3)*.035;
    if(nodes.leftLeg)nodes.leftLeg.rotation.x=Math.sin(t*8)*.16;if(nodes.rightLeg)nodes.rightLeg.rotation.x=-Math.sin(t*8)*.16;
-   nodes.rightArm.rotation.z+=-.95+Math.sin(t*7)*.12;\n   if(nodes.leftElbow)nodes.leftElbow.rotation.z=.12;if(nodes.leftWrist)nodes.leftWrist.rotation.x=-.08;
-   nodes.rightArm.rotation.x+=Math.sin(t*7)*.16;\n   if(nodes.rightElbow)nodes.rightElbow.rotation.z=-.22+Math.sin(t*7)*.08;if(nodes.rightWrist)nodes.rightWrist.rotation.x=Math.sin(t*7)*.18;if(nodes.rightFingers)nodes.rightFingers.rotation.z=Math.sin(t*7)*.08;
+   nodes.rightArm.rotation.z+=-.95+Math.sin(t*7)*.12;
+   if(nodes.leftElbow)nodes.leftElbow.rotation.z=.12;if(nodes.leftWrist)nodes.leftWrist.rotation.x=-.08;
+   nodes.rightArm.rotation.x+=Math.sin(t*7)*.16;
+   if(nodes.rightElbow)nodes.rightElbow.rotation.z=-.22+Math.sin(t*7)*.08;if(nodes.rightWrist)nodes.rightWrist.rotation.x=Math.sin(t*7)*.18;if(nodes.rightFingers)nodes.rightFingers.rotation.z=Math.sin(t*7)*.08;
   }else if(action==="cheer"){
    nodes.leftArm.rotation.z+=.72+Math.sin(t*5)*.08;
-   nodes.rightArm.rotation.z+=-.72-Math.sin(t*5)*.08;\n   if(nodes.leftElbow)nodes.leftElbow.rotation.z=-.18;if(nodes.rightElbow)nodes.rightElbow.rotation.z=.18;if(nodes.leftWrist)nodes.leftWrist.rotation.z=.12;if(nodes.rightWrist)nodes.rightWrist.rotation.z=-.12;
+   nodes.rightArm.rotation.z+=-.72-Math.sin(t*5)*.08;
+   if(nodes.leftElbow)nodes.leftElbow.rotation.z=-.18;if(nodes.rightElbow)nodes.rightElbow.rotation.z=.18;if(nodes.leftWrist)nodes.leftWrist.rotation.z=.12;if(nodes.rightWrist)nodes.rightWrist.rotation.z=-.12;
    nodes.head.rotation.x+=Math.sin(t*3)*.035;
    if(nodes.leftLeg)nodes.leftLeg.rotation.x=-.12;if(nodes.rightLeg)nodes.rightLeg.rotation.x=-.12;
   }else if(action==="look"){
