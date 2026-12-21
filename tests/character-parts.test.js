@@ -1,0 +1,59 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createSmukyFace,createFlameHair,createParazsHair,createFlameMantle} from "../src/character/parts/index.js";
+
+class Vector3{
+ constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z;}
+ clone(){return new Vector3(this.x,this.y,this.z);}
+ addScaledVector(v,s){this.x+=v.x*s;this.y+=v.y*s;this.z+=v.z*s;return this;}
+}
+class Curve{
+ constructor(points){this.points=points;}
+ getPointAt(t){const a=this.points[0],b=this.points[this.points.length-1];return new Vector3(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,a.z+(b.z-a.z)*t);}
+ computeFrenetFrames(n){return {normals:Array.from({length:n+1},()=>new Vector3(1,0,0)),binormals:Array.from({length:n+1},()=>new Vector3(0,0,1))};}
+}
+class Attribute{
+ constructor(array,itemSize){this.array=array;this.itemSize=itemSize;this.needsUpdate=false;}
+ setXYZ(i,x,y,z){this.array[i*3]=x;this.array[i*3+1]=y;this.array[i*3+2]=z;}
+}
+class Geometry{
+ constructor(){this.attributes={};}
+ setAttribute(k,v){this.attributes[k]=v;}
+ setIndex(v){this.index=v;}
+ computeVertexNormals(){this.normalsComputed=true;}
+}
+class Group{constructor(){this.children=[];this.position={set:(...v)=>this.position.value=v};this.scale={set:(...v)=>this.scale.value=v};this.rotation={set:(...v)=>this.rotation.value=v};}add(o){this.children.push(o);}}
+class Mesh{constructor(geometry,material){this.geometry=geometry;this.material=material;this.position={set:(...v)=>this.position.value=v};this.scale={set:(...v)=>this.scale.value=v};}}
+class Color{
+ constructor(value){this.set(value);}
+ set(value){if(value instanceof Color){this.r=value.r;this.g=value.g;this.b=value.b;}else{this.r=((value>>16)&255)/255;this.g=((value>>8)&255)/255;this.b=(value&255)/255;}return this;}
+ clone(){const c=new Color(0);c.r=this.r;c.g=this.g;c.b=this.b;return c;}
+ lerp(other,t){this.r+=(other.r-this.r)*t;this.g+=(other.g-this.g)*t;this.b+=(other.b-this.b)*t;return this;}
+}
+const THREE={Vector3,CatmullRomCurve3:Curve,Group,Mesh,MeshStandardMaterial:class{constructor(options){this.options=options;}},SphereGeometry:Geometry,TubeGeometry:Geometry,BufferGeometry:Geometry,Float32BufferAttribute:Attribute,Color,DoubleSide:2};
+const mats={skin:{},hair:{},white:{},iris:{},pupil:{},shine:{},cheek:{},nose:{},mouth:{},tongue:{}};
+
+test("shared face module returns independent eyes, brows and switchable expressions",()=>{
+ const head=new Group(),face=createSmukyFace(THREE,head,mats);
+ assert.equal(face.eyes.length,2);assert.equal(face.brows.length,2);
+ for(const key of ["smile","sadMouth","angryMouth","frown","open","tongue"])assert.ok(face[key]);
+ assert.ok(head.children.length>=10);
+});
+test("shared hairstyle modules create separate named 3D locks",()=>{
+ const standard=new Group(),parazs=new Group();
+ createFlameHair(THREE,standard,mats.hair,1);createParazsHair(THREE,parazs,mats.hair,mats.nose);
+ assert.equal(standard.children.length,6);assert.equal(parazs.children.length,8);
+ assert.ok(standard.children.every(mesh=>mesh.name==="flame-hair-lock"));
+ assert.ok(parazs.children.every(mesh=>mesh.name==="tapered-flame-lock"));
+ assert.ok(parazs.children.every(mesh=>mesh.geometry.attributes.position.array.every(Number.isFinite)));
+});
+test("shared flame-tail module creates a volumetric mesh and updates finite vertices",()=>{
+ const result=createFlameMantle(THREE,0xff4b12,2.4);
+ assert.equal(result.mesh.name,"smuki-broad-3d-flame-tail");
+ const before=Array.from(result.mesh.geometry.attributes.position.array);
+ result.update(1.7);
+ const after=result.mesh.geometry.attributes.position.array;
+ assert.ok(after.every(Number.isFinite));
+ assert.ok(after.some((value,index)=>Math.abs(value-before[index])>1e-8));
+ assert.equal(result.mesh.geometry.normalsComputed,true);
+});
