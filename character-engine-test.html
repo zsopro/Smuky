@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11182c"><title>Smuky · Character Engine teszt</title>
+<style>
+:root{color-scheme:dark;--bg:#101629;--panel:#1b2743;--line:#354667;--muted:#aab8d2;--mint:#8be8d0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#394775,transparent 58%),var(--bg);color:#f7f8ff;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:24px auto;padding:0 18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top a{color:var(--mint)}h1{font-size:clamp(25px,4vw,38px);margin:8px 0}.muted{color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px}.panel{background:linear-gradient(145deg,#1d2947,#151e34);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}#view{height:min(68vh,620px);min-height:390px;position:relative;overflow:hidden;border-radius:12px;background:radial-gradient(ellipse at 50% 42%,#344568,#111a2e 75%)}canvas{display:block;width:100%;height:100%}.hint{position:absolute;bottom:10px;left:10px;background:#101629c9;padding:7px 10px;border-radius:8px;color:#cbd6e9;font-size:12px;pointer-events:none}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn{border:1px solid #53688d;background:#293957;color:white;padding:9px 12px;border-radius:9px;font-weight:650;cursor:pointer}.btn.active{border-color:var(--mint);background:#28534e}.btn:disabled{opacity:.5}.btn.primary{background:#28665b;border-color:#65cbb4}.field{display:grid;gap:5px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}select,input{width:100%;background:#111a2e;color:white;border:1px solid #405477;border-radius:8px;padding:9px}
+.status{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:#b8d5ca;background:#111a2e;padding:10px;border-radius:9px;margin-top:12px;min-height:60px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}#view{height:55vh;min-height:340px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body><main>
+<div class="top"><strong>SMUKY / CHARACTER ENGINE</strong><a href="./character-studio.html">← Vissza a Karakterstúdióba</a></div>
+<h1>Moduláris karakter- és rigteszt</h1><p class="muted">Ez az oldal közvetlenül a projektfüggetlen Character Composer modult teszteli, nem a Smuky szereplőlistájának előre elkészített modelljeit.</p>
+<div class="layout"><section class="panel"><div id="view"><div class="hint">Húzd a forgatáshoz · görgess a nagyításhoz</div></div>
+<div class="controls"><button class="btn primary" id="export">GLB export</button><button class="btn" id="reset">Kamera visszaállítása</button><button class="btn" id="spin">Automatikus forgatás: ki</button></div></section>
+<aside class="panel"><strong>Karakterprofil</strong>
+<div class="field"><label for="shape">Fejforma</label><select id="shape"><option value="round">Kerek</option><option value="drop">Csepp</option><option value="pear">Körte</option><option value="cloud">Felhő</option><option value="orb">Gömb</option></select></div>
+<div class="field"><label for="hair">Hajstílus</label><select id="hair"><option value="parazs">Parázs</option><option value="flame">Láng</option></select></div>
+<div class="field"><label for="accessory">Kiegészítő</label><select id="accessory"><option value="none">Nincs</option><option value="flower">Virág</option><option value="glasses">Szemüveg</option><option value="wizard">Varázslósapka</option><option value="stars">Csillagok</option></select></div>
+<strong>Rig / animációs állapotok</strong><div class="controls" id="actions"></div>
+<div class="status" id="status" role="status">Karakter betöltése…</div>
+</aside></div></main>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
+import {createCharacterBase,exportCharacterGLB,createGLBBlob} from './src/character/index.js';
+const mount=document.querySelector('#view'),status=document.querySelector('#status');
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1,.1,100);camera.position.set(0,.1,6.6);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;mount.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,-.25,0);controls.minDistance=3.5;controls.maxDistance=10;
+scene.add(new THREE.HemisphereLight(0xe8f5ff,0x59617e,2));const key=new THREE.DirectionalLight(0xffe6c6,3);key.position.set(-4,6,5);scene.add(key);const rim=new THREE.DirectionalLight(0x82e9df,2);rim.position.set(4,2,-4);scene.add(rim);
+const floor=new THREE.GridHelper(8,24,0x53688d,0x34445f);floor.position.y=-1.85;scene.add(floor);
+let model=null,rig=null,spin=false;
+const actions=['idle','wave','cheer','look','turn'];const labels={idle:'Nyugalom',wave:'Integetés',cheer:'Ujjongás',look:'Körülnézés',turn:'Fordulás'};
+for(const action of actions){const b=document.createElement('button');b.className='btn'+(action==='idle'?' active':'');b.textContent=labels[action];b.addEventListener('click',()=>{rig?.setAction(action,clock.getElapsedTime());document.querySelectorAll('#actions .btn').forEach(x=>x.classList.toggle('active',x===b));});document.querySelector('#actions').append(b);}
+const clock=new THREE.Clock();
+function dispose(obj){obj.traverse(n=>{n.geometry?.dispose();if(n.material)(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>m.dispose());});}
+function build(){
+ if(model){scene.remove(model);dispose(model);}
+ const profile={id:'engine-preview',name:'Engine Preview',body:document.querySelector('#shape').value,skin:0xffbd83,accent:0xc92518,hair:0xf04418,smoke:0xff4b12,hairstyle:document.querySelector('#hair').value,accessory:document.querySelector('#accessory').value,proportions:{head:1.05,body:1,arms:1}};
+ const result=createCharacterBase(THREE,profile);model=result.root;rig=result.parts.rig;model.position.y=-.05;scene.add(model);rig.setAction('idle',clock.getElapsedTime());document.querySelectorAll('#actions .btn').forEach((b,i)=>b.classList.toggle('active',i===0));status.textContent='Karakter elkészült.\nRig: '+actions.length+' művelet\nMesh QA: export előtt ellenőrizve.';
+}
+['shape','hair','accessory'].forEach(id=>document.querySelector('#'+id).addEventListener('change',build));
+document.querySelector('#reset').addEventListener('click',()=>{camera.position.set(0,.1,6.6);controls.target.set(0,-.25,0);controls.update();});
+document.querySelector('#spin').addEventListener('click',e=>{spin=!spin;controls.autoRotate=spin;controls.autoRotateSpeed=1.2;e.currentTarget.textContent='Automatikus forgatás: '+(spin?'be':'ki');});
+document.querySelector('#export').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Exportálás…';try{model.updateMatrixWorld(true);const {arrayBuffer,report}=await exportCharacterGLB(model,{GLTFExporter});const blob=createGLBBlob(arrayBuffer),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='smuky-character-engine.glb';a.click();URL.revokeObjectURL(url);status.textContent='GLB export sikeres · '+Math.round(blob.size/1024)+' KB\nMesh: '+report.meshCount+' · háromszög: '+report.triangleCount+'\nFigyelmeztetés: '+report.warnings.length;}catch(err){status.textContent='Export hiba: '+(err?.stack||err);}finally{b.disabled=false;b.textContent='GLB export';}});
+function resize(){const w=mount.clientWidth,h=mount.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}new ResizeObserver(resize).observe(mount);resize();
+function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();rig?.update(t);controls.update();renderer.render(scene,camera);}build();animate();
+</script></body></html>
