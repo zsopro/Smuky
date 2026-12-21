@@ -43,6 +43,7 @@ main{max-width:1320px;margin:26px auto;padding:0 24px}.intro{margin-bottom:20px}
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { SMUKI_CAST, createSmuki } from './src/character/smuki-cast.js?v=parazs-c03-1';
+import { createParazs } from './src/character/parazs-reference-model.js?v=parazs-ref-01';
 
 const mount=document.querySelector('#viewport');
 const scene=new THREE.Scene();
@@ -71,7 +72,7 @@ function resize(){const w=mount.clientWidth,h=mount.clientHeight;camera.aspect=w
 new ResizeObserver(resize).observe(mount);resize();
 function showCharacter(spec){
  if(current){scene.remove(current);current.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>m.dispose());}});}
- current=createSmuki(THREE,spec);current.position.y=-.12;scene.add(current);
+ current=spec.id==='parazs'?createParazs(THREE):createSmuki(THREE,spec);current.position.y=-.12;scene.add(current);
  currentMood='idle';current.userData.setAction('idle',performance.now()/1000);document.querySelectorAll('[data-action]').forEach(b=>b.classList.toggle('active',b.dataset.action==='idle'));document.querySelectorAll('[data-mood]').forEach(b=>b.classList.toggle('active',b.dataset.mood==='idle'));
  document.querySelector('#selectedName').textContent=spec.name;
  document.querySelector('#selectedRole').textContent=spec.role+' · '+spec.group+' karakter';
