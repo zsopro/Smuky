@@ -40,7 +40,7 @@ function texture(kind,base,detail){
  ctx.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;
 }
 const makeMat=(color,kind,detail,rough=.9)=>new THREE.MeshStandardMaterial({color,map:texture(kind,color,detail),roughness:rough});
-const grass=makeMat('#78b96d','grass','#d2d88c'),pathMat=makeMat('#c5a16d','sand','#ead09a'),cobbleMat=makeMat('#777d7a','cobble','#c4c0ad'),wood=makeMat('#916044','bark','#d3a16d'),wood2=makeMat('#b77a4c','bark','#e5bc7b'),leaf=makeMat('#388b65','leaf','#91c878'),leaf2=makeMat('#68ae69','leaf','#c3df83'),stone=makeMat('#82999a','stone','#dce1ce'),cream=makeMat('#ffe6b5','plaster','#fff5dc'),roof=makeMat('#bd694c','roof','#e8a27a'),water=new THREE.MeshStandardMaterial({color:0x45b9c9,roughness:.22,metalness:.06});
+const grass=makeMat('#78b96d','grass','#d2d88c'),pathMat=makeMat('#c5a16d','sand','#ead09a'),cobbleMat=makeMat('#777d7a','cobble','#c4c0ad'),wood=makeMat('#916044','bark','#d3a16d'),wood2=makeMat('#b77a4c','bark','#e5bc7b'),leaf=makeMat('#388b65','leaf','#91c878'),leaf2=makeMat('#68ae69','leaf','#c3df83'),stone=makeMat('#82999a','stone','#dce1ce'),cream=makeMat('#ffe6b5','plaster','#fff5dc'),roof=makeMat('#bd694c','roof','#e8a27a'),water=new THREE.MeshStandardMaterial({color:0x45b9c9,roughness:.22,metalness:.06,transparent:true,opacity:.68,depthWrite:false,side:THREE.DoubleSide});
 // Opaque, double-sided architectural surfaces prevent see-through exterior faces when viewed from unusual angles.
 [cream,roof,wood,wood2].forEach(material=>{material.side=THREE.DoubleSide;material.transparent=false;material.opacity=1;});
 function add(mesh,x,y,z){mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh;}
@@ -180,7 +180,7 @@ function buildHouse(x,z,scale=1,style='cottage'){
  const addFacade=(levelBase,doorway=false)=>{
   const y=levelBase+h/2;
   // Continuous front facade: two substantial piers and a correctly sized lintel.
-  const opening=doorway?1.9*scale:2.1*scale;
+  const opening=doorway?2.9*scale:2.1*scale;
   addWall(x-w/2+(w-opening)/4,y,z+d/2,(w-opening)/2,h,t,wallMat);
   addWall(x+w/2-(w-opening)/4,y,z+d/2,(w-opening)/2,h,t,wallMat);
   addWall(x,levelBase+h-.16*scale,z+d/2,opening,.32*scale,t,wallMat);
@@ -329,7 +329,7 @@ const caveGlow=new THREE.PointLight(0x78edcf,2.2,9);caveGlow.position.set(caveX,
 for(let i=0;i<5;i++){const x=18+i*1.35,z=-29+Math.sin(i*.7)*.4;platform(x,z,'box',{halfWidth:.72,halfDepth:.62},.5+i*.16,wood2);}
 const avatar=new THREE.Group();scene.add(avatar);
 const activeSmukiId=SMUKI_CAST.some(c=>c.id===worldSettings.characterId)?worldSettings.characterId:'bubi';
-const spirit=createSmuki(THREE,activeSmukiId),characterRig=new THREE.Group();characterRig.position.y=2.03;characterRig.add(spirit);avatar.add(characterRig);avatar.scale.setScalar(.72);spirit.name='smuky-character-root';
+const spirit=createSmuki(THREE,activeSmukiId),characterRig=new THREE.Group();characterRig.position.y=2.03;characterRig.add(spirit);avatar.add(characterRig);avatar.scale.setScalar(.56);spirit.name='smuky-character-root';
 avatar.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
 const spawn={x:0,z:17};avatar.position.set(spawn.x,groundAt(spawn.x,spawn.z),spawn.z);
 const keys=new Set();addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)||e.code==='Space')e.preventDefault();keys.add(k);if(e.code==='Space')keys.add('space');});addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());if(e.code==='Space')keys.delete('space');});
@@ -384,7 +384,7 @@ function move(dt){
  if(keys.has('e')){keys.delete('e');if(isHidden){isHidden=false;avatar.visible=true;activeHideout=null;message.textContent='Előbújtál a búvóhelyről.';}else{const nearest=hideoutCandidates.map(h=>({...h,d:Math.hypot(avatar.position.x-h.x,avatar.position.z-h.z)})).filter(h=>(hideoutConfig()[h.id]?.enabled!==false)).sort((a,b)=>a.d-b.d)[0];if(nearest&&nearest.d<4.2){isHidden=true;activeHideout=nearest;avatar.visible=false;message.textContent='Elrejtőztél: '+nearest.label+'. Nyomd meg az E gombot az előbújáshoz.';}}}
  if(isHidden){moveVX=0;moveVZ=0;return;}
  const movementWater=waterInfo(avatar.position.x,avatar.position.z),movementSwimming=!!movementWater&&movementWater.depth>.28,movementWading=!!movementWater&&!movementSwimming;
- const keyForward=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown')),keySide=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),forward=THREE.MathUtils.clamp(keyForward-stickInput.y,-1,1),side=THREE.MathUtils.clamp(keySide+stickInput.x,-1,1),len=Math.hypot(forward,side)||1,speed=(keys.has('shift')?8.3:5.1)*(movementSwimming?.62:movementWading?.78:1);
+ const keyForward=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup')),keySide=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),forward=THREE.MathUtils.clamp(keyForward-stickInput.y,-1,1),side=THREE.MathUtils.clamp(keySide+stickInput.x,-1,1),len=Math.hypot(forward,side)||1,speed=(keys.has('shift')?8.3:5.1)*(movementSwimming?.62:movementWading?.78:1);
  const targetX=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed/len,targetZ=(Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed/len,blend=1-Math.exp(-dt*10);
  moveVX+=(targetX-moveVX)*blend;moveVZ+=(targetZ-moveVZ)*blend;if(movementSwimming&&movementWater.kind==='river'){moveVX+=movementWater.flowX*.62*dt;moveVZ+=movementWater.flowZ*.62*dt;}
  const dx=moveVX*dt,dz=moveVZ*dt,travel=Math.max(Math.abs(dx),Math.abs(dz)),steps=Math.max(1,Math.ceil(travel/.2)),stepX=dx/steps,stepZ=dz/steps;
@@ -404,7 +404,8 @@ function move(dt){
  if(avatar.position.y< -8||Math.hypot(avatar.position.x,avatar.position.z)>65){if(fallLock<=0)respawn();}
  fallLock=Math.max(0,fallLock-dt);
 }
-function updateCamera(){const target=avatar.position.clone().add(new THREE.Vector3(0,1.35,0));const horizontal=Math.cos(pitch)*zoom,offset=new THREE.Vector3(Math.sin(yaw)*horizontal,Math.sin(pitch)*zoom,Math.cos(yaw)*horizontal);camera.position.lerp(target.clone().add(offset),.13);camera.lookAt(target);}
+const cameraLookTarget=new THREE.Vector3();let cameraTargetReady=false;
+function updateCamera(){const ground=groundAt(avatar.position.x,avatar.position.z),desiredY=swimming?Math.max(ground+.85,avatar.position.y+.7):ground+1.35;const desired=new THREE.Vector3(avatar.position.x,desiredY,avatar.position.z);if(!cameraTargetReady){cameraLookTarget.copy(desired);cameraTargetReady=true;}else cameraLookTarget.lerp(desired,.12);const horizontal=Math.cos(pitch)*zoom,offset=new THREE.Vector3(Math.sin(yaw)*horizontal,Math.sin(pitch)*zoom,Math.cos(yaw)*horizontal);camera.position.lerp(cameraLookTarget.clone().add(offset),.13);camera.lookAt(cameraLookTarget);}
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);move(dt);updateCamera();const time=clock.elapsedTime;updateDust(dt);updateWaterSplashes(dt);spirit.userData.update(time,swimming?'surprised':'idle');const rp=riverGeo.attributes.position;for(let i=0;i<rp.count;i++){rp.setY(i,riverBase[i*3+1]+Math.sin(time*1.7+riverBase[i*3]*.23+riverBase[i*3+2]*.17)*.055);}rp.needsUpdate=true;
 riverRipples.forEach(r=>{const pulse=(Math.sin(time*1.45+r.phase)+1)*.5;r.mesh.scale.setScalar(.72+pulse*.85);r.mesh.position.y=r.origin.y+.025+Math.sin(time*1.8+r.phase)*.018;r.material.opacity=.12+pulse*.22;});
 wildlife.forEach(a=>{
