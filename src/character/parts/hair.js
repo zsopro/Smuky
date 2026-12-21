@@ -11,9 +11,7 @@ export function createFlameHair(T,head,hairMat,seed=0){
   [[-.42,.08,-.02],[-.66,.18,-.08],[-.72,.42,-.08],[-.58,.59,-.04]]
  ];
  locks.forEach((pts,i)=>{
-  const curve=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)));
-  const mesh=new T.Mesh(new T.TubeGeometry(curve,32,.105+(i%2)*.025,10,false),hairMat);
-  mesh.name="flame-hair-lock";mesh.castShadow=true;head.add(mesh);
+  const mesh=createTubeMesh(T,pts,.105+(i%2)*.025,hairMat,{segments:32,sides:10,name:"flame-hair-lock"});head.add(mesh);
  });
 }
 
