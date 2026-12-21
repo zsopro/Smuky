@@ -18,3 +18,14 @@ test("photo pipeline creates four distinct procedural profiles from confirmed la
 test("photo pipeline rejects incomplete user-confirmed landmarks",()=>{
  assert.throws(()=>createCandidateProfiles({id:"x",name:"X"},{}),/Invalid face landmarks/);
 });
+
+import {createComposablePhotoProfiles} from "../src/image/photo-character-pipeline.js";
+test("reviewed photo landmarks become validated immutable profiles ready for the character composer",()=>{
+ const base={id:"photo-ready",name:"Photo Ready",body:"round",skin:0xffbd83,accent:0xc92518,hair:0xf04418,smoke:0xff4b12};
+ const profiles=createComposablePhotoProfiles(base,landmarks,{seed:7});
+ assert.equal(profiles.length,4);
+ assert.ok(Object.isFrozen(profiles));
+ assert.ok(profiles.every(profile=>Object.isFrozen(profile)&&Object.isFrozen(profile.faceParameters)&&Object.isFrozen(profile.sourceMeasurements)));
+ assert.ok(profiles.every(profile=>profile.id.startsWith("photo-ready-")));
+ assert.throws(()=>createComposablePhotoProfiles({...base,skin:-1},landmarks),/Invalid character profile/);
+});
