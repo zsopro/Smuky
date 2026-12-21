@@ -1,0 +1,44 @@
+const ACTIONS=Object.freeze(["idle","wave","cheer","look","turn"]);
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+
+/**
+ * Small renderer-independent procedural rig controller.
+ * Times are seconds from a monotonic clock supplied by the host.
+ */
+export function createCharacterRig(parts){
+ const head=parts?.head,body=parts?.body,pivots=body?.pivots;
+ if(!head||!pivots?.leftArm||!pivots?.rightArm||!pivots?.torso)throw new TypeError("Character parts do not contain the required rig pivots");
+ const nodes={head,leftArm:pivots.leftArm,rightArm:pivots.rightArm,torso:pivots.torso};
+ const base=Object.fromEntries(Object.entries(nodes).map(([key,node])=>[key,{x:node.rotation?.x??0,y:node.rotation?.y??0,z:node.rotation?.z??0}]));
+ let action="idle",startedAt=0;
+ const reset=()=>{for(const [key,node] of Object.entries(nodes)){const r=base[key];if(node.rotation){node.rotation.x=r.x;node.rotation.y=r.y;node.rotation.z=r.z;}}};
+ function setAction(next,time=0){
+  if(!ACTIONS.includes(next))throw new RangeError("Unknown character action: "+next);
+  action=next;startedAt=Number.isFinite(time)?time:0;reset();return action;
+ }
+ function update(time){
+  if(!Number.isFinite(time))return getState();
+  const t=Math.max(0,time-startedAt),wave=Math.sin(t*5.2),slow=Math.sin(t*2.1);
+  reset();
+  if(action==="idle"){
+   nodes.head.rotation.z+=slow*.025;nodes.torso.rotation.z+=slow*.012;
+  }else if(action==="wave"){
+   nodes.head.rotation.z+=Math.sin(t*3)*.035;
+   nodes.rightArm.rotation.z+=-.95+Math.sin(t*7)*.12;
+   nodes.rightArm.rotation.x+=Math.sin(t*7)*.16;
+  }else if(action==="cheer"){
+   nodes.leftArm.rotation.z+=.72+Math.sin(t*5)*.08;
+   nodes.rightArm.rotation.z+=-.72-Math.sin(t*5)*.08;
+   nodes.head.rotation.x+=Math.sin(t*3)*.035;
+  }else if(action==="look"){
+   nodes.head.rotation.y=clamp(Math.sin(t*1.35)*.48,-.48,.48);
+   nodes.head.rotation.z+=Math.sin(t*1.35)*.025;
+  }else if(action==="turn"){
+   nodes.head.rotation.y=clamp(Math.sin(t*1.1)*.7,-.7,.7);
+   nodes.torso.rotation.y=clamp(Math.sin(t*1.1)*.18,-.18,.18);
+  }
+  return getState();
+ }
+ function getState(){return {action,elapsed:0,nodes};}
+ return Object.freeze({actions:ACTIONS,setAction,update,reset,getState});
+}
