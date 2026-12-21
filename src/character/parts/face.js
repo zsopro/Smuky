@@ -21,9 +21,14 @@ export function createSmukyFace(T,head,m,parameters={}){
  const noseWidth=bounded(parameters.noseWidth,.2,.08,.42)/.2;
  const noseProjection=bounded(parameters.noseProjection,.06,.015,.16)/.06;
  const noseLength=bounded(parameters.noseLength,.08,.02,.24)/.08;
+ const faceHeight=bounded(parameters.faceHeight,.68,.45,.9);
+ const featurePoint=(key,fallback)=>{const p=parameters.featurePoints?.[key];return p&&Number.isFinite(p.x)&&Number.isFinite(p.y)?{x:p.x*.72*faceWidth,y:(.5-p.y)*1.05*faceHeight}:fallback;};
+ const midpoint=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+ const leftEyeCenter=midpoint(featurePoint("leftEyeOuter",{x:-.235*eyeSpacing,y:.07+eyeLevel*.5}),featurePoint("leftEyeInner",{x:-.235*eyeSpacing,y:.07+eyeLevel*.5}));
+ const rightEyeCenter=midpoint(featurePoint("rightEyeInner",{x:.235*eyeSpacing,y:.07+eyeLevel*.5}),featurePoint("rightEyeOuter",{x:.235*eyeSpacing,y:.07+eyeLevel*.5}));
  const eyes=[],brows=[];
  for(const side of [-1,1]){
-  const eye=new T.Group();eye.position.set(side*.235*eyeSpacing,.07+eyeLevel*.5,.49);eye.rotation.z=side*eyeTilt;head.add(eye);
+  const center=side<0?leftEyeCenter:rightEyeCenter;const eye=new T.Group();eye.position.set(center.x,center.y,.49);eye.rotation.z=side*eyeTilt;head.add(eye);
   puff(T,eye,m.white,0,0,0,.145*eyeWidth,.19,.075);
   puff(T,eye,m.iris,.018*eyeWidth,-.015,.062,.085*eyeWidth,.115,.04);
   puff(T,eye,m.pupil,.025*eyeWidth,-.015,.095,.046*eyeWidth,.075,.022);
@@ -33,12 +38,16 @@ export function createSmukyFace(T,head,m,parameters={}){
   const lowerLid=puff(T,eye,m.skin,0,-.165,.105,.151,.055,.032);lowerLid.name="eyelid-lower";
   const eyelids={upper:upperLid,lower:lowerLid,openUpperY:upperLid.position.y,openLowerY:lowerLid.position.y,closedUpperY:.025,closedLowerY:-.025,openUpperScaleY:upperLid.scale.y,openLowerScaleY:lowerLid.scale.y,closedUpperScaleY:.105,closedLowerScaleY:.085};
   eye.userData??={};eye.userData.eyelids=eyelids;eyes.push(eye);
-  const brow=puff(T,head,m.hair,side*.235*eyeSpacing,.34+eyeLevel*.5+(side<0?browAsymmetry:-browAsymmetry),.47,.13*eyeWidth,.035,.035);if(brow.rotation)brow.rotation.z=side*eyeTilt;
+  const browPoint=featurePoint(side<0?"leftBrow":"rightBrow",{x:side*.235*eyeSpacing,y:.34+eyeLevel*.5+(side<0?browAsymmetry:-browAsymmetry)});const brow=puff(T,head,m.hair,browPoint.x,browPoint.y,.47,.13*eyeWidth,.035,.035);if(brow.rotation)brow.rotation.z=side*eyeTilt;
   brows.push({brow,side});
   puff(T,head,m.cheek,side*.43*width,-.12,.405,.105*width,.055,.025);
  }
- puff(T,head,m.nose,0,-.09-noseTipHeight,.535+noseProjection*.06,.075*noseWidth,.055*noseLength,.045*noseProjection);
- const mouth=new T.Group();mouth.position.set(0,-.24-mouthLevel*.5,.535);mouth.scale.x=mouthWidth;head.add(mouth);
+ const nosePoint=featurePoint("noseTip",{x:0,y:-.09-noseTipHeight});
+ puff(T,head,m.nose,nosePoint.x,nosePoint.y,.535+noseProjection*.06,.075*noseWidth,.055*noseLength,.045*noseProjection);
+ const mouthPoint=featurePoint("mouthCenter",{x:0,y:-.24-mouthLevel*.5});
+ const mouthLeft=featurePoint("mouthLeft",{x:-.14,y:mouthPoint.y}),mouthRight=featurePoint("mouthRight",{x:.14,y:mouthPoint.y});
+ const measuredMouthWidth=Math.max(.65,Math.min(1.8,Math.abs(mouthRight.x-mouthLeft.x)/.28));
+ const mouth=new T.Group();mouth.position.set(mouthPoint.x,mouthPoint.y,.535);mouth.scale.x=mouthWidth*measuredMouthWidth;head.add(mouth);
  const smile=tube(T,[[-.14,.015,0],[-.07,-.055-smileCurve*.4,.012],[0,-.075-smileCurve,.018],[.07,-.055-smileCurve*.4,.012],[.14,.015,0]],.018,m.mouth);mouth.add(smile);
  const sadMouth=tube(T,[[-.13,-.035,0],[-.065,.015,.012],[0,.03,.018],[.065,.015,.012],[.13,-.035,0]],.017,m.mouth);mouth.add(sadMouth);sadMouth.visible=false;
  const angryMouth=tube(T,[[-.13,.025,0],[-.06,-.005,.012],[.06,-.005,.012],[.13,.025,0]],.022,m.mouth);mouth.add(angryMouth);angryMouth.visible=false;
