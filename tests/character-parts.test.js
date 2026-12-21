@@ -136,3 +136,12 @@ test("animation state machine supports looping and explicit stop without owning 
  assert.equal(machine.update(14).progress,0);const stopped=machine.stop(15);
  assert.equal(stopped.current,"idle");assert.equal(stopped.status,"stopped");assert.equal(rig.getState().action,"idle");
 });
+
+test("rig transitionTo blends from the current pose to the next action over host time",()=>{
+ const body=createCharacterBody(THREE,new Group(),{skin:0xffbd83,accent:0xc92518}),head=new Group(),rig=createCharacterRig({head,body});
+ rig.setAction("wave",0);rig.update(.3);const start=body.pivots.rightArm.rotation.z;
+ rig.transitionTo("cheer",.3,1);rig.update(.8);const middle=body.pivots.rightArm.rotation.z;
+ assert.notEqual(middle,start);assert.equal(rig.getState().transitioning,true);
+ rig.update(1.3);assert.equal(rig.getState().transitioning,false);
+ assert.ok(Math.abs(body.pivots.leftArm.rotation.z)>.5);
+});
