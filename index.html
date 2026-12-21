@@ -69,6 +69,7 @@ import { generateFaceVariants } from './src/character/face-variants.js';
 import { createFaceModel } from './src/character/face-mesh.js';
 import { createSmokeBody } from './src/character/smoke-body.js';
 import { suggestFaceLandmarks } from './src/image/landmark-suggestions.js';
+import { analyzeCapture } from './src/image/quality-analysis.js';
 import { createLocalFaceLandmarker } from './src/capture/mediapipe-face-landmarker.js';
 import { createFaceMotionTracker } from './src/capture/face-motion-tracker.js';
 import { mapFaceMeshToEditableLandmarks } from './src/capture/mediapipe-landmark-mapping.js';
@@ -185,6 +186,12 @@ function captureCurrent(fromAuto=false){
  const step=CAPTURE_STEPS[activeStepIndex];
  const w=video.videoWidth,h=video.videoHeight;if(!w||!h)return;
  drawVisibleVideoFrame(canvas);
+ // Evaluate a reduced local copy before accepting either manual or automatic capture.
+ analysisCanvas.width=320;analysisCanvas.height=Math.round(320*canvas.height/canvas.width);
+ const qualityContext=analysisCanvas.getContext('2d',{willReadFrequently:true});
+ qualityContext.drawImage(canvas,0,0,analysisCanvas.width,analysisCanvas.height);
+ const quality=analyzeCapture(qualityContext.getImageData(0,0,analysisCanvas.width,analysisCanvas.height));
+ if(!quality.passed){const badge=$('#visionBadge');badge.className='vision-badge';badge.textContent='Kép nem megfelelő ('+quality.score+'/100): '+quality.feedback.join(' ');cameraStatus.textContent='Ezt a képet nem mentettem el. '+quality.feedback.join(' ');cameraStatus.className='status warn';return;}
  const url=canvas.toDataURL('image/jpeg',.92);
  session=recordCapture(session,step.id,url,true);
  poseStability={count:0,stepId:CAPTURE_STEPS[activeStepIndex+1]?.id||step.id};
