@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {inspectCharacterGeometry} from "../src/character/core/geometry-validation.js";
-import {exportCharacterGLB,createGLBBlob} from "../src/character/export/character-export.js";
+import {exportCharacterGLB,importCharacterGLB,createGLBBlob} from "../src/character/export/character-export.js";
 
 function mesh(positions,indices=null){
  const array=new Float32Array(positions);
@@ -35,7 +35,7 @@ test("geometry preflight reports missing meshes and degenerate triangles",()=>{
 });
 
 test("GLB export uses injected exporter and returns binary plus QA report",async()=>{
- const binary=new ArrayBuffer(16);
+ const binary=new ArrayBuffer(12);new DataView(binary).setUint32(0,0x46546c67,true);new DataView(binary).setUint32(4,2,true);new DataView(binary).setUint32(8,12,true);
  class Exporter{async parseAsync(scene,options){assert.equal(scene.name,"character");assert.equal(options.binary,true);return binary;}}
  const result=await exportCharacterGLB(rootWith(mesh([0,0,0,1,0,0,0,1,0])),{GLTFExporter:Exporter});
  assert.equal(result.arrayBuffer,binary);
@@ -50,7 +50,7 @@ test("GLB export blocks invalid geometry before invoking exporter",async()=>{
 });
 
 test("GLB export supports callback exporters and creates the correct Blob type",async()=>{
- const binary=new ArrayBuffer(12);
+ const binary=new ArrayBuffer(12);new DataView(binary).setUint32(0,0x46546c67,true);new DataView(binary).setUint32(4,2,true);new DataView(binary).setUint32(8,12,true);
  class Exporter{parse(scene,resolve){resolve(binary);}}
  const result=await exportCharacterGLB(rootWith(mesh([0,0,0,1,0,0,0,1,0])),{GLTFExporter:Exporter});
  assert.equal(result.arrayBuffer,binary);
@@ -61,4 +61,16 @@ test("GLB export supports callback exporters and creates the correct Blob type",
 
 test("GLB export requires an explicit exporter implementation",async()=>{
  await assert.rejects(()=>exportCharacterGLB({}),/GLTFExporter constructor is required/);
+});
+
+test("GLB import validates container and geometry with an injected loader",async()=>{
+ const binary=new ArrayBuffer(12),view=new DataView(binary);
+ view.setUint32(0,0x46546c67,true);view.setUint32(4,2,true);view.setUint32(8,12,true);
+ class Loader{parse(data,path,resolve){assert.equal(data,binary);resolve({scene:rootWith(mesh([0,0,0,1,0,0,0,1,0]))});}}
+ const result=await importCharacterGLB(binary,{GLTFLoader:Loader});
+ assert.equal(result.report.valid,true);
+});
+test("GLB import rejects invalid container headers and missing loader",async()=>{
+ await assert.rejects(()=>importCharacterGLB(new ArrayBuffer(12),{GLTFLoader:class{}}),/magic/);
+ await assert.rejects(()=>importCharacterGLB(new ArrayBuffer(12)),/GLTFLoader/);
 });
