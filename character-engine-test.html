@@ -23,29 +23,31 @@ main{max-width:1100px;margin:24px auto;padding:0 18px}.top{display:flex;justify-
 <div class="field"><label for="shape">Fejforma</label><select id="shape"><option value="round">Kerek</option><option value="drop">Csepp</option><option value="pear">Körte</option><option value="cloud">Felhő</option><option value="orb">Gömb</option></select></div>
 <div class="field"><label for="hair">Hajstílus</label><select id="hair"><option value="parazs">Parázs</option><option value="flame">Láng</option></select></div>
 <div class="field"><label for="accessory">Kiegészítő</label><select id="accessory"><option value="none">Nincs</option><option value="flower">Virág</option><option value="glasses">Szemüveg</option><option value="wizard">Varázslósapka</option><option value="stars">Csillagok</option></select></div>
-<strong>Rig / animációs állapotok</strong><div class="controls" id="actions"></div>
+<strong>Testanimáció</strong><div class="controls" id="actions"></div><strong>Arckifejezés és viselkedés</strong><div class="controls" id="moods"></div><div class="controls"><button class="btn" id="blink">Pislogás</button><button class="btn" id="gazeLeft">Balra néz</button><button class="btn" id="gazeCenter">Előre néz</button><button class="btn" id="gazeRight">Jobbra néz</button></div>
 <div class="status" id="status" role="status">Karakter betöltése…</div>
 </aside></div></main>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
-import {createCharacterBase,createAnimationStateMachine,exportCharacterGLB,createGLBBlob} from './src/character/index.js';
+import {createCharacterBase,exportCharacterGLB,createGLBBlob} from './src/character/index.js';
 const mount=document.querySelector('#view'),status=document.querySelector('#status');
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1,.1,100);camera.position.set(0,.1,6.6);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;mount.appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,-.25,0);controls.minDistance=3.5;controls.maxDistance=10;
 scene.add(new THREE.HemisphereLight(0xe8f5ff,0x59617e,2));const key=new THREE.DirectionalLight(0xffe6c6,3);key.position.set(-4,6,5);scene.add(key);const rim=new THREE.DirectionalLight(0x82e9df,2);rim.position.set(4,2,-4);scene.add(rim);
 const floor=new THREE.GridHelper(8,24,0x53688d,0x34445f);floor.position.y=-1.85;scene.add(floor);
-let model=null,rig=null,animation=null,spin=false;
+let model=null,behavior=null,spin=false;
 const actions=['idle','wave','cheer','look','turn'];const labels={idle:'Nyugalom',wave:'Integetés',cheer:'Ujjongás',look:'Körülnézés',turn:'Fordulás'};
-for(const action of actions){const b=document.createElement('button');b.className='btn'+(action==='idle'?' active':'');b.textContent=labels[action];b.addEventListener('click',()=>{animation?.play(action,{now:clock.getElapsedTime(),duration:.65,loop:false});document.querySelectorAll('#actions .btn').forEach(x=>x.classList.toggle('active',x===b));});document.querySelector('#actions').append(b);}
+for(const action of actions){const b=document.createElement('button');b.className='btn'+(action==='idle'?' active':'');b.textContent=labels[action];b.addEventListener('click',()=>{behavior?.play(action,{now:clock.getElapsedTime(),duration:.65,loop:false});document.querySelectorAll('#actions .btn').forEach(x=>x.classList.toggle('active',x===b));});document.querySelector('#actions').append(b);}
 const clock=new THREE.Clock();
+const moods=['neutral','happy','sad','angry','surprised','talking'];const moodLabels={neutral:'Semleges',happy:'Boldog',sad:'Szomorú',angry:'Mérges',surprised:'Meglepett',talking:'Beszéd'};
+for(const mood of moods){const b=document.createElement('button');b.className='btn'+(mood==='neutral'?' active':'');b.textContent=moodLabels[mood];b.addEventListener('click',()=>{behavior?.setMood(mood);document.querySelectorAll('#moods .btn').forEach(x=>x.classList.toggle('active',x===b));});document.querySelector('#moods').append(b);}
 function dispose(obj){obj.traverse(n=>{n.geometry?.dispose();if(n.material)(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>m.dispose());});}
 function build(){
  if(model){scene.remove(model);dispose(model);}
  const profile={id:'engine-preview',name:'Engine Preview',body:document.querySelector('#shape').value,skin:0xffbd83,accent:0xc92518,hair:0xf04418,smoke:0xff4b12,hairstyle:document.querySelector('#hair').value,accessory:document.querySelector('#accessory').value,proportions:{head:1.05,body:1,arms:1}};
- const result=createCharacterBase(THREE,profile);model=result.root;rig=result.parts.rig;animation=createAnimationStateMachine(rig);model.position.y=-.05;scene.add(model);animation.play('idle',{now:clock.getElapsedTime()});document.querySelectorAll('#actions .btn').forEach((b,i)=>b.classList.toggle('active',i===0));status.textContent='Karakter elkészült.\nRig: '+actions.length+' művelet\nMesh QA: export előtt ellenőrizve.';
+ const result=createCharacterBase(THREE,profile);model=result.root;behavior=result.parts.behavior;model.position.y=-.05;scene.add(model);behavior.play('idle',{now:clock.getElapsedTime()});document.querySelectorAll('#actions .btn').forEach((b,i)=>b.classList.toggle('active',i===0));document.querySelectorAll('#moods .btn').forEach((b,i)=>b.classList.toggle('active',i===0));status.textContent='Karakter elkészült.\nRig: '+actions.length+' művelet\nMesh QA: export előtt ellenőrizve.';
 }
 ['shape','hair','accessory'].forEach(id=>document.querySelector('#'+id).addEventListener('change',build));
 document.querySelector('#reset').addEventListener('click',()=>{camera.position.set(0,.1,6.6);controls.target.set(0,-.25,0);controls.update();});
