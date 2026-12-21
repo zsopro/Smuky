@@ -65,7 +65,10 @@ test("smoke lower body is a thick animated curl rather than a vertical plume", a
   const source = fs.readFileSync(new URL("../src/character/smuki-cast.js", import.meta.url), "utf8");
   assert.match(source, /function createCurlBody/);
   assert.match(source, /curled-smoke-lower-body/);
-  assert.match(source, /new T\.CatmullRomCurve3\(points/);
+  assert.match(source, /new T\.CatmullRomCurve3\(points,false,"centripetal"\)/);
+  assert.match(source, /One open, asymmetric S-shaped lower body/);
+  assert.doesNotMatch(source, /const torso=puff\(T,root,m\.accent/);
+  assert.match(source, /const depthAt=u=>widthAt\(u\)\*\.72/);
   assert.match(source, /curlBody\.update\(t\*speed\*locomotion\)/);
   assert.match(source, /curlBody\.curve\.getPointAt\(u\)/);
   assert.match(source, /addScaledVector\(outward,spread\*1\.2\)/);
