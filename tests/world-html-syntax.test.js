@@ -30,13 +30,17 @@ test("world provides vertical orbit camera, touch joystick and only one inn inst
   assert.match(html, /function updateStick/);
   assert.ok(html.includes("position:fixed;left:0;top:0"));
   assert.ok(html.includes("stickPointer===e.pointerId"));
-  assert.ok(html.includes("if(stickPointer!==null)return"));
+  assert.ok(html.includes("let cameraPointer=null"));
+  assert.ok(html.includes("if(inMoveZone&&stickPointer===null)"));
+  assert.ok(html.includes("if(inCameraZone&&cameraPointer===null)"));
+  assert.ok(html.includes("function finishPointer(e)"));
+  assert.ok(!html.includes("if(stickPointer!==null)return"),"camera pointer must not be blocked by an active joystick pointer");
   assert.ok(html.includes("inMoveZone=e.clientX<innerWidth*.5&&e.clientY>innerHeight*.5"));
   assert.ok(html.includes("background:#c9fff022"));
   assert.ok(html.includes("avatar.position.y< -8"));
   assert.ok(!html.includes("clampWorldPosition"));
   assert.ok(html.includes("keyForward-stickInput.y","const rocksHit=rockColliders.some","Math.ceil(travel/.2)","if(!blocked(tryX,avatar.position.z,avatar.position.y))","if(!blocked(avatar.position.x,tryZ,avatar.position.y))"));
-  assert.equal((html.match(/buildHouse\(15,0,1\.05,'inn'\)/g) || []).length, 1);
+  assert.equal((html.match(/buildHouse\(15,0,1\.05,'inn'\)/g) || []).length, 0);
 });
 test("building window glazing is opaque and double sided", () => {
   const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
@@ -60,4 +64,25 @@ test("wildlife has wander, flee and riverbank drinking behavior",()=>{
 test("Green Isle water supports swimming, splashes and gesture-gated sound",()=>{
  const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
  for(const feature of ["function waterInfo(x,z)","function emitWaterSplash","function updateWaterSplashes","function enableWaterAudio","function playWaterSound","speed=(keys.has('shift')?8.3:5.1)*(swimming?.62:1)","if(swimming){const swimBase=water.surface-1.05","wasSwimming=false","updateWaterSplashes(dt)"])assert.ok(html.includes(feature),`water feature missing: ${feature}`);
+});
+
+
+test("main inn has a coherent shell, entrance, upper floor and walkable stair run",()=>{
+ const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
+ assert.ok(html.includes("const doorWidth=1.9*scale"),"the centered entrance is a real gap in the front wall");
+ assert.ok(html.includes("addWall(x,base+h/2,z-d/2,w,h,t,wallMat)"),"the rear wall closes the lower shell");
+ assert.ok(html.includes("const upperY=base+3.05*scale"),"the upper floor is supported just above the ground-floor shell");
+ assert.ok(html.includes("for(let i=0;i<9;i++)"),"the interior stair has nine continuous treads");
+ assert.ok(html.includes("mesh:tread,stair:true"),"stair treads are registered as walkable");
+ assert.ok(html.includes("function stairTopAt(x,z,baseY)"),"stair tread height is resolved from its footprint");
+ assert.ok(html.includes("if(p.stair)return false"),"stair side colliders do not block climbing");
+ assert.ok(html.includes("stairTopAt(x,z,avatar.position.y)"),"movement advances the player up the stair run");
+ assert.ok(html.includes("roofLeft.rotation.z=-.52")&&html.includes("roofRight.rotation.z=.52"),"the two roof planes meet as a pitched roof");
+});
+test("Smuky face overlaps the torso and uses one hairstyle assembly",()=>{
+ const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
+ assert.ok(html.includes("face.position.set(0,1.58,0)"),"face is lowered onto the upper torso");
+ assert.ok(html.includes("face.position.y=(swimming?1.35:1.58)"),"face animation preserves the aligned resting height");
+ assert.ok(html.includes("avatar.scale.setScalar(.9)"),"the character is uniformly scaled");
+ assert.ok(!html.includes("const hairCap=new THREE.Mesh"),"a second oversized hair cap is not layered over the face model");
 });
