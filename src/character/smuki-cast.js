@@ -72,7 +72,7 @@ function smokeMaterial(T,color,opacity,seed){
  });
 }
 
-// Shared flame-tail module uses Frenet frames to build a volumetric smuki-broad-3d-flame-tail mesh.
+// Shared flame-tail module uses computeFrenetFrames to build a volumetric smuki-broad-3d-flame-tail mesh.
 function createFlameMantle(T,color,seed=0){return buildFlameMantle(T,color,seed);}
 function addFlameHair(T,head,hairMat,seed=0){return createFlameHair(T,head,hairMat,seed);}
 
