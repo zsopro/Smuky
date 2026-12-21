@@ -108,3 +108,8 @@ The optional `createCharacterProfileRepository(storage, options)` adapter adds n
 ## Landmark-driven facial geometry
 
 `deriveFaceParameters(landmarks)` converts the editable 16-point face landmark set into normalized face proportions. `generateFaceVariants(landmarks, seed)` creates four bounded candidate profiles. Pass one candidate's `parameters` as `profile.faceParameters` to `createCharacterBase`; the composer applies the measured face width, eye spacing/size/level, nose dimensions/projection and mouth width/level to actual 3D geometry. The face remains procedural and editable: no source photo is embedded as a texture and no remote AI service is required.
+
+
+## GLB import validation
+
+`importCharacterGLB(arrayBuffer, { GLTFLoader, validate })` complements export with an injected Three.js GLTFLoader. It validates the GLB magic, version and declared byte length before parsing, then runs the same geometry preflight against the imported default scene. The consumer still owns file selection, download, scene disposal and renderer integration.
