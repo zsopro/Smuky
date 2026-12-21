@@ -130,8 +130,8 @@ test("measured feature coordinates remain attached to derived face parameters",(
  const p=deriveFaceParameters(sample);
  const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-9);
  close(p.featurePoints.leftEyeOuter.x,(sample.leftEyeOuter.x-.5)/.64);
- close(p.featurePoints.leftEyeOuter.y,-.12);
+ close(p.featurePoints.leftEyeOuter.y,(sample.leftEyeOuter.y-sample.faceTop.y)/.83);
  close(p.featurePoints.noseTip.x,0);
- close(p.featurePoints.noseTip.y,-.12);
- assert.ok(Object.values(p.featurePoints).every(point=>point.x>=-.65&&point.x<=.65&&point.y>=-.12&&point.y<=1.12));
+ close(p.featurePoints.noseTip.y,(sample.noseTip.y-sample.faceTop.y)/.83);
+ assert.ok(Object.values(p.featurePoints).every(point=>point.x>=-.65&&point.x<=.65&&point.y>=0&&point.y<=1));
 });
