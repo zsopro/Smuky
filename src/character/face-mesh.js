@@ -13,7 +13,7 @@ function addPart(THREE,group,geometry,mat,position,scale,rotation){
 export function createFaceGeometry(THREE,p,segments=72){
  const rows=Math.max(24,Math.trunc(segments)),cols=rows*2,positions=[],uvs=[],indices=[];
  const width=.72*p.faceWidth,height=1.05*p.faceHeight,fp=p.featurePoints||{};
- const featureY=(key,fallback)=>Number.isFinite(fp[key]?.y)?(fp[key].y-.5)*height:fallback;
+ const featureY=(key,fallback)=>Number.isFinite(fp[key]?.y)?(.5-fp[key].y)*height:fallback;
  const cheekY=featureY("leftCheek",-height*.08),eyeY=(featureY("leftEyeInner",height*.12)+featureY("rightEyeInner",height*.12))*.5;
  const noseY=featureY("noseTip",-height*.05),mouthY=featureY("mouthCenter",-height*.23),chinY=featureY("chin",-height*.48);
  const gauss=(v,s)=>Math.exp(-(v*v)/(2*s*s));
@@ -59,7 +59,7 @@ export function createFaceModel(THREE,p,materials={},segments=56){
  const w=.72*p.faceWidth,h=1.05*p.faceHeight;
  const head=new THREE.Mesh(createFaceGeometry(THREE,p,segments),skin);head.name="face-base";group.add(head);
  const fp=p.featurePoints||{};
- const feature=(key,fallback)=>fp[key]?{x:fp[key].x*2*w,y:(fp[key].y-.5)*h}:fallback;
+ const feature=(key,fallback)=>fp[key]?{x:fp[key].x*2*w,y:(.5-fp[key].y)*h}:fallback;
  const midpoint=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
  const leftOuter=feature("leftEyeOuter",{x:-w*.48,y:h*.12}),leftInner=feature("leftEyeInner",{x:-w*.14,y:h*.12});
  const rightInner=feature("rightEyeInner",{x:w*.14,y:h*.12}),rightOuter=feature("rightEyeOuter",{x:w*.48,y:h*.12});
