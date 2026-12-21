@@ -11,7 +11,15 @@ export function validateCharacterProfile(profile){
  for(const key of ["skin","accent","hair","smoke"])if(!Number.isInteger(profile[key])||profile[key]<0||profile[key]>0xffffff)errors.push(key+":invalid-color");
  if(profile.palette){for(const [key,value] of Object.entries(profile.palette))if(typeof value!=="string"||!HEX.test(value))errors.push("palette."+key+":invalid-hex");}
  if(profile.proportions){for(const [key,value] of Object.entries(profile.proportions))if(!Number.isFinite(value)||value<=0||value>5)errors.push("proportions."+key+":out-of-range");}
- if(profile.faceParameters){for(const [key,value] of Object.entries(profile.faceParameters))if(!Number.isFinite(value))errors.push("faceParameters."+key+":not-finite");}
+ if(profile.faceParameters){
+  const checkNumbers=(value,path)=>{
+   if(typeof value==="number"){if(!Number.isFinite(value))errors.push(path+":not-finite");return;}
+   if(Array.isArray(value)){value.forEach((entry,index)=>checkNumbers(entry,path+"["+index+"]"));return;}
+   if(value&&typeof value==="object"){for(const [key,entry] of Object.entries(value))checkNumbers(entry,path+"."+key);return;}
+   errors.push(path+":not-numeric");
+  };
+  checkNumbers(profile.faceParameters,"faceParameters");
+ }
  return {valid:errors.length===0,errors};
 }
 /**
