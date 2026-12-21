@@ -136,3 +136,12 @@ test("measured feature coordinates remain attached to derived face parameters",(
  close(p.featurePoints.noseTip.y,(sample.noseTip.y-sample.faceTop.y)/.83);
  assert.ok(Object.values(p.featurePoints).every(point=>point.x>=-.65&&point.x<=.65&&point.y>=0&&point.y<=1));
 });
+
+test("fused multi-view depth samples measurably alter the 3D face surface",()=>{
+ const THREE=mockThree(),base=deriveFaceParameters(sample);
+ const plain=createFaceGeometry(THREE,base,24);
+ const fused=createFaceGeometry(THREE,{...base,multiViewSurface:[{x:0,y:0,z:.6,confidence:1}]},24);
+ const a=plain.attributes.position.array,b=fused.attributes.position.array;
+ assert.ok(b.some((value,index)=>Math.abs(value-a[index])>1e-5));
+ assert.ok(b.every(Number.isFinite));
+});
