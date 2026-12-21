@@ -77,7 +77,7 @@ A dedicated browser test page is available at `character-engine-test.html`. It b
 
 ## Advanced rig extension: legs and knees
 
-The procedural body now provides optional lower-body pivots in addition to torso and arms: `leftLeg`, `rightLeg`, `leftKnee`, and `rightKnee`. Each leg has separate upper/lower geometry and a foot mesh. The rig controller discovers these pivots when present, preserving compatibility with older/custom body implementations that only provide torso and arms. Idle, wave, and cheer include subtle lower-body poses.
+The procedural body provides stable pivots for shoulders, elbows, wrists, finger groups, hips, knees, and ankles in addition to the torso. Arms are built from separate upper-arm and forearm geometry; hands contain independently grouped finger meshes. Legs have separate upper/lower geometry and an ankle pivot for foot motion. The rig discovers these optional pivots and keeps compatibility with older/custom body implementations. Existing `arms` and `hands` arrays continue to expose mesh references. The rig controller discovers these pivots when present, preserving compatibility with older/custom body implementations that only provide torso and arms. Idle, wave, and cheer include subtle lower-body poses.
 
 ## Animation state machine
 
