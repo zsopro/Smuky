@@ -5,11 +5,11 @@ function vertex(map,positions,colors,gx,gy,gz,dims,image,frontMask){
  const sx=Math.max(0,Math.min(image.width-1,Math.round(b.x+u*(b.width-1)))),sy=Math.max(0,Math.min(image.height-1,Math.round(b.y+v*(b.height-1)))),p=(sy*image.width+sx)*4;
  colors.push(image.data[p]/255,image.data[p+1]/255,image.data[p+2]/255);map.set(key,id);return id;
 }
-export function buildVisualHull({frontMask,sideMask,frontImage,resolution=72,depthScale=.72}){
+export function buildVisualHull({frontMask,sideMask,backMask=null,frontImage,resolution=72,depthScale=.72}){
  if(!frontMask||!sideMask||!frontImage)throw new TypeError("Front mask, side mask, and front image are required.");
  const nx=Math.max(24,Math.min(128,Math.round(resolution))),ny=Math.round(nx*1.48),nz=Math.round(nx*depthScale),dims={x:nx,y:ny,z:nz,depth:1.15},occ=new Uint8Array(nx*ny*nz),at=(x,y,z)=>x+nx*(y+ny*z);let occupied=0;
- for(let z=0;z<nz;z++)for(let y=0;y<ny;y++){const v=1-(y+.5)/ny;for(let x=0;x<nx;x++)if(sampleMask(frontMask,(x+.5)/nx,v)&&sampleMask(sideMask,(z+.5)/nz,v)){occ[at(x,y,z)]=1;occupied++;}}
- if(occupied<80)throw new Error("The silhouettes do not overlap enough to form a model. Check that front and side images show the same character at similar scale.");
+ for(let z=0;z<nz;z++)for(let y=0;y<ny;y++){const v=1-(y+.5)/ny;for(let x=0;x<nx;x++){const u=(x+.5)/nx;if(sampleMask(frontMask,u,v)&&(!backMask||sampleMask(backMask,1-u,v))&&sampleMask(sideMask,(z+.5)/nz,v)){occ[at(x,y,z)]=1;occupied++;}}}
+ if(occupied<80)throw new Error("The silhouettes do not overlap enough to form a model. Check that front and side images show the same character at similar scale and that the back view is aligned.");
  const positions=[],colors=[],indices=[],map=new Map(),faces=[
  {d:[-1,0,0],c:[[0,0,0],[0,0,1],[0,1,1],[0,1,0]]},{d:[1,0,0],c:[[1,0,0],[1,1,0],[1,1,1],[1,0,1]]},
  {d:[0,-1,0],c:[[0,0,0],[1,0,0],[1,0,1],[0,0,1]]},{d:[0,1,0],c:[[0,1,0],[0,1,1],[1,1,1],[1,1,0]]},
