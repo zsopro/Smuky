@@ -22,6 +22,7 @@ test("behavior controller coordinates actions, moods, gaze and deterministic bli
  assert.equal(controller.update(8).blinkClosed,true);
  assert.equal(controller.getState().gaze.x,1);
  assert.throws(()=>controller.setMood("unknown"),/Unknown character mood/);
+ assert.throws(()=>controller.lookAt(Infinity,0),/finite/);
  assert.throws(()=>controller.update(7),/monotonic/);
 });
 test("behavior controller has no timer dependency and supports manual blink and stop",()=>{
