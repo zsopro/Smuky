@@ -1,5 +1,5 @@
 export const SMUKI_CAST = Object.freeze([
-{id:"bubi",name:"Bubi",role:"A kíváncsi",group:"Alap",body:"round",skin:0x78c9f5,accent:0xffd45b,smoke:0x70d9ed,hair:0x258fc8,accessory:"star",smokeStyle:"curl",description:"Kerek, barátságos, csillagdísszel."},
+{id:"bubi",name:"Bubi",role:"A kíváncsi",group:"Alap",body:"round",skin:0xffc77f,accent:0xd83c22,smoke:0xff6a24,hair:0xf04a18,accessory:"none",smokeStyle:"curl",description:"Kerek, barátságos, csillagdísszel."},
 {id:"lili",name:"Lili",role:"A kedves",group:"Alap",body:"drop",skin:0xffc0d8,accent:0xf38bb9,smoke:0xff9ed0,hair:0xe875ac,accessory:"flower",smokeStyle:"ribbon",description:"Csepp alakú, virágdísszel."},
 {id:"ferko",name:"Ferkó",role:"A felfedező",group:"Tüzes",body:"pear",skin:0xffb35d,accent:0xff743e,smoke:0xff9a42,hair:0xf47a28,accessory:"goggles",smokeStyle:"burst",description:"Narancsszínű, energikus felfedező."},
 {id:"zola",name:"Zola",role:"A bölcs",group:"Varázslatos",body:"cloud",skin:0xb9a4f3,accent:0xffd66e,smoke:0xa98af2,hair:0x7256ba,accessory:"wizard",smokeStyle:"spiral",description:"Puha lila felhőlény."},
@@ -75,7 +75,7 @@ function createFlameMantle(T,color,seed=0){
  const curve=new T.CatmullRomCurve3(points,false,"catmullrom",.45);
  const segments=96,sides=32,frames=curve.computeFrenetFrames(segments,false);
  const positions=[],colors=[],indices=[],base=new T.Color(color);
- const warm=base.clone().lerp(new T.Color(0xff9a32),.42),tip=base.clone().lerp(new T.Color(0xffe6a0),.7);
+ const warm=base.clone().lerp(new T.Color(0xff9a32),.62),tip=base.clone().lerp(new T.Color(0xffe6a0),.82);
  const radiusAt=u=>{
   const knots=[[0,.105],[.12,.2],[.3,.34],[.48,.43],[.64,.4],[.78,.29],[.9,.16],[1,.008]];
   for(let k=1;k<knots.length;k++)if(u<=knots[k][0]){
@@ -91,7 +91,7 @@ function createFlameMantle(T,color,seed=0){
    const p=center.clone().addScaledVector(normal,ca*radius).addScaledVector(binormal,sa*radius*.78);
    positions.push(p.x,p.y,p.z);
    const colorMix=Math.max(0,Math.min(1,(u-.48)*1.8+Math.max(0,sa)*.18));
-   const col=base.clone().lerp(warm,Math.min(.7,.18+u*.36)).lerp(tip,colorMix*.58);
+   const col=base.clone().lerp(warm,Math.min(.78,.28+u*.42)).lerp(tip,colorMix*.68);
    colors.push(col.r,col.g,col.b);
   }
  }
@@ -141,7 +141,7 @@ export function createSmuki(T,input){
  const s=typeof input==="string"?SMUKI_CAST.find(v=>v.id===input):input;if(!s)throw Error("Unknown Smuki");
  const profile=SMOKE_PROFILES[s.smokeStyle]||SMOKE_PROFILES.curl;
  const root=new T.Group(),head=new T.Group();root.name="smuki-"+s.id;root.add(head);
- const m={skin:mat(T,s.skin),accent:mat(T,s.accent),hair:mat(T,s.hair),white:mat(T,0xfffbf4),iris:mat(T,s.id==="galaxis"?0x9cecf2:0x5c8bba),pupil:mat(T,0x263344),shine:mat(T,0xffffff),cheek:mat(T,0xf58fa1,.9,{transparent:true,opacity:.38}),nose:mat(T,0xe99b83),mouth:mat(T,0x754b51),tongue:mat(T,0xef8298),gold:mat(T,0xffe6a0)};
+ const m={skin:mat(T,s.skin),accent:mat(T,s.accent),hair:mat(T,s.hair),white:mat(T,0xfffbf4),iris:mat(T,s.id==="galaxis"?0x9cecf2:s.id==="bubi"?0x6a351c:0x5c8bba),pupil:mat(T,0x263344),shine:mat(T,0xffffff),cheek:mat(T,0xf58fa1,.9,{transparent:true,opacity:.38}),nose:mat(T,0xe99b83),mouth:mat(T,0x754b51),tongue:mat(T,0xef8298),gold:mat(T,0xffe6a0)};
  const shapes={round:[.68,.68,.54],drop:[.62,.78,.54],pear:[.72,.62,.57],cloud:[.7,.61,.54],orb:[.65,.65,.58]};
  puff(T,head,m.skin,0,0,0,...shapes[s.body]);
  addFlameHair(T,head,m.hair,SMUKI_CAST.findIndex(v=>v.id===s.id));
