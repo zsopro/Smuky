@@ -10,15 +10,15 @@ export function createCharacterRig(parts){
  if(!head||!pivots?.leftArm||!pivots?.rightArm||!pivots?.torso)throw new TypeError("Character parts do not contain the required rig pivots");
  const nodes={head,leftArm:pivots.leftArm,rightArm:pivots.rightArm,torso:pivots.torso};
  const base=Object.fromEntries(Object.entries(nodes).map(([key,node])=>[key,{x:node.rotation?.x??0,y:node.rotation?.y??0,z:node.rotation?.z??0}]));
- let action="idle",startedAt=0;
+ let action="idle",startedAt=0,elapsed=0;
  const reset=()=>{for(const [key,node] of Object.entries(nodes)){const r=base[key];if(node.rotation){node.rotation.x=r.x;node.rotation.y=r.y;node.rotation.z=r.z;}}};
  function setAction(next,time=0){
   if(!ACTIONS.includes(next))throw new RangeError("Unknown character action: "+next);
-  action=next;startedAt=Number.isFinite(time)?time:0;reset();return action;
+  action=next;startedAt=Number.isFinite(time)?time:0;elapsed=0;reset();return action;
  }
  function update(time){
   if(!Number.isFinite(time))return getState();
-  const t=Math.max(0,time-startedAt),wave=Math.sin(t*5.2),slow=Math.sin(t*2.1);
+  const t=Math.max(0,time-startedAt),slow=Math.sin(t*2.1);elapsed=t;
   reset();
   if(action==="idle"){
    nodes.head.rotation.z+=slow*.025;nodes.torso.rotation.z+=slow*.012;
@@ -39,6 +39,6 @@ export function createCharacterRig(parts){
   }
   return getState();
  }
- function getState(){return {action,elapsed:0,nodes};}
+ function getState(){return {action,elapsed,nodes};}
  return Object.freeze({actions:ACTIONS,setAction,update,reset,getState});
 }
