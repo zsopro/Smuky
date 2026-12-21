@@ -12,7 +12,7 @@ Projektfüggetlen, AI nélküli, determinisztikus 3D karakter-alaprekonstrukció
 
 ## Algoritmus
 1. A képek négy sarkából háttérszín-mintát vesz.
-2. A képszélekből induló flood fill megkeresi a háttérhez kapcsolódó pixeleket.
+2. A képszélekből induló flood fill megkeresi a háttérhez kapcsolódó pixeleket; a hosszú, semleges színű vízszintes/függőleges segédvonalakat külön szűri, hogy a referencialap rácsa ne váljon lebegő 3D lemezekké.
 3. A maradék képpontokból előállítja a karakter sziluettjét és levágja a felesleges margót.
 4. A front sziluett X/Y, az oldal sziluett Z/Y irányban korlátozza a voxelrácsot.
 5. Opcionálisan a hátulnézet vízszintesen tükrözött sziluettje is korlátozza a front vetületet.
