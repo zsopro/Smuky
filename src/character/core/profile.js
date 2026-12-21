@@ -11,6 +11,7 @@ export function validateCharacterProfile(profile){
  for(const key of ["skin","accent","hair","smoke"])if(!Number.isInteger(profile[key])||profile[key]<0||profile[key]>0xffffff)errors.push(key+":invalid-color");
  if(profile.palette){for(const [key,value] of Object.entries(profile.palette))if(typeof value!=="string"||!HEX.test(value))errors.push("palette."+key+":invalid-hex");}
  if(profile.proportions){for(const [key,value] of Object.entries(profile.proportions))if(!Number.isFinite(value)||value<=0||value>5)errors.push("proportions."+key+":out-of-range");}
+ if(profile.faceParameters){for(const [key,value] of Object.entries(profile.faceParameters))if(!Number.isFinite(value))errors.push("faceParameters."+key+":not-finite");}
  return {valid:errors.length===0,errors};
 }
 export function normalizeCharacterProfile(profile){
