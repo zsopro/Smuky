@@ -42,7 +42,13 @@ export function createFaceModel(THREE,p,materials={},segments=56){
  mouth=material(THREE,materials.mouth,0x8c4c48);
  const w=.72*p.faceWidth,h=1.05*p.faceHeight;
  const head=new THREE.Mesh(createFaceGeometry(THREE,p,segments),skin);head.name="face-base";group.add(head);
- const eyeY=h*(.5-p.eyeLevel),eyeX=w*p.eyeSpacing*.5;
+ const fp=p.featurePoints||{};
+ const feature=(key,fallback)=>fp[key]?{x:fp[key].x*2*w,y:(fp[key].y-.5)*h}:fallback;
+ const midpoint=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+ const leftOuter=feature("leftEyeOuter",{x:-w*.48,y:h*.12}),leftInner=feature("leftEyeInner",{x:-w*.14,y:h*.12});
+ const rightInner=feature("rightEyeInner",{x:w*.14,y:h*.12}),rightOuter=feature("rightEyeOuter",{x:w*.48,y:h*.12});
+ const leftEye=midpoint(leftOuter,leftInner),rightEye=midpoint(rightInner,rightOuter);
+ const eyeY=(leftEye.y+rightEye.y)/2,eyeX=(rightEye.x-leftEye.x)/2;
  const eyeW=clamp(w*(p.eyeWidth??.205),.085,.22),eyeH=clamp(h*.17,.105,.18),eyeZ=.49;
  // A dark, softly rounded hair cap and rear volume give the face a readable silhouette.
  addPart(THREE,group,new THREE.SphereGeometry(1,28,18),hair,[0,h*.39,-.035],[w*1.03,h*.24,.49]);
@@ -53,29 +59,29 @@ export function createFaceModel(THREE,p,materials={},segments=56){
   addPart(THREE,group,new THREE.BoxGeometry(w*.34,h*(i%2?.13:.17),.16),hair,[x,h*(.235+(i%2)*.025),.435],[1,1,1],[0,0,(i-2)*-.035]);
  }
  for(const side of [-1,1]){
-  const x=side*eyeX;
+  const eyePoint=side<0?leftEye:rightEye;const x=eyePoint.x;
   const eyeTilt=(p.eyeTilt??0)*side;
   addPart(THREE,group,new THREE.SphereGeometry(1,20,16),eyeWhite,[x,eyeY,.495],[eyeW*.68,eyeH*.7,.075],[0,0,eyeTilt]);
   addPart(THREE,group,new THREE.SphereGeometry(1,16,12),iris,[x+side*.012,eyeY-.005,.56],[.048,.052,.025]);
   addPart(THREE,group,new THREE.SphereGeometry(1,12,10),pupil,[x+side*.012,eyeY-.005,.58],[.024,.03,.015]);
-  const browY=h*(.5-p.browLevel);
-  addPart(THREE,group,new THREE.CapsuleGeometry(.018,eyeW*.72,3,8),brow,[x,browY,.49],[1,1,1],[0,0,side*.025]);
+  const browPoint=feature(side<0?"leftBrow":"rightBrow",{x,y:h*(.5-p.browLevel)});
+  addPart(THREE,group,new THREE.CapsuleGeometry(.018,eyeW*.72,3,8),brow,[browPoint.x,browPoint.y,.49],[1,1,1],[0,0,side*.025]);
   addPart(THREE,group,new THREE.SphereGeometry(.105,18,14),skin,[side*w*.99,-.015,.015],[.72,1.05,.62]);
   addPart(THREE,group,new THREE.SphereGeometry(.055,14,10),skin,[side*w*.99,-.015,.075],[.7,.85,.35]);
  }
- const noseY=eyeY-h*clamp(p.noseLength*.78,.035,.16);
+ const nosePoint=feature("noseTip",{x:0,y:eyeY-h*clamp(p.noseLength*.78,.035,.16)});const noseY=nosePoint.y;
  const bridgeWidth=clamp(w*(p.noseBridgeWidth??p.noseWidth*.52)*.34,.025,.075);
  const noseDepth=clamp((p.noseProjection??p.noseLength)*.72,.025,.12);
  addPart(THREE,group,new THREE.CapsuleGeometry(bridgeWidth*.42,clamp(h*p.noseLength*.48,.035,.13),4,10),skin,
-  [0,noseY+.035,.555],[1,1,noseDepth/.075]);
+  [nosePoint.x*.28,noseY+.035,.555],[1,1,noseDepth/.075]);
  const tipY=noseY-h*(p.noseTipHeight??0)*.35;
- addPart(THREE,group,new THREE.SphereGeometry(1,18,14),skin,[0,tipY,.58],
+ addPart(THREE,group,new THREE.SphereGeometry(1,18,14),skin,[nosePoint.x,tipY,.58],
   [clamp(w*p.noseWidth*.34,.045,.095),clamp(h*p.noseLength*.2,.035,.075),clamp(noseDepth,.04,.12)]);
- const mouthY=h*(.5-p.mouthLevel),mouthW=clamp(w*p.mouthWidth*.72,.12,.28);
+ const mouthLeft=feature("mouthLeft",{x:-w*.25,y:h*(.5-p.mouthLevel)}),mouthRight=feature("mouthRight",{x:w*.25,y:h*(.5-p.mouthLevel)}),mouthCenter=feature("mouthCenter",{x:0,y:h*(.5-p.mouthLevel)});const mouthY=mouthCenter.y,mouthW=Math.max(.12,Math.min(.34,mouthRight.x-mouthLeft.x));
  const smile=clamp(p.smileCurvature??0,-.08,.12);
  // Five small rounded segments form a real geometric smile/frown curve.
  for(let i=0;i<5;i++){
-  const t=(i-2)/2,x=t*mouthW*.5,y=mouthY-h*smile*(1-t*t);
+  const t=i/4,x=mouthLeft.x+(mouthRight.x-mouthLeft.x)*t,y=mouthY-h*smile*(1-(2*t-1)*(2*t-1));
   addPart(THREE,group,new THREE.SphereGeometry(1,12,10),mouth,[x,y,.535],[mouthW*.105,.014,.014]);
  }
  // A subtle lower lip adds depth without painting any part of the source photo.
