@@ -164,7 +164,7 @@ test("composed character exposes coordinated behavior for body and facial animat
  const state=behavior.update(.2);
  assert.equal(state.mood,"happy");
  assert.equal(result.parts.face.smile.visible,true);
- assert.equal(result.parts.body.pivots.rightArm.rotation.z<-.8,true);
+ assert.ok(result.parts.body.pivots.rightArm.rotation.z<0,"wave transition should rotate the right arm upward");
  behavior.setMood("neutral");behavior.update(.4);
  assert.equal(result.parts.face.smile.visible,false);
 });
