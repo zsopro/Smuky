@@ -34,7 +34,7 @@ test("profile validator rejects missing identity and invalid palette values",()=
 test("shared material factory validates and preserves material options",()=>{
  const material=createStandardMaterial(THREE,0xff8844,.35,{emissive:0x331100});
  assert.equal(material.options.color,0xff8844);assert.equal(material.options.roughness,.35);assert.equal(material.options.emissive,0x331100);
- assert.throws(()=>createStandardMaterial(THREE,-1),/numeric hex/);
+ assert.throws(()=>createStandardMaterial(THREE,-1),/24-bit integer hex/);
  assert.throws(()=>createStandardMaterial(THREE,0xffffff,1.5),/Roughness/);
 });
 test("shared ellipsoid primitive creates a named shadow-casting mesh",()=>{
