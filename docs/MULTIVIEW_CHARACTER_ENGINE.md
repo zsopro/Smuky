@@ -55,3 +55,12 @@ Másold át a src/multiview/ mappát. A core belső importjai relatívak és bö
 - Üres előtér nem generál üres modellt, hanem hibát jelez.
 - A generált háló tartalmaz pozíciót, vertexszínt, indexeket és pozitív háromszögszámot.
 - A felhasználó a tesztoldalon forgathatja, drótvázban nézheti és GLB-be exportálhatja a modellt.
+
+
+## Photo landmark bridge and character profile output
+
+The local photo pipeline is exposed from the character package as `analyzePhotoForCharacter(imageData, { seed })` and `createCandidateProfiles(baseProfile, confirmedLandmarks, { seed })`. The first function runs deterministic photo-quality and conservative landmark-suggestion checks, and returns four bounded candidates only as suggestions. The second requires user-confirmed editable landmarks and emits four serializable profile variants with measured face parameters. No candidate is silently accepted as ground truth. These profiles can be passed to `createCharacterBase` and persisted with the versioned profile repository.
+
+## GLB validation
+
+The character package now validates GLB container magic, version and byte length on both export and import. The import path accepts an injected GLTFLoader and validates the resulting scene geometry. GLB validation is distinct from 3D-print manifold validation; the visual-hull voxel shell is a display/export mesh and is not certified for manufacturing.
