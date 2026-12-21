@@ -76,7 +76,7 @@ test("accessory builder adds profile-selected flower without Smuky cast dependen
 });
 
 test("project-neutral character composer returns named reusable parts from a profile",()=>{
- const profile={id:"test-fire",name:"Test Fire",body:"round",smokeStyle:"firetail",skin:0xffbd83,accent:0xc92518,hair:0xf04418,smoke:0xff4b12,hairstyle:"parazs",accessory:"none",proportions:{head:1.05,body:1.1,arms:.95}};
+ const profile={id:"test-fire",name:"Test Fire",body:"round",skin:0xffbd83,accent:0xc92518,hair:0xf04418,smoke:0xff4b12,hairstyle:"parazs",accessory:"none",proportions:{head:1.05,body:1.1,arms:.95}};
  const result=createCharacterBase(THREE,profile);
  assert.equal(result.root.name,"character-test-fire");
  assert.equal(result.parts.body.torso.name,"upper-torso");
