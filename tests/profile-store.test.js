@@ -12,3 +12,20 @@ test("profile decoder rejects malformed JSON, unknown formats and versions",()=>
  assert.throws(()=>deserializeCharacterProfile(JSON.stringify({format:"other",version:1,profile})),/format/);
  assert.throws(()=>deserializeCharacterProfile(JSON.stringify({format:"smuky-character-profile",version:99,profile})),/version/);
 });
+
+test("profile normalization clones nested input data before freezing it",()=>{
+ const nested={details:{eye:{width:.4}}};
+ const source={id:"clone",name:"Clone",body:"round",skin:0xffccaa,accent:0x224466,hair:0x332211,smoke:0xff4400,sourceMeasurements:nested};
+ const decoded=deserializeCharacterProfile(serializeCharacterProfile(source));
+ assert.equal(Object.isFrozen(nested),false);
+ assert.equal(Object.isFrozen(nested.details),false);
+ assert.equal(decoded.sourceMeasurements.details.eye.width,.4);
+ assert.notEqual(decoded.sourceMeasurements,nested);
+ assert.ok(Object.isFrozen(decoded.sourceMeasurements.details.eye));
+});
+test("profile normalization rejects circular and non-JSON profile values",()=>{
+ const circular={};circular.self=circular;
+ const source={id:"bad",name:"Bad",body:"round",skin:0xffccaa,accent:0x224466,hair:0x332211,smoke:0xff4400,sourceMeasurements:circular};
+ assert.throws(()=>serializeCharacterProfile(source),/circular references/);
+ assert.throws(()=>serializeCharacterProfile({...source,sourceMeasurements:{callback(){}}}),/non-JSON value/);
+});
