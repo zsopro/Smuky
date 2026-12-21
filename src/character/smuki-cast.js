@@ -2,6 +2,8 @@ import {createStandardMaterial as mat,createEllipsoid,createTubeMesh,createTaper
 import {createFlameHair,createParazsHair} from "./parts/hair.js";
 import {createSmukyFace} from "./parts/face.js";
 import {createFlameMantle as buildFlameMantle} from "./parts/flame-tail.js";
+import {createCharacterBody} from "./parts/body.js";
+import {createCharacterAccessory} from "./parts/accessories.js";
 export const SMUKI_CAST = Object.freeze([
 {id:"bubi",name:"Bubi",role:"A kíváncsi",group:"Alap",body:"round",skin:0xffc77f,accent:0xd83c22,smoke:0xff6a24,hair:0xf04a18,accessory:"none",smokeStyle:"curl",description:"Kerek, barátságos, csillagdísszel."},
 {id:"lili",name:"Lili",role:"A kedves",group:"Alap",body:"drop",skin:0xffc0d8,accent:0xf38bb9,smoke:0xff9ed0,hair:0xe875ac,accessory:"flower",smokeStyle:"ribbon",description:"Csepp alakú, virágdísszel."},
@@ -83,23 +85,16 @@ export function createSmuki(T,input){
  const selected=typeof input==="string"?SMUKI_CAST.find(v=>v.id===input):input;if(!selected)throw Error("Unknown Smuki");const s=normalizeCharacterProfile(selected);
  const profile=SMOKE_PROFILES[s.smokeStyle]||SMOKE_PROFILES.curl;
  const root=new T.Group(),head=new T.Group();root.name="smuki-"+s.id;root.add(head);
+ if(s.proportions?.head)head.scale.setScalar(s.proportions.head);
  const m={skin:mat(T,s.skin),accent:mat(T,s.accent),hair:mat(T,s.hair),white:mat(T,0xfffbf4),iris:mat(T,s.id==="galaxis"?0x9cecf2:(s.id==="bubi"||s.id==="parazs")?0x6a351c:0x5c8bba),pupil:mat(T,0x263344),shine:mat(T,0xffffff),cheek:mat(T,0xf58fa1,.9,{transparent:true,opacity:.38}),nose:mat(T,0xe99b83),mouth:mat(T,0x754b51),tongue:mat(T,0xef8298),gold:mat(T,0xffe6a0)};
  const shapes={round:[.68,.68,.54],drop:[.62,.78,.54],pear:[.72,.62,.57],cloud:[.7,.61,.54],orb:[.65,.65,.58]};
  puff(T,head,m.skin,0,0,0,...shapes[s.body]);
  if(s.id==="parazs")addParazsHair(T,head,m.hair,m.accent);else addFlameHair(T,head,m.hair,SMUKI_CAST.findIndex(v=>v.id===s.id));
- // Small upper torso and crossed arms make the complete character read as a little fire child.
- const torso=puff(T,root,m.accent,0,-.55,.015,.39,.43,.29);torso.name="upper-torso";
- const armMat=mat(T,s.skin,.62);
- const armLeft=tube(T,[[-.29,-.43,.25],[-.42,-.57,.38],[-.18,-.72,.43],[.12,-.64,.45]],.115,armMat);root.add(armLeft);
- const armRight=tube(T,[[.29,-.43,.25],[.43,-.56,.39],[.19,-.72,.47],[-.1,-.64,.48]],.115,armMat);root.add(armRight);
- const handLeft=puff(T,root,armMat,-.1,-.64,.47,.12,.105,.1),handRight=puff(T,root,armMat,.1,-.64,.47,.12,.105,.1);
+ // Reusable upper-body builder: torso, crossed arms and hands remain independent parts.
+ const bodyParts=createCharacterBody(T,root,{skin:s.skin,accent:s.accent,proportions:s.proportions});
  if(s.body==="cloud"){for(const [x,y,sx,sy] of [[-.43,-.12,.35,.37],[.43,-.1,.35,.36],[-.25,.35,.35,.32],[.25,.34,.35,.32]])puff(T,head,m.skin,x,y,0,sx,sy,.4);}
  const {eyes,brows,mouth,smile,sadMouth,angryMouth,frown,open,tongue}=createSmukyFace(T,head,m);
- if(s.accessory==="star"){const a=new T.Mesh(new T.IcosahedronGeometry(.15,0),m.accent);a.position.set(0,-.56,.34);a.scale.setScalar(.42);root.add(a);}
- if(s.accessory==="flower"){for(let i=0;i<5;i++){const a=i*Math.PI*2/5;puff(T,head,m.accent,Math.cos(a)*.14,.86+Math.sin(a)*.12,.25,.1,.12,.07);}puff(T,head,m.gold,0,.86,.34,.08,.08,.06);}
- if(s.accessory==="goggles"){for(const x of [-.22,.22]){const a=new T.Mesh(new T.TorusGeometry(.13,.03,8,24),m.hair);a.position.set(x,.62,.48);head.add(a);}}
- if(s.accessory==="wizard"){const a=new T.Mesh(new T.ConeGeometry(.28,.5,24),m.hair);a.position.set(0,.98,0);head.add(a);const brim=new T.Mesh(new T.CylinderGeometry(.31,.31,.045,24),m.accent);brim.position.y=.74;head.add(brim);}
- if(s.accessory==="stars"){for(let i=0;i<7;i++){const a=i*2.399,o=new T.Mesh(new T.IcosahedronGeometry(.05,0),m.accent);o.position.set(Math.cos(a)*.45,.2+Math.sin(a)*.45,.4);head.add(o);}}
+ createCharacterAccessory(T,head,root,s.accessory,{accent:m.accent,hair:m.hair,gold:m.gold});
    // Broad flame mantle is the actual lower body; wisps are accents, not structural tubes.
   const smoke=new T.Group();smoke.name="signature-flame-"+profile.style;root.add(smoke);
   const mantle=createFlameMantle(T,s.smoke,SMUKI_CAST.findIndex(v=>v.id===s.id)*1.91);smoke.add(mantle.mesh);
