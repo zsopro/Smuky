@@ -65,57 +65,55 @@ function smokeMaterial(T,color,opacity,seed){
  });
 }
 
-function createCurlBody(T,color,seed=0){
- // Broad flame/smoke mantle: a filled, open sweep, not a narrow serpent or closed ring.
- const points=[
-  new T.Vector3(0,-.34,0),new T.Vector3(-.12,-.63,.015),new T.Vector3(-.34,-.91,.025),
-  new T.Vector3(-.57,-1.2,.035),new T.Vector3(-.61,-1.48,.02),new T.Vector3(-.42,-1.7,-.015),
-  new T.Vector3(-.08,-1.82,-.04),new T.Vector3(.29,-1.78,-.055),new T.Vector3(.55,-1.59,-.04),
-  new T.Vector3(.57,-1.38,-.015),new T.Vector3(.39,-1.29,.015),new T.Vector3(.18,-1.39,.025)
- ];
- const curve=new T.CatmullRomCurve3(points,false,"centripetal"),rings=88,segments=32;
- const positions=[],colors=[],indices=[],normals=[],binormals=[];
- const baseColor=new T.Color(color),highlight=baseColor.clone().lerp(new T.Color(0xffffff),.34),shadow=baseColor.clone().lerp(new T.Color(0x182b48),.18);
- const widthAt=u=>{
-  if(u<.12)return .31+.95*u;
-  if(u<.62)return .43+.13*Math.sin((u-.12)/.5*Math.PI);
-  if(u<.88)return .55-.12*((u-.62)/.26);
-  return Math.max(.018,.43*Math.pow(1-(u-.88)/.12,1.1));
- };
- const depthAt=u=>widthAt(u)*.7;
- const sideAt=t=>new T.Vector3(-t.y,t.x,0).normalize();
- for(let j=0;j<=rings;j++){
-  const u=j/rings,center=curve.getPointAt(u),tangent=curve.getTangentAt(u).normalize(),side=sideAt(tangent);
-  normals.push(side.clone());binormals.push(new T.Vector3(0,0,1));
-  for(let i=0;i<=segments;i++){
-   const a=i/segments*Math.PI*2,bulge=1+.045*Math.sin(u*11+seed+a*2),w=widthAt(u)*bulge,d=depthAt(u)*bulge;
-   const v=center.clone().addScaledVector(side,Math.cos(a)*w).add(new T.Vector3(0,0,Math.sin(a)*d));
-   positions.push(v.x,v.y,v.z);
-   const shade=baseColor.clone().lerp(highlight,.18+.18*Math.max(0,Math.sin(a+u*5+seed))).lerp(shadow,.1*Math.sin(u*Math.PI));
-   colors.push(shade.r,shade.g,shade.b);
-   if(j<rings&&i<segments){const k=j*(segments+1)+i;indices.push(k,k+segments+1,k+1,k+1,k+segments+1,k+segments+2);}
-  }
+function createFlameMantle(T,color,seed=0){
+ // A broad, closed-volume flame silhouette, shaped like a flowing lower body rather than a tube.
+ const shape=new T.Shape();
+ shape.moveTo(-.22,-.34);
+ shape.bezierCurveTo(-.48,-.55,-.82,-.82,-.78,-1.18);
+ shape.bezierCurveTo(-.75,-1.48,-.48,-1.72,-.12,-1.76);
+ shape.bezierCurveTo(.18,-1.79,.54,-1.66,.72,-1.43);
+ shape.bezierCurveTo(.88,-1.22,.78,-1.02,.58,-.94);
+ shape.bezierCurveTo(.43,-.88,.27,-.99,.18,-1.12);
+ shape.bezierCurveTo(.28,-.87,.42,-.68,.3,-.48);
+ shape.bezierCurveTo(.2,-.34,-.04,-.29,-.22,-.34);
+ const geometry=new T.ExtrudeGeometry(shape,{depth:.42,steps:1,bevelEnabled:true,bevelSegments:5,bevelSize:.11,bevelThickness:.13,curveSegments:20});
+ geometry.translate(0,0,-.21);
+ const base=new T.Color(color),light=base.clone().lerp(new T.Color(0xffdf83),.42);
+ const pos=geometry.attributes.position,colors=[];
+ for(let i=0;i<pos.count;i++){
+  const y=pos.getY(i),x=pos.getX(i),glow=Math.max(0,Math.sin((y+1.8)*2.1+seed)*.5+.25)+Math.max(0,x)*.13;
+  const col=base.clone().lerp(light,Math.min(.62,glow));colors.push(col.r,col.g,col.b);
  }
- const geometry=new T.BufferGeometry();geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));geometry.setAttribute("color",new T.Float32BufferAttribute(colors,3));geometry.setIndex(indices);geometry.computeVertexNormals();
- const material=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.48,emissive:baseColor,emissiveIntensity:.055,side:T.DoubleSide});
- const mesh=new T.Mesh(geometry,material);mesh.name="broad-curled-flame-body";mesh.castShadow=true;mesh.receiveShadow=true;
+ geometry.setAttribute("color",new T.Float32BufferAttribute(colors,3));geometry.computeVertexNormals();
+ const material=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.36,metalness:.02,emissive:base,emissiveIntensity:.09});
+ const mesh=new T.Mesh(geometry,material);mesh.name="smuki-broad-flame-mantle";mesh.castShadow=true;mesh.receiveShadow=true;
+ const original=pos.array.slice();
  const update=time=>{
-  const attr=geometry.attributes.position;
-  for(let j=0;j<=rings;j++){
-   const u=j/rings,center=curve.getPointAt(u),tangent=curve.getTangentAt(u).normalize(),side=sideAt(tangent);
-   const sway=Math.sin(time*.72+u*4.2+seed)*(.012+.025*Math.sin(u*Math.PI));
-   for(let i=0;i<=segments;i++){
-    const k=j*(segments+1)+i,a=i/segments*Math.PI*2,wave=1+.018*Math.sin(time*.8+u*4.5+seed);
-    const bulge=1+.045*Math.sin(u*11+seed+a*2),w=widthAt(u)*bulge*wave,d=depthAt(u)*bulge*wave;
-    const v=center.clone().addScaledVector(side,Math.cos(a)*w).add(new T.Vector3(sway,0,Math.sin(a)*d));
-    attr.setXYZ(k,v.x,v.y,v.z);
-   }
+  for(let i=0;i<pos.count;i++){
+   const x=original[i*3],y=original[i*3+1],z=original[i*3+2],u=Math.max(0,Math.min(1,(-y-.34)/1.45));
+   const sway=Math.sin(time*.85+u*3.4+seed)*(.012+.045*u);
+   pos.setXYZ(i,x+sway,y+Math.sin(time*.9+u*4+seed)*.012*u,z);
   }
-  attr.needsUpdate=true;geometry.computeVertexNormals();
+  pos.needsUpdate=true;geometry.computeVertexNormals();
  };
- return {mesh,curve,frames:{normals,binormals},update,radiusAt:widthAt};
+ return {mesh,update};
 }
-
+function addFlameHair(T,head,hairMat,seed=0){
+ // Layered swept locks frame the face and rise into a flame-shaped crest.
+ const locks=[
+  [[-.43,.28,.04],[-.67,.52,.02],[-.78,.82,-.01],[-.66,1.02,-.02]],
+  [[-.34,.48,.12],[-.43,.83,.08],[-.3,1.13,.02],[-.08,1.25,0]],
+  [[-.12,.53,.2],[.02,.91,.16],[.27,1.12,.08],[.48,1.02,.02]],
+  [[.22,.48,.13],[.48,.72,.08],[.65,.91,0],[.69,.68,-.02]],
+  [[.38,.22,.02],[.68,.38,-.02],[.78,.61,-.04],[.7,.78,-.03]],
+  [[-.42,.08,-.02],[-.66,.18,-.08],[-.72,.42,-.08],[-.58,.59,-.04]]
+ ];
+ locks.forEach((pts,i)=>{
+  const curve=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)));
+  const mesh=new T.Mesh(new T.TubeGeometry(curve,32,.105+(i%2)*.025,10,false),hairMat);
+  mesh.name="flame-hair-lock";mesh.castShadow=true;head.add(mesh);
+ });
+}
 export function createSmuki(T,input){
  const s=typeof input==="string"?SMUKI_CAST.find(v=>v.id===input):input;if(!s)throw Error("Unknown Smuki");
  const profile=SMOKE_PROFILES[s.smokeStyle]||SMOKE_PROFILES.curl;
