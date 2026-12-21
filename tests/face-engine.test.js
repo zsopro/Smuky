@@ -15,7 +15,7 @@ const sample = {
 };
 
 function mockThree() {
-  class Geometry {
+  class Vector3 { constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z;} }\n  class Geometry {
     constructor(...args) { this.args = args; this.attributes = {}; this.userData = {}; }
     setAttribute(name, value) { this.attributes[name] = value; }
     setIndex(value) { this.index = value; }
@@ -39,7 +39,7 @@ function mockThree() {
   return {
     BufferGeometry: Geometry,
     Float32BufferAttribute: class { constructor(array, size) { this.array = array; this.itemSize = size; } },
-    BoxGeometry: Geometry, SphereGeometry: Geometry, CapsuleGeometry: Geometry, TubeGeometry, CatmullRomCurve3: Curve, Group, Mesh,
+    BoxGeometry: Geometry, SphereGeometry: Geometry, CapsuleGeometry: Geometry, TubeGeometry, CatmullRomCurve3: Curve, Vector3, Group, Mesh,
     MeshStandardMaterial: Material
   };
 }
