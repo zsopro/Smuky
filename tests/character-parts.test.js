@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {createSmukyFace,createFlameHair,createParazsHair,createFlameMantle,createCharacterBody,createCharacterAccessory} from "../src/character/parts/index.js";
 import {createCharacterBase} from "../src/character/character-composer.js";
+import {createCharacterRig} from "../src/character/animation/character-rig.js";
 
 class Vector3{
  constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z;}
@@ -23,7 +24,7 @@ class Geometry{
  setIndex(v){this.index=v;}
  computeVertexNormals(){this.normalsComputed=true;}
 }
-class Group{constructor(){this.children=[];this.userData={};this.position={set:(...v)=>this.position.value=v};this.scale={set:(...v)=>this.scale.value=v,setScalar:(v)=>this.scale.value=[v,v,v]};this.rotation={set:(...v)=>this.rotation.value=v};}add(o){this.children.push(o);}}
+class Group{constructor(){this.children=[];this.userData={};this.position={set:(...v)=>this.position.value=v};this.scale={set:(...v)=>this.scale.value=v,setScalar:(v)=>this.scale.value=[v,v,v]};this.rotation={x:0,y:0,z:0,set:(...v)=>this.rotation.value=v};}add(o){this.children.push(o);}}
 class Mesh{constructor(geometry,material){this.geometry=geometry;this.material=material;this.position={set:(...v)=>this.position.value=v};this.scale={set:(...v)=>this.scale.value=v};}}
 class Color{
  constructor(value){this.set(value);}
@@ -65,7 +66,10 @@ test("reusable body builder creates separately named torso arms and hands",()=>{
  assert.equal(parts.torso.name,"upper-torso");
  assert.deepEqual(parts.arms.map(x=>x.name),["crossed-arm-left","crossed-arm-right"]);
  assert.deepEqual(parts.hands.map(x=>x.name),["hand-left","hand-right"]);
- assert.equal(root.children.length,5);
+ assert.equal(root.children.length,3);
+ assert.equal(parts.pivots.leftArm.name,"rig-arm-left");
+ assert.equal(parts.pivots.rightArm.name,"rig-arm-right");
+ assert.equal(parts.pivots.torso.name,"rig-torso");
  assert.ok(parts.arms.every(x=>x.geometry instanceof Geometry));
 });
 test("accessory builder adds profile-selected flower without Smuky cast dependency",()=>{
@@ -84,4 +88,27 @@ test("project-neutral character composer returns named reusable parts from a pro
  assert.ok(result.parts.hair.length>=8);
  assert.equal(result.root.userData.profile.id,"test-fire");
  assert.equal(result.root.userData.parts,result.parts);
+});
+
+test("character rig exposes stable pivots and deterministic action controls",()=>{
+ const root=new Group();
+ const body=createCharacterBody(THREE,root,{skin:0xffbd83,accent:0xc92518});
+ const head=new Group(),rig=createCharacterRig({head,body});
+ assert.deepEqual(rig.actions,["idle","wave","cheer","look","turn"]);
+ rig.setAction("wave",10);rig.update(10.5);
+ assert.ok(body.pivots.rightArm.rotation.z<-.8);
+ rig.setAction("look",20);rig.update(20.5);
+ assert.ok(Math.abs(head.rotation.y)>0);
+ rig.setAction("idle",30);rig.update(30.5);
+ assert.equal(body.pivots.rightArm.rotation.z,0);
+ assert.throws(()=>rig.setAction("dance",0),/Unknown character action/);
+});
+
+test("composed character exposes reusable rig controller and pivot groups",()=>{
+ const profile={id:"rig-test",name:"Rig Test",body:"round",skin:0xffbd83,accent:0xc92518,hair:0xf04418,smoke:0xff4b12,hairstyle:"parazs",accessory:"none"};
+ const result=createCharacterBase(THREE,profile);
+ assert.deepEqual(result.parts.rig.actions,["idle","wave","cheer","look","turn"]);
+ assert.equal(result.parts.body.pivots.leftArm.name,"rig-arm-left");
+ result.parts.rig.setAction("cheer",0);result.parts.rig.update(.3);
+ assert.notEqual(result.parts.body.pivots.leftArm.rotation.z,0);
 });
