@@ -49,3 +49,12 @@ A `landmark-suggestions.js` az észlelt arcterülethez viszonyítva felhasználj
 
 ## Face Motion Tracker – C02.3
 A `mediapipe-face-landmarker.js` böngészőben tölti be a MediaPipe Tasks Vision SDK-t és a Face Landmarker modellt. A kameraképkocka a böngészőből közvetlenül a modellhez kerül; a projekt saját szerverére nem továbbítjuk. A `face-motion-tracker.js` az első frontális képkockából semleges referencia-mátrixot vesz, majd a relatív transzformációból yaw/pitch/roll értékeket képez. A `head-pose-guidance.js` az öt capture lépéshez külön szögtartományt és négy egymást követő stabil képkockát követel. SDK/modell hiba esetén az automatikus capture letiltott, kézi rögzítés marad.
+
+
+## Többnézetes geometriai fúzió és arc-lokális felület
+
+A `capture-session.js` a kép Data URL mellett nézetenként megőrzi a MediaPipe arcpontokat és a hozzájuk tartozó 4×4 pózmátrixot. A `multi-view-face-fusion.js` a pózmátrix forgatási komponensének inverzével a nézeteket arc-lokális koordinátarendszerbe igazítja, a szemközeli/arc-kontúr pontokkal normalizálja a méretet, majd confidence-súlyozott pontfúziót végez. Hiányos vagy hibás transzformációjú nézetet nem használ fel.
+
+A fúzió eredménye nem helyettesíti a 16 szerkeszthető, felhasználó által ellenőrizhető landmarkot. Külön, sűrű felületi mélységreferenciaként kerül a `face-mesh.js` geometriai motorjába, amely a simított fejfelület lokális mélységét finoman módosítja. A 3D felület a mért arányokból állítja elő a homlok, halánték, szemüreg, arccsont, orr, szájkörnyék és áll térfogatát. A fotó továbbra sem kerül textúraként a modellre.
+
+A fúzió matematikai és regressziós tesztjei szintetikus landmark-adatokon futnak. A valódi telefonos képkockák koordináta-konvencióját, a mélység amplitúdóját és a végső hasonlóságot eszközönként vizuálisan is kalibrálni kell; a sikeres unit teszt önmagában nem jelent antropometriai vagy vizuális elfogadást.
