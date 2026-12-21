@@ -14,12 +14,12 @@ export function createCharacterBody(T,parent,{skin,accent,proportions={}}){
   const shoulder=new T.Group();shoulder.name="rig-arm-"+side;shoulder.position.set(sign*.29,-.43,.25);parent.add(shoulder);
   const elbow=new T.Group();elbow.name="rig-elbow-"+side;elbow.position.set(sign*.02,-.19,.15);shoulder.add(elbow);
   const wrist=new T.Group();wrist.name="rig-wrist-"+side;wrist.position.set(sign*.16,-.10,.035);elbow.add(wrist);
-  const upper=tube(T,shoulder,[[0,0,0],[sign*.035,-.09,.08],[sign*.02,-.19,.15]],.112*armScale,armMaterial,"upper-arm-"+side);
+  const upper=tube(T,shoulder,[[0,0,0],[sign*.035,-.09,.08],[sign*.02,-.19,.15]],.112*armScale,armMaterial,"crossed-arm-"+side);
   const forearm=tube(T,elbow,[[0,0,0],[sign*.07,-.04,.015],[sign*.16,-.10,.035]],.092*armScale,armMaterial,"forearm-"+side);
   const hand=puff(T,wrist,armMaterial,0,0,0,.12*armScale,.085*armScale,.09*armScale);hand.name="hand-"+side;
   const fingers=new T.Group();fingers.name="rig-fingers-"+side;fingers.position.set(0,-.045,.055);wrist.add(fingers);
   for(let i=0;i<3;i++){const f=puff(T,fingers,armMaterial,(i-1)*.055,-.055,0,.023*armScale,.065*armScale,.022*armScale);f.name="finger-"+side+"-"+i;}
-  arms.push({upper,forearm});hands.push(hand);armPivots[side]=shoulder;elbowPivots[side]=elbow;wristPivots[side]=wrist;fingerGroups[side]=fingers;
+  arms.push(upper);hands.push(hand);armPivots[side]=shoulder;elbowPivots[side]=elbow;wristPivots[side]=wrist;fingerGroups[side]=fingers;
  }
  const leftLeg=new T.Group();leftLeg.name="rig-leg-left";leftLeg.position.set(-.19,-.92,.02);parent.add(leftLeg);
  const rightLeg=new T.Group();rightLeg.name="rig-leg-right";rightLeg.position.set(.19,-.92,.02);parent.add(rightLeg);
