@@ -66,7 +66,11 @@ test("reusable body builder creates separately named torso arms and hands",()=>{
  assert.equal(parts.torso.name,"upper-torso");
  assert.deepEqual(parts.arms.map(x=>x.name),["crossed-arm-left","crossed-arm-right"]);
  assert.deepEqual(parts.hands.map(x=>x.name),["hand-left","hand-right"]);
- assert.equal(root.children.length,3);
+ assert.equal(root.children.length,5);
+ assert.equal(parts.legs.length,2);
+ assert.equal(parts.pivots.leftLeg.name,"rig-leg-left");
+ assert.equal(parts.pivots.rightLeg.name,"rig-leg-right");
+ assert.equal(parts.pivots.leftKnee.name,"rig-knee-left");
  assert.equal(parts.pivots.leftArm.name,"rig-arm-left");
  assert.equal(parts.pivots.rightArm.name,"rig-arm-right");
  assert.equal(parts.pivots.torso.name,"rig-torso");
@@ -98,6 +102,7 @@ test("character rig exposes stable pivots and deterministic action controls",()=
  rig.setAction("wave",10);rig.update(10.5);
  assert.equal(rig.getState().elapsed,.5);
  assert.ok(body.pivots.rightArm.rotation.z<-.8);
+ assert.ok(body.pivots.leftLeg.rotation.x!==0);
  rig.setAction("look",20);rig.update(20.5);
  assert.ok(Math.abs(head.rotation.y)>0);
  rig.setAction("idle",30);rig.update(30.5);
@@ -110,6 +115,8 @@ test("composed character exposes reusable rig controller and pivot groups",()=>{
  const result=createCharacterBase(THREE,profile);
  assert.deepEqual(result.parts.rig.actions,["idle","wave","cheer","look","turn"]);
  assert.equal(result.parts.body.pivots.leftArm.name,"rig-arm-left");
+ assert.equal(result.parts.body.pivots.leftLeg.name,"rig-leg-left");
+ assert.equal(result.parts.body.pivots.rightKnee.name,"rig-knee-right");
  result.parts.rig.setAction("cheer",0);result.parts.rig.update(.3);
  assert.notEqual(result.parts.body.pivots.leftArm.rotation.z,0);
 });
