@@ -1,6 +1,7 @@
 import {createEllipsoid,createTubeMesh,createStandardMaterial} from "../core/index.js";
 const mat=(T,color,roughness=.8,options={})=>createStandardMaterial(T,color,roughness,options);
 function puff(T,parent,material,x,y,z,sx,sy,sz){return createEllipsoid(T,parent,material,[x,y,z],[sx,sy,sz]);}
+function tube(T,points,radius,material){return createTubeMesh(T,points,radius,material,{segments:24,sides:8});}
 function bounded(value,fallback,min,max){return Number.isFinite(value)?Math.min(max,Math.max(min,value)):fallback;}
 /**
  * Build a fully 3D face. Optional normalized measurements are produced by
