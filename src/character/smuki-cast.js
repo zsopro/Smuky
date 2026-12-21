@@ -65,43 +65,6 @@ function smokeMaterial(T,color,opacity,seed){
  });
 }
 
-function createSmokeSpine(T,color,seed){
- const rings=28,segments=16,positions=[],uvs=[],indices=[];
- for(let j=0;j<=rings;j++){
-  const v=j/rings,y=-.72-v*1.62,radius=.23*Math.pow(1-v,.82)+.012;
-  const bend=Math.sin(v*5.2+seed)*.07*v;
-  for(let i=0;i<=segments;i++){
-   const a=i/segments*Math.PI*2;
-   positions.push(Math.cos(a)*radius+bend,y,Math.sin(a)*radius);
-   uvs.push(i/segments,v);
-   if(j<rings&&i<segments){const n=j*(segments+1)+i;indices.push(n,n+segments+1,n+1,n+1,n+segments+1,n+segments+2);}
-  }
- }
- const geometry=new T.BufferGeometry();
- geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
- geometry.setAttribute("uv",new T.Float32BufferAttribute(uvs,2));
- geometry.setIndex(indices);geometry.computeVertexNormals();
- const material=new T.ShaderMaterial({
-  uniforms:{uColor:{value:new T.Color(color)},uTime:{value:0},uSeed:{value:seed},uOpacity:{value:.38}},
-  vertexShader:`
-   varying vec2 vUv;uniform float uTime;uniform float uSeed;
-   void main(){vUv=uv;vec3 p=position;float envelope=1.0-vUv.y;
-    p.x+=sin(vUv.y*5.0+uTime*.38+uSeed)*.018*envelope;
-    p.z+=cos(vUv.y*4.0-uTime*.31+uSeed)*.014*envelope;
-    gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);
-   }`,
-  fragmentShader:`
-   varying vec2 vUv;uniform vec3 uColor;uniform float uTime;uniform float uSeed;uniform float uOpacity;
-   float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-   float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
-   void main(){float n=noise(vec2(vUv.x*9.0+uSeed,vUv.y*15.0-uTime*.5));float ends=smoothstep(0.0,.13,vUv.y)*(1.0-smoothstep(.78,1.0,vUv.y));float alpha=uOpacity*ends*(.35+n*.65);if(alpha<.018)discard;gl_FragColor=vec4(uColor*(.82+n*.25),alpha);}
-  `,
-  transparent:true,depthWrite:false,side:T.DoubleSide
- });
- const mesh=new T.Mesh(geometry,material);mesh.name="continuous-smoke-spine";return {mesh,material};
-}
-
-
 function createCurlBody(T,color,seed=0){
  const points=[new T.Vector3(0,-.55,0),new T.Vector3(-.16,-.78,.02),new T.Vector3(-.48,-1.02,.08),new T.Vector3(-.72,-1.3,.12),new T.Vector3(-.64,-1.56,.04),new T.Vector3(-.34,-1.73,-.08),new T.Vector3(.08,-1.77,-.13),new T.Vector3(.48,-1.62,-.08),new T.Vector3(.68,-1.36,.02),new T.Vector3(.57,-1.14,.12),new T.Vector3(.28,-1.08,.16),new T.Vector3(.12,-1.2,.12)];
  const curve=new T.CatmullRomCurve3(points,false,"catmullrom",.42),rings=64,segments=20,frames=curve.computeFrenetFrames(rings,false),positions=[],colors=[],indices=[],centers=[],radials=[];
