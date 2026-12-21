@@ -1,3 +1,4 @@
+import {createStandardMaterial as mat,createEllipsoid,createTubeMesh,createTaperedFlameLock,normalizeCharacterProfile} from "./core/index.js";
 export const SMUKI_CAST = Object.freeze([
 {id:"bubi",name:"Bubi",role:"A kíváncsi",group:"Alap",body:"round",skin:0xffc77f,accent:0xd83c22,smoke:0xff6a24,hair:0xf04a18,accessory:"none",smokeStyle:"curl",description:"Kerek, barátságos, csillagdísszel."},
 {id:"lili",name:"Lili",role:"A kedves",group:"Alap",body:"drop",skin:0xffc0d8,accent:0xf38bb9,smoke:0xff9ed0,hair:0xe875ac,accessory:"flower",smokeStyle:"ribbon",description:"Csepp alakú, virágdísszel."},
@@ -16,9 +17,8 @@ export const SMOKE_PROFILES=Object.freeze({
  orbit:{speed:1.15,energy:.85,spread:.9,style:"orbit",description:"Lassú, mély, körkörösen keringő füst."},
  firetail:{speed:1.12,energy:1.08,spread:1.12,style:"firetail",description:"Széles, egybefüggő lángtest lassú, hullámzó kunkorodással."}
 });
-const mat=(T,c,r=.8,x={})=>new T.MeshStandardMaterial({color:c,roughness:r,...x});
-function puff(T,p,m,x,y,z,sx,sy,sz){const o=new T.Mesh(new T.SphereGeometry(1,24,18),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;p.add(o);return o;}
-function tube(T,pts,r,m){return new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),24,r,8,false),m);}
+function puff(T,p,m,x,y,z,sx,sy,sz){return createEllipsoid(T,p,m,[x,y,z],[sx,sy,sz]);}
+function tube(T,pts,r,m){return createTubeMesh(T,pts,r,m,{segments:24,sides:8});}
 function smokeMaterial(T,color,opacity,seed){
  return new T.ShaderMaterial({
   uniforms:{uColor:{value:new T.Color(color)},uTime:{value:0},uOpacity:{value:opacity},uSeed:{value:seed}},
@@ -140,20 +140,6 @@ function addFlameHair(T,head,hairMat,seed=0){
  });
 }
 
-function addTaperedFlameLock(T,parent,points,material,radius=.14){
- const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
- const segments=36,sides=12,frames=curve.computeFrenetFrames(segments,false),positions=[],indices=[];
- for(let i=0;i<=segments;i++){
-  const u=i/segments,center=curve.getPointAt(u),taper=Math.pow(Math.max(.025,Math.sin(Math.PI*(.08+u*.88))),.72)*(1-.18*u),r=radius*taper;
-  for(let j=0;j<=sides;j++){
-   const a=j/sides*Math.PI*2,p=center.clone().addScaledVector(frames.normals[i],Math.cos(a)*r).addScaledVector(frames.binormals[i],Math.sin(a)*r*.58);
-   positions.push(p.x,p.y,p.z);
-  }
- }
- for(let i=0;i<segments;i++)for(let j=0;j<sides;j++){const p=i*(sides+1)+j,q=p+sides+1;indices.push(p,q,p+1,q,q+1,p+1);}
- const geometry=new T.BufferGeometry();geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));geometry.setIndex(indices);geometry.computeVertexNormals();
- const mesh=new T.Mesh(geometry,material);mesh.castShadow=true;mesh.name="tapered-flame-lock";parent.add(mesh);return mesh;
-}
 function addParazsHair(T,head,red,orange){
  // Chunky, overlapping swept locks create the recognisable red-orange flame crest.
  const locks=[
@@ -170,7 +156,7 @@ function addParazsHair(T,head,red,orange){
 }
 
 export function createSmuki(T,input){
- const s=typeof input==="string"?SMUKI_CAST.find(v=>v.id===input):input;if(!s)throw Error("Unknown Smuki");
+ const selected=typeof input==="string"?SMUKI_CAST.find(v=>v.id===input):input;if(!selected)throw Error("Unknown Smuki");const s=normalizeCharacterProfile(selected);
  const profile=SMOKE_PROFILES[s.smokeStyle]||SMOKE_PROFILES.curl;
  const root=new T.Group(),head=new T.Group();root.name="smuki-"+s.id;root.add(head);
  const m={skin:mat(T,s.skin),accent:mat(T,s.accent),hair:mat(T,s.hair),white:mat(T,0xfffbf4),iris:mat(T,s.id==="galaxis"?0x9cecf2:(s.id==="bubi"||s.id==="parazs")?0x6a351c:0x5c8bba),pupil:mat(T,0x263344),shine:mat(T,0xffffff),cheek:mat(T,0xf58fa1,.9,{transparent:true,opacity:.38}),nose:mat(T,0xe99b83),mouth:mat(T,0x754b51),tongue:mat(T,0xef8298),gold:mat(T,0xffe6a0)};
