@@ -48,7 +48,7 @@ export function createFaceGeometry(THREE,p,segments=72){
  geometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
  geometry.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));
  geometry.setIndex(indices);geometry.computeVertexNormals();
- geometry.userData.faceParameters={...p};geometry.userData.sculptedLandmarkSurface=true;
+ geometry.userData??={};geometry.userData.faceParameters={...p};geometry.userData.sculptedLandmarkSurface=true;
  return geometry;
 }
 export function createFaceModel(THREE,p,materials={},segments=56){
