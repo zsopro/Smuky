@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createSmukyFace,createFlameHair,createParazsHair,createFlameMantle} from "../src/character/parts/index.js";
+import {createSmukyFace,createFlameHair,createParazsHair,createFlameMantle,createCharacterBody,createCharacterAccessory} from "../src/character/parts/index.js";
 
 class Vector3{
  constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z;}
@@ -56,4 +56,20 @@ test("shared flame-tail module creates a volumetric mesh and updates finite vert
  assert.ok(after.every(Number.isFinite));
  assert.ok(after.some((value,index)=>Math.abs(value-before[index])>1e-8));
  assert.equal(result.mesh.geometry.normalsComputed,true);
+});
+
+test("reusable body builder creates separately named torso arms and hands",()=>{
+ const root=new Group();
+ const parts=createCharacterBody(THREE,root,{skin:0xffc77f,accent:0xd83c22,proportions:{body:1.1,arms:.9}});
+ assert.equal(parts.torso.name,"upper-torso");
+ assert.deepEqual(parts.arms.map(x=>x.name),["crossed-arm-left","crossed-arm-right"]);
+ assert.deepEqual(parts.hands.map(x=>x.name),["hand-left","hand-right"]);
+ assert.equal(root.children.length,5);
+ assert.ok(parts.arms.every(x=>x.geometry instanceof Geometry));
+});
+test("accessory builder adds profile-selected flower without Smuky cast dependency",()=>{
+ const head=new Group(),root=new Group(),materials={accent:{},gold:{}};
+ const items=createCharacterAccessory(THREE,head,root,"flower",materials);
+ assert.equal(items.length,6);
+ assert.equal(head.children.length,6);
 });
