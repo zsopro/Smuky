@@ -41,7 +41,7 @@ test("world provides vertical orbit camera, touch joystick and only one inn inst
 test("building window glazing is opaque and double sided", () => {
   const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
   assert.match(html, /transparent:false,opacity:1,roughness:\.3/);
-  assert.match(html, /material\.side=THREE\.DoubleSide/);
+  assert.match(html, /side:THREE\.DoubleSide/);
 });
 
 test("player movement resolves collisions in small axis-separated steps",()=>{
