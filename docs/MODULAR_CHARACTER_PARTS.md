@@ -135,3 +135,8 @@ The stable package entry point (src/character/index.js) exports the complete pro
 The Character Engine browser test page exercises the host integration: save/load/delete in local browser storage, portable versioned JSON import/export, GLB download, and an actual Three.js GLB export/import round-trip. Browser local storage remains local to the current browser profile/device; JSON export is the portable transfer mechanism. The core itself remains independent of browser storage and file-picker APIs.
 
 The GLB exporter always requests binary output, including the callback-based Three.js exporter API. It validates the GLB header, version, byte length and generated/imported geometry before returning a model. Exporter/loader implementations are injected so consuming projects can select a compatible Three.js release.
+
+
+## Geometric eyelids and blink control
+
+The reusable face builder now returns two independent eyelid pairs through `face.eyelids`. Each eye owns a named upper and lower skin-colored 3D lid mesh; the parts move from their open positions toward the eye center during a blink. `createFaceController(face)` exposes `setBlinkProgress(0..1)` for host-driven interpolation and keeps `blink(true|false)` as the deterministic close/open shortcut. Custom legacy face objects without eyelid meshes retain the previous eye-scale blink fallback. The behavior controller continues to own no timers or render loop; the host supplies time and calls its update method.
