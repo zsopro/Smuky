@@ -143,3 +143,13 @@ A fenti kipipált elemek implementációs tények; a még üres tételek nem tek
 - [ ] Profilverzió-migráció, szerveroldali szinkron, Android/iOS és adatvédelmi elfogadási teszt.
 
 A fenti nyitott tételek miatt az öt terület fejlesztése még nem tekinthető véglegesen lezártnak.
+
+
+## Fotóalapú stúdió – 2026-12-21
+
+- [x] Önálló fotóalapú karakterstúdió oldal, helyi portrédekódolással.
+- [x] Képminőség-ellenőrzés és konzervatív, szerkeszthető 16 pontos landmark-javaslat.
+- [x] Landmarkok egérrel/érintéssel történő mozgatása és eredeti javaslat visszaállítása.
+- [x] Négy procedurális 3D arcjelölt megjelenítése és kiválasztása.
+- [x] Kiválasztott arc verziózott profilként történő JSON-mentése.
+- [x] Böngészőoldali modul-szintaxis és lokális importútvonal regressziós teszt.
