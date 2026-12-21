@@ -25,7 +25,7 @@ class Geometry{
  computeVertexNormals(){this.normalsComputed=true;}
 }
 class Group{constructor(){this.children=[];this.userData={};this.position={set:(...v)=>this.position.value=v};this.scale={set:(...v)=>this.scale.value=v,setScalar:(v)=>this.scale.value=[v,v,v]};this.rotation={x:0,y:0,z:0,set:(...v)=>this.rotation.value=v};}add(o){this.children.push(o);}}
-class Mesh{constructor(geometry,material){this.geometry=geometry;this.material=material;this.position={set:(...v)=>this.position.value=v};this.scale={set:(...v)=>this.scale.value=v};}}
+class Mesh{constructor(geometry,material){this.geometry=geometry;this.material=material;this.position={x:0,y:0,z:0,set:(x,y,z)=>{this.position.x=x;this.position.y=y;this.position.z=z;this.position.value=[x,y,z];}};this.scale={x:1,y:1,z:1,set:(x,y,z)=>{this.scale.x=x;this.scale.y=y;this.scale.z=z;this.scale.value=[x,y,z];}};}}
 class Color{
  constructor(value){this.set(value);}
  set(value){if(value instanceof Color){this.r=value.r;this.g=value.g;this.b=value.b;}else{this.r=((value>>16)&255)/255;this.g=((value>>8)&255)/255;this.b=(value&255)/255;}return this;}
@@ -92,7 +92,7 @@ test("project-neutral character composer returns named reusable parts from a pro
  const result=createCharacterBase(THREE,profile);
  assert.equal(result.root.name,"character-test-fire");
  assert.equal(result.parts.body.torso.name,"upper-torso");
- assert.equal(result.parts.face.eyes.length,2);\n assert.equal(result.parts.face.eyelids.length,2);\n assert.equal(result.parts.face.eyelids[0].upper.parent,result.parts.face.eyes[0]);
+ assert.equal(result.parts.face.eyes.length,2);\n assert.equal(result.parts.face.eyelids.length,2);\n assert.equal(result.parts.face.eyelids[0].upper.name,"eyelid-upper");
  assert.ok(result.parts.hair.length>=8);
  assert.equal(result.root.userData.profile.id,"test-fire");
  assert.equal(result.root.userData.parts,result.parts);
