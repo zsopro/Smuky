@@ -13,7 +13,7 @@ test("behavior controller coordinates actions, moods, gaze and deterministic bli
  assert.equal(controller.setMood("happy"),"happy");
  controller.play("wave",{now:1,duration:.4});
  assert.deepEqual(controller.lookAt(2,-2),{x:1,y:-1});
- const before=controller.update(0);
+ const before=controller.update(1);
  assert.equal(before.mood,"happy");
  const blink=controller.update(4);
  assert.equal(blink.blinkClosed,true);
