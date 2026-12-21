@@ -106,3 +106,19 @@ A javaslatok továbbra is kézzel ellenőrizendő kezdőpontok; a modul nem áll
 - [ ] Többnézetes arcpontok geometriai összeillesztése a 3D karaktergenerátorba.
 
 A MediaPipe betöltése vagy modellletöltése sikertelensége esetén az automatikus rögzítés kikapcsol; a kézi felvétel továbbra is használható. A képek és a videó képkockái helyben, a böngészőben kerülnek feldolgozásra.
+
+
+## 2026-12-21 – Stabilizálás és újrafelhasználható viselkedés
+
+- [x] A korábbi karakter-rig sortörés/szintaxis hibájának javítása; a `0c50eb9` commit Node tesztjei és Pages buildje sikeres.
+- [x] Külön, host-idővel vezérelt viselkedéskoordinátor: testanimáció, hangulat/arckifejezés, tekintet és pislogás összefogása.
+- [x] A viselkedéskoordinátor bekötése a projektfüggetlen karakterkompozícióba.
+- [x] Verziózott, JSON-alapú karakterprofil szerializálás és validált visszaolvasás.
+- [ ] A teljes fotóalapú folyamat elfogadási tesztje valós, engedéllyel használt képeken; a klasszikus CV-s pontjavaslat továbbra is kézi ellenőrzést igényel.
+- [ ] A többnézetes vizuális-hull rekonstrukció minőségi kalibrálása és a Smuky karaktertesttel való összeillesztése.
+- [ ] A teljes arcgeometria (szemhéj, részletes szemforma, orrnyereg, száj) és a négy változat vizuális elfogadása.
+- [ ] GLB export-visszaimport és különböző Three.js verziókkal végzett kompatibilitási teszt.
+- [ ] Böngészőoldali mentési adapter, profilverzió-migráció és alkalmazásszintű szinkron integráció.
+- [ ] Mobil/asztali vizuális, teljesítmény- és adatvédelmi elfogadási tesztek.
+
+A fenti kipipált elemek implementációs tények; a még üres tételek nem tekinthetők késznek pusztán azért, mert van hozzájuk kezdeti modul vagy demo.
