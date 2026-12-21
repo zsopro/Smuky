@@ -73,3 +73,8 @@ The composer now returns `parts.rig`, a renderer-independent controller built fr
 The controller API is `setAction(name, timeSeconds)`, `update(timeSeconds)`, `reset()`, and `getState()`. Initial actions are `idle`, `wave`, `cheer`, `look`, and `turn`. The host supplies the animation clock; the module does not create timers or depend on a render loop.
 
 A dedicated browser test page is available at `character-engine-test.html`. It builds a project-neutral character from profile controls, tests rig actions, supports orbit controls, and exports GLB through the shared quality gate.
+
+
+## Advanced rig extension: legs and knees
+
+The procedural body now provides optional lower-body pivots in addition to torso and arms: `leftLeg`, `rightLeg`, `leftKnee`, and `rightKnee`. Each leg has separate upper/lower geometry and a foot mesh. The rig controller discovers these pivots when present, preserving compatibility with older/custom body implementations that only provide torso and arms. Idle, wave, and cheer include subtle lower-body poses.
