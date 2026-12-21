@@ -9,10 +9,7 @@
 <section class="panel"><h2>2. 3D arcjelöltek</h2><div id="candidates"><div class="status">A jelöltek a jóváhagyott pontok után jelennek meg.</div></div><div class="toolbar"><button id="save" class="primary" disabled>Profil JSON mentése</button><a href="./multiview-studio.html">Teljes test · többnézetes 3D</a></div><div id="result" class="status">A kiválasztott arc profilként menthető, majd a Character Composerrel teljes karakterré bővíthető.</div></section></div></main>
 <script type="module">
 import * as THREE from 'three';
-import {analyzeCapture} from './src/image/quality-analysis.js';
-import {suggestFaceLandmarks} from './src/image/landmark-suggestions.js';
-import {deriveFaceParameters} from './src/character/face-parameters.js';
-import {generateFaceVariants} from './src/character/face-variants.js';
+import {analyzePhotoForCharacter,createCandidateProfiles} from './src/image/photo-character-pipeline.js';
 import {createFaceModel} from './src/character/face-mesh.js';
 import {serializeCharacterProfile} from './src/character/core/profile-store.js';
 const $=id=>document.getElementById(id),canvas=$('photo'),ctx=canvas.getContext('2d',{willReadFrequently:true});
@@ -31,6 +28,6 @@ canvas.addEventListener('pointermove',e=>{if(!active)return;const p=coords(e);la
 canvas.addEventListener('pointerup',()=>{active=null;listPoints();});
 function candidateCard(variant,index){const card=document.createElement('div');card.className='candidate'+(index===selected?' active':'');const view=document.createElement('div');view.className='preview';card.append(view);const label=document.createElement('b');label.textContent='Arc '+(index+1);card.append(label);const button=document.createElement('button');button.textContent=index===selected?'Kiválasztva':'Kiválasztás';button.addEventListener('click',()=>{selected=index;render();});card.append(button);const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.1,20);camera.position.z=4.2;const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(view.clientWidth||220,170);view.append(renderer.domElement);scene.add(new THREE.HemisphereLight(0xffffff,0x59617e,2));const light=new THREE.DirectionalLight(0xffe6c6,3);light.position.set(-3,4,5);scene.add(light);scene.add(createFaceModel(THREE,variant.parameters));renderer.render(scene,camera);return card;}
 function render(){const root=$('candidates');root.replaceChildren();variants.forEach((v,i)=>root.append(candidateCard(v,i)));$('save').disabled=!variants.length;}
-$('build').addEventListener('click',()=>{try{const measured=deriveFaceParameters(landmarks);variants=generateFaceVariants(landmarks,1);profiles=variants.map((v,i)=>({...base,id:base.id+'-'+v.id,name:base.name+' '+(i+1),faceParameters:v.parameters,sourceMeasurements:measured}));selected=0;render();$('result').textContent='Négy procedurális arc készült a felhasználó által ellenőrzött pontokból.';message('A négy arcjelölt elkészült.');}catch(e){message(e.message);}});
+$('build').addEventListener('click',()=>{try{profiles=createCandidateProfiles(base,landmarks,{seed:1});variants=profiles.map((p,i)=>({id:'face-'+(i+1),parameters:p.faceParameters}));selected=0;render();$('result').textContent='Négy procedurális arc készült a felhasználó által ellenőrzött pontokból.';message('A négy arcjelölt elkészült.');}catch(e){message(e.message);}});
 $('save').addEventListener('click',()=>{try{const json=serializeCharacterProfile(profiles[selected]),blob=new Blob([json],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=profiles[selected].id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('result').textContent='A kiválasztott verziózott profil JSON-fájlja elkészült.';}catch(e){$('result').textContent='Mentési hiba: '+e.message;}});
 </script></body></html>
