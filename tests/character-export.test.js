@@ -79,3 +79,12 @@ test("GLB export rejects non-GLB buffers returned by an exporter",async()=>{
  class BadExporter{async parseAsync(){return new ArrayBuffer(16);}}
  await assert.rejects(()=>exportCharacterGLB(rootWith(mesh([0,0,0,1,0,0,0,1,0])),{GLTFExporter:BadExporter}),/GLB magic/);
 });
+
+test("callback GLTFExporter cannot have binary mode disabled by caller options",async()=>{
+ const binary=new ArrayBuffer(12),view=new DataView(binary);view.setUint32(0,0x46546c67,true);view.setUint32(4,2,true);view.setUint32(8,12,true);
+ class CallbackExporter{parse(scene,resolve,reject,options){assert.equal(options.binary,true);resolve(binary);}}
+ await exportCharacterGLB(rootWith(mesh([0,0,0,1,0,0,0,1,0])),{GLTFExporter:CallbackExporter,options:{binary:false}});
+});
+test("GLTFExporter options must be a plain options object",async()=>{
+ await assert.rejects(()=>exportCharacterGLB(rootWith(mesh([0,0,0,1,0,0,0,1,0])),{GLTFExporter:class{},options:null}),/options must be an object/);
+});
