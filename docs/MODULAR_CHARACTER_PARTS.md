@@ -78,3 +78,7 @@ A dedicated browser test page is available at `character-engine-test.html`. It b
 ## Advanced rig extension: legs and knees
 
 The procedural body now provides optional lower-body pivots in addition to torso and arms: `leftLeg`, `rightLeg`, `leftKnee`, and `rightKnee`. Each leg has separate upper/lower geometry and a foot mesh. The rig controller discovers these pivots when present, preserving compatibility with older/custom body implementations that only provide torso and arms. Idle, wave, and cheer include subtle lower-body poses.
+
+## Animation state machine
+
+`createAnimationStateMachine(rig, options)` coordinates reusable rigs through `play(name, { now, duration, loop, easing })`, `update(now)`, `stop(now, { resetTo })`, and `getState()`. It validates actions and time values, supports linear/smoothstep/ease-in-out progress, finite or looping durations, and exposes previous/current action plus progress/status. The consumer supplies monotonic seconds; no timer or render loop is created. The rig action changes immediately: progress is transition metadata, not a visual crossfade.
