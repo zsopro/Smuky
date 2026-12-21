@@ -22,7 +22,7 @@ main{max-width:1320px;margin:26px auto;padding:0 24px}.intro{margin-bottom:20px}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header><div class="brand">SMU<span>KY</span> <small>/ KARAKTERSTÚDIÓ</small></div><small>5 MINTAKARAKTER · C01</small></header>
+<header><div class="brand">SMU<span>KY</span> <small>/ KARAKTERSTÚDIÓ</small></div><small>6 MINTAKARAKTER · C03</small></header>
 <main>
 <section class="intro"><div class="eyebrow">Első karakterprototípusok</div><h1>Ismerd meg a Smukikat!</h1><p>Válassz karaktert, forgasd körbe, és próbáld ki a különböző hangulatokat. A füst a test alsó részéből indul: animált, zajalapú felülete lágyabb gomolygást ad. A hangulat az arcot és a füst energiáját is megváltoztatja.</p></section>
 <div class="layout">
@@ -42,7 +42,7 @@ main{max-width:1320px;margin:26px auto;padding:0 24px}.intro{margin-bottom:20px}
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { SMUKI_CAST, createSmuki } from './src/character/smuki-cast.js?v=a1319489d8682c59e4939b41d624c3fa5afa760e';
+import { SMUKI_CAST, createSmuki } from './src/character/smuki-cast.js?v=parazs-c03-1';
 
 const mount=document.querySelector('#viewport');
 const scene=new THREE.Scene();
@@ -81,7 +81,7 @@ function showCharacter(spec){
 }
 function currentDescription(spec){return spec.description;}
 function motionDescription(spec){
- const descriptions={bubi:'Kíváncsi szemmozgás, finom pislogás és gyors, gomolygó füst.',lili:'Lágy szemrebbenés és finoman hullámzó, rózsaszín füst.',ferko:'Élénk szemöldökmozgás és gyors, energikus füstörvények.',zola:'Bölcs tekintet, lassú pislogás és spirálisan gomolygó füst.',galaxis:'Titokzatos tekintet és mély, örvénylő füstmozgás.'};
+ const descriptions={parazs:'Széles, kunkorodó lángtest, hullámzó narancs-arany felületi csóvák és lobogó vörös haj.',bubi:'Kíváncsi szemmozgás, finom pislogás és gyors, gomolygó füst.',lili:'Lágy szemrebbenés és finoman hullámzó, rózsaszín füst.',ferko:'Élénk szemöldökmozgás és gyors, energikus füstörvények.',zola:'Bölcs tekintet, lassú pislogás és spirálisan gomolygó füst.',galaxis:'Titokzatos tekintet és mély, örvénylő füstmozgás.'};
  return descriptions[spec.id]||'Egyedi, személyiséghez igazított füstmozgás.';
 }
 const list=document.querySelector('#characterList');
@@ -102,7 +102,7 @@ document.querySelectorAll('[data-action]').forEach(button=>button.addEventListen
 document.querySelector('#autoRotate').addEventListener('click',e=>{autoRotate=!autoRotate;e.currentTarget.textContent='Automatikus forgatás: '+(autoRotate?'be':'ki');controls.autoRotate=autoRotate;controls.autoRotateSpeed=1.15;});
 document.querySelector('#resetView').addEventListener('click',()=>{camera.position.set(0,.15,7.6);controls.target.set(0,-.28,0);controls.update();});
 function animate(ms){requestAnimationFrame(animate);const t=ms/1000,dt=Math.min(.05,(ms-last)/1000||0);last=ms;if(current)current.userData.update(t,currentMood);controls.update();renderer.render(scene,camera);}
-select('bubi');animate(0);
+select('parazs');animate(0);
 </script>
 </body>
 </html>
