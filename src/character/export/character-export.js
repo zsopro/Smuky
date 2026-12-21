@@ -28,7 +28,7 @@ export async function exportCharacterGLB(root,{GLTFExporter,options={},validate=
  if(report&&!report.valid)throw new Error("Character export preflight failed: "+report.errors.join(", "));
  const exporter=new GLTFExporter();
  let result;
- if(typeof exporter.parseAsync==="function")result=await exporter.parseAsync(root,{binary:true,...options});
+ if(typeof exporter.parseAsync==="function")result=await exporter.parseAsync(root,{...options,binary:true});
  else result=await new Promise((resolve,reject)=>exporter.parse(root,resolve,reject,{binary:true,...options}));
  if(!(result instanceof ArrayBuffer))throw new TypeError("GLTFExporter did not return a binary GLB ArrayBuffer");
  validateGLBContainer(result);
