@@ -18,12 +18,12 @@ Projektfüggetlen, AI nélküli, determinisztikus 3D karakter-alaprekonstrukció
 5. Opcionálisan a hátulnézet vízszintesen tükrözött sziluettje is korlátozza a front vetületet.
 6. A háromnegyedes kép a beállított azimutú ortografikus vetületen keresztül további korlátozást ad.
 7. A maszkok metszete adja a konzervatív vizuális burkot.
-8. A határfelületekből indexelt háromszögháló és a frontképből színminta készül.
+8. A térfogat fizikai méreteit a referenciák képaránya határozza meg; a front-, hát- és oldalirányú felületek külön nézetből kapnak színmintát. A határfelületekből háromszögháló készül.
 9. A Three.js adapter BufferGeometry objektummá alakítja az eredményt; a tesztoldal GLB formátumba exportálhatja.
 
 ## Nyilvános API
 generateCharacter({front, side, back?, threeQuarter?, threshold?, resolution?, depthScale?})
-Visszatérés: verzió, algoritmusazonosító, mesh-adatok, minőségjelzések és sziluettmaszkok.
+Visszatérés: verzió, algoritmusazonosító, mesh-adatok (fizikai width/height/depth méretekkel és vetületi színekkel), minőségjelzések és sziluettmaszkok.
 A core nem importál Three.js-t, DOM-ot, AI SDK-t vagy hálózati modult.
 
 ## Korlátok
@@ -31,8 +31,8 @@ A core nem importál Three.js-t, DOM-ot, AI SDK-t vagy hálózati modult.
 - A háttérleválasztás egyszerű, sarokszín-alapú, flood-fill algoritmus; összetett vagy a karakterrel összeérő háttér esetén hibázhat.
 - A hátulnézet a front vetületet szűkíti; a háromnegyedes nézet ortografikus, felhasználó által kalibrálható vetületként korlátozza a térfogatot.
 - A visual hull nem tud konkáv, minden referenciában takart belső részleteket rekonstruálni.
-- A frontképből származó vertexszín a teljes felületre vetül; ez nem fotórealisztikus, UV-zett textúra.
-- A voxelrács enyhén facettált felületet eredményez. A felbontás növelése növeli a memória- és számítási igényt.
+- A felületi színvetítés irányfüggő: front a frontképből, hát a hátképből, oldalak az oldalnézetből kapnak színt. Ez még nem teljes UV-textúrázás, a sapka/felső felületek egyszerűsített vetítést használnak.
+- A voxelrács enyhén facettált felületet eredményez. A felbontás növelése növeli a memória- és számítási igényt. A jelenlegi export GLB megjelenítésre készült; a nyers voxel-felületi háló még nem minősített 3D nyomtatási/manifold kimenet.
 
 ## Fájlok és felelősség
 | Fájl | Felelősség |
