@@ -19,7 +19,7 @@ class Attribute{
  setXYZ(i,x,y,z){this.array[i*3]=x;this.array[i*3+1]=y;this.array[i*3+2]=z;}
 }
 class Geometry{
- constructor(){this.attributes={};}
+ constructor(){this.attributes={};this.userData={};}
  setAttribute(k,v){this.attributes[k]=v;}
  setIndex(v){this.index=v;}
  computeVertexNormals(){this.normalsComputed=true;}
@@ -191,7 +191,7 @@ test("measured face parameters change the composed 3D face geometry",()=>{
 });
 
 test("photo landmark coordinates place eyes and mouth on the composed 3D face",()=>{
- const profile={id:"landmark-face",name:"Landmark Face",body:"round",skin:0xffbd83,accent:0xc92518,hair:0xf04418,hairstyle:"parazs",accessory:"none",
+ const profile={id:"landmark-face",name:"Landmark Face",body:"round",skin:0xffbd83,accent:0xc92518,hair:0xf04418,smoke:0xff4b12,hairstyle:"parazs",accessory:"none",
   faceParameters:{faceWidth:.8,faceHeight:.68,featurePoints:{
    leftEyeOuter:{x:-.32,y:.3},leftEyeInner:{x:-.12,y:.3},
    rightEyeInner:{x:.12,y:.3},rightEyeOuter:{x:.32,y:.3},
