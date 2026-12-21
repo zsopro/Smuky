@@ -1,4 +1,4 @@
-import {createStandardMaterial as mat,createEllipsoid,createTubeMesh,createTaperedFlameLock,normalizeCharacterProfile} from "./core/index.js";
+import {createStandardMaterial as mat,createEllipsoid,createTubeMesh,createTaperedFlameLock as createTaperedFlameLockPrimitive,normalizeCharacterProfile} from "./core/index.js";
 export const SMUKI_CAST = Object.freeze([
 {id:"bubi",name:"Bubi",role:"A kíváncsi",group:"Alap",body:"round",skin:0xffc77f,accent:0xd83c22,smoke:0xff6a24,hair:0xf04a18,accessory:"none",smokeStyle:"curl",description:"Kerek, barátságos, csillagdísszel."},
 {id:"lili",name:"Lili",role:"A kedves",group:"Alap",body:"drop",skin:0xffc0d8,accent:0xf38bb9,smoke:0xff9ed0,hair:0xe875ac,accessory:"flower",smokeStyle:"ribbon",description:"Csepp alakú, virágdísszel."},
@@ -19,6 +19,7 @@ export const SMOKE_PROFILES=Object.freeze({
 });
 function puff(T,p,m,x,y,z,sx,sy,sz){return createEllipsoid(T,p,m,[x,y,z],[sx,sy,sz]);}
 function tube(T,pts,r,m){return createTubeMesh(T,pts,r,m,{segments:24,sides:8});}
+function addTaperedFlameLock(T,parent,points,material,radius=.14){return createTaperedFlameLockPrimitive(T,parent,points,material,{radius});}
 function smokeMaterial(T,color,opacity,seed){
  return new T.ShaderMaterial({
   uniforms:{uColor:{value:new T.Color(color)},uTime:{value:0},uOpacity:{value:opacity},uSeed:{value:seed}},
