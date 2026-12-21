@@ -21,7 +21,7 @@ export function createFaceController(face){
   for(const eye of face.eyes){eye.rotation??={x:0,y:0,z:0};eye.rotation.y=x*.28;eye.rotation.x=-y*.22;}
   return {x,y};
  }
- function blink(closed=true){const value=Boolean(closed);for(const eye of face.eyes){eye.scale??={x:1,y:1,z:1};eye.scale.y=value?.08:1;}return value;}
+ function blink(closed=true){const value=Boolean(closed);for(const eye of face.eyes){eye.scale??={x:1,y:1,z:1};eye.scale.y=value?0.08:1;}return value;}
  function getState(){return {expression,gaze:{x:(face.eyes[0].rotation?.y??0)/.28,y:-(face.eyes[0].rotation?.x??0)/.22}};}
  return Object.freeze({expressions:EXPRESSIONS,setExpression,setGaze,lookAt:setGaze,blink,getState});
 }
