@@ -130,3 +130,19 @@ test("inn roof planes align eaves with the upper wall and meet at the raised rid
  assert.ok(html.includes("base+7.0*scale,z,4.85*scale"));
  assert.ok(html.includes("base+8.0*scale,z,.3*scale,.24*scale,8.5*scale,roofMat"));
 });
+
+test("desktop vertical controls are intentionally inverted while horizontal controls stay unchanged",()=>{
+ const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
+ assert.ok(html.includes("Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'))"));
+});
+test("pond water is translucent and does not depth-occlude the submerged character",()=>{
+ const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
+ assert.ok(html.includes("transparent:true,opacity:.68,depthWrite:false,side:THREE.DoubleSide"));
+ assert.ok(html.includes("const cameraLookTarget=new THREE.Vector3()"));
+ assert.ok(html.includes("const desiredY=swimming?Math.max(ground+.85,avatar.position.y+.7):ground+1.35"));
+});
+test("player scale and inn doorway clearance are reduced/increased for walk-in access",()=>{
+ const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
+ assert.ok(html.includes("avatar.scale.setScalar(.56)"));
+ assert.ok(html.includes("const opening=doorway?2.9*scale:2.1*scale"));
+});
