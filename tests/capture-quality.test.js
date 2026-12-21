@@ -1,15 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { analyzeCapture } from "../src/image/quality-analysis.js";
-
-test("rejects malformed image data", () => {
-  assert.throws(() => analyzeCapture(null), /ImageData/);
+function image(width,height,pixel){const data=new Uint8ClampedArray(width*height*4);for(let y=0;y<height;y++)for(let x=0;x<width;x++){const v=pixel(x,y);const i=(y*width+x)*4;data[i]=data[i+1]=data[i+2]=v;data[i+3]=255;}return {data,width,height};}
+test("rejects a flat blurred frame and requests a new photo",()=>{
+ const result=analyzeCapture(image(96,96,()=>128));
+ assert.equal(result.passed,false);
+ assert.ok(result.feedback.some(x=>x.includes("elmosódott")));
 });
-test("returns deterministic bounded score for valid pixels", () => {
-  const data = new Uint8ClampedArray(16 * 16 * 4);
-  for (let i = 0; i < data.length; i += 4) { data[i]=120; data[i+1]=125; data[i+2]=130; data[i+3]=255; }
-  const result = analyzeCapture({ data, width:16, height:16 });
-  assert.ok(result.score >= 0 && result.score <= 100);
-  assert.equal(typeof result.passed, "boolean");
-  assert.ok(result.feedback.length > 0);
+test("accepts a sharp, adequately lit high-contrast frame",()=>{
+ const result=analyzeCapture(image(96,96,(x,y)=>((Math.floor(x/3)+Math.floor(y/3))%2?220:45)));
+ assert.equal(result.passed,true);
 });
+test("rejects invalid image data",()=>assert.throws(()=>analyzeCapture({width:2,height:2,data:new Uint8Array(2)}),/ImageData/));
