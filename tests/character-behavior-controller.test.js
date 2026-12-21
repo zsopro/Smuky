@@ -33,3 +33,11 @@ test("behavior controller has no timer dependency and supports manual blink and 
  assert.equal(controller.stop(1.2).status,"stopped");
  assert.throws(()=>createCharacterBehaviorController({...f,blinkInterval:0}),/blinkInterval/);
 });
+
+import {createAnimationStateMachine} from "../src/character/animation/animation-state-machine.js";
+test("animation state machine rejects backward host time",()=>{
+ const f=fixture(),controller=createCharacterBehaviorController(f);
+ controller.update(2);
+ assert.throws(()=>controller.update(1),/monotonic/);
+ assert.throws(()=>controller.play("wave",{now:1}),/monotonic/);
+});
