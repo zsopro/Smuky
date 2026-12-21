@@ -66,35 +66,58 @@ function smokeMaterial(T,color,opacity,seed){
 }
 
 function createFlameMantle(T,color,seed=0){
- // A broad, closed-volume flame silhouette, shaped like a flowing lower body rather than a tube.
- const shape=new T.Shape();
- shape.moveTo(-.22,-.34);
- shape.bezierCurveTo(-.48,-.55,-.82,-.82,-.78,-1.18);
- shape.bezierCurveTo(-.75,-1.48,-.48,-1.72,-.12,-1.76);
- shape.bezierCurveTo(.18,-1.79,.54,-1.66,.72,-1.43);
- shape.bezierCurveTo(.88,-1.22,.78,-1.02,.58,-.94);
- shape.bezierCurveTo(.43,-.88,.27,-.99,.18,-1.12);
- shape.bezierCurveTo(.28,-.87,.42,-.68,.3,-.48);
- shape.bezierCurveTo(.2,-.34,-.04,-.29,-.22,-.34);
- const geometry=new T.ExtrudeGeometry(shape,{depth:.42,steps:1,bevelEnabled:true,bevelSegments:5,bevelSize:.11,bevelThickness:.13,curveSegments:20});
- geometry.translate(0,0,-.21);
- const base=new T.Color(color),light=base.clone().lerp(new T.Color(0xffdf83),.42);
- const pos=geometry.attributes.position,colors=[];
- for(let i=0;i<pos.count;i++){
-  const y=pos.getY(i),x=pos.getX(i),glow=Math.max(0,Math.sin((y+1.8)*2.1+seed)*.5+.25)+Math.max(0,x)*.13;
-  const col=base.clone().lerp(light,Math.min(.62,glow));colors.push(col.r,col.g,col.b);
- }
- geometry.setAttribute("color",new T.Float32BufferAttribute(colors,3));geometry.computeVertexNormals();
- const material=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.36,metalness:.02,emissive:base,emissiveIntensity:.09});
- const mesh=new T.Mesh(geometry,material);mesh.name="smuki-broad-flame-mantle";mesh.castShadow=true;mesh.receiveShadow=true;
- const original=pos.array.slice();
- const update=time=>{
-  for(let i=0;i<pos.count;i++){
-   const x=original[i*3],y=original[i*3+1],z=original[i*3+2],u=Math.max(0,Math.min(1,(-y-.34)/1.45));
-   const sway=Math.sin(time*.85+u*3.4+seed)*(.012+.045*u);
-   pos.setXYZ(i,x+sway,y+Math.sin(time*.9+u*4+seed)*.012*u,z);
+ // A volumetric swept flame plume: broad through the middle, curled at the tip, tapered at both ends.
+ const points=[
+  [0,-.43,0],[-.16,-.62,.015],[-.42,-.91,0],[-.48,-1.2,-.015],
+  [-.28,-1.46,-.02],[.12,-1.58,-.025],[.48,-1.48,-.01],
+  [.62,-1.22,.015],[.47,-1.02,.025],[.25,-.94,.035]
+ ].map(p=>new T.Vector3(...p));
+ const curve=new T.CatmullRomCurve3(points,false,"catmullrom",.45);
+ const segments=96,sides=32,frames=curve.computeFrenetFrames(segments,false);
+ const positions=[],colors=[],indices=[],base=new T.Color(color);
+ const warm=base.clone().lerp(new T.Color(0xff9a32),.42),tip=base.clone().lerp(new T.Color(0xffe6a0),.7);
+ const radiusAt=u=>{
+  const knots=[[0,.105],[.12,.2],[.3,.34],[.48,.43],[.64,.4],[.78,.29],[.9,.16],[1,.008]];
+  for(let k=1;k<knots.length;k++)if(u<=knots[k][0]){
+   const [u0,r0]=knots[k-1],[u1,r1]=knots[k],f=(u-u0)/(u1-u0);
+   return r0+(r1-r0)*f;
   }
-  pos.needsUpdate=true;geometry.computeVertexNormals();
+  return .008;
+ };
+ for(let i=0;i<=segments;i++){
+  const u=i/segments,center=curve.getPointAt(u),radius=radiusAt(u),normal=frames.normals[i],binormal=frames.binormals[i];
+  for(let j=0;j<=sides;j++){
+   const angle=j/sides*Math.PI*2,ca=Math.cos(angle),sa=Math.sin(angle);
+   const p=center.clone().addScaledVector(normal,ca*radius).addScaledVector(binormal,sa*radius*.78);
+   positions.push(p.x,p.y,p.z);
+   const colorMix=Math.max(0,Math.min(1,(u-.48)*1.8+Math.max(0,sa)*.18));
+   const col=base.clone().lerp(warm,Math.min(.7,.18+u*.36)).lerp(tip,colorMix*.58);
+   colors.push(col.r,col.g,col.b);
+  }
+ }
+ for(let i=0;i<segments;i++)for(let j=0;j<sides;j++){
+  const p=i*(sides+1)+j,q=p+sides+1;
+  indices.push(p,q,p+1,q,q+1,p+1);
+ }
+ const geometry=new T.BufferGeometry();
+ geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
+ geometry.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+ geometry.setIndex(indices);geometry.computeVertexNormals();
+ const material=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.31,metalness:.015,emissive:base,emissiveIntensity:.13,side:T.DoubleSide});
+ const mesh=new T.Mesh(geometry,material);mesh.name="smuki-broad-3d-flame-tail";mesh.castShadow=true;mesh.receiveShadow=true;
+ const original=positions.slice();
+ const update=time=>{
+  const attr=geometry.attributes.position;
+  for(let i=0;i<=segments;i++){
+   const u=i/segments,r=radiusAt(u);
+   for(let j=0;j<=sides;j++){
+    const idx=i*(sides+1)+j,angle=j/sides*Math.PI*2;
+    const wave=Math.sin(time*.82+u*4.4+seed)*(.008+.025*u);
+    const pulse=1+Math.sin(time*.68-u*3.1+seed)*.025;
+    attr.setXYZ(idx,original[idx*3]+wave*Math.cos(angle),original[idx*3+1]+Math.sin(time*.72+u*3.7+seed)*.012*u,original[idx*3+2]+wave*Math.sin(angle)*.8+(r*(pulse-1))*Math.sin(angle));
+   }
+  }
+  attr.needsUpdate=true;geometry.computeVertexNormals();
  };
  return {mesh,update};
 }
