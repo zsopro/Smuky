@@ -187,9 +187,18 @@ function captureCurrent(fromAuto=false){
  const w=video.videoWidth,h=video.videoHeight;if(!w||!h)return;
  drawVisibleVideoFrame(canvas);
  // Evaluate a reduced local copy before accepting either manual or automatic capture.
- analysisCanvas.width=320;analysisCanvas.height=Math.round(320*canvas.height/canvas.width);
  const qualityContext=analysisCanvas.getContext('2d',{willReadFrequently:true});
- qualityContext.drawImage(canvas,0,0,analysisCanvas.width,analysisCanvas.height);
+ // Assess the face itself, not the often-sharp industrial/background scene.
+ const faceIds=[10,152,234,454],facePoints=faceIds.map(id=>lastFaceLandmarks?.[id]).filter(Boolean);
+ let sx=0,sy=0,sw=canvas.width,sh=canvas.height;
+ if(facePoints.length===4){
+  const xs=facePoints.map(p=>p.x*canvas.width),ys=facePoints.map(p=>p.y*canvas.height);
+  const left=Math.max(0,Math.min(...xs)-Math.max(...xs)*.04),right=Math.min(canvas.width,Math.max(...xs)+Math.max(...xs)*.04);
+  const top=Math.max(0,Math.min(...ys)-canvas.height*.035),bottom=Math.min(canvas.height,Math.max(...ys)+canvas.height*.035);
+  sx=left;sy=top;sw=Math.max(1,right-left);sh=Math.max(1,bottom-top);
+ }
+ const scale=Math.min(1,320/Math.max(sw,sh));analysisCanvas.width=Math.max(32,Math.round(sw*scale));analysisCanvas.height=Math.max(32,Math.round(sh*scale));
+ qualityContext.drawImage(canvas,sx,sy,sw,sh,0,0,analysisCanvas.width,analysisCanvas.height);
  const quality=analyzeCapture(qualityContext.getImageData(0,0,analysisCanvas.width,analysisCanvas.height));
  if(!quality.passed){const badge=$('#visionBadge');badge.className='vision-badge';badge.textContent='Kép nem megfelelő ('+quality.score+'/100): '+quality.feedback.join(' ');cameraStatus.textContent='Ezt a képet nem mentettem el. '+quality.feedback.join(' ');cameraStatus.className='status warn';return;}
  const url=canvas.toDataURL('image/jpeg',.92);
