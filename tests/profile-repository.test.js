@@ -14,3 +14,21 @@ test("profile repository validates adapter and profile identifiers",()=>{
  const repo=createCharacterProfileRepository(memoryStorage());
  assert.throws(()=>repo.load(""),/profile id/);
 });
+
+test("profile repository isolates namespaces and fails closed on corrupted stored JSON",()=>{
+ const storage=memoryStorage();
+ const first=createCharacterProfileRepository(storage,{namespace:"first"});
+ const second=createCharacterProfileRepository(storage,{namespace:"second"});
+ first.save(profile);
+ assert.deepEqual(first.list(),[profile.id]);
+ assert.deepEqual(second.list(),[]);
+ storage.setItem("first:broken","{");
+ assert.throws(()=>first.load("broken"),/valid JSON/);
+ assert.equal(first.remove("broken"),true);
+});
+test("profile repository propagates storage quota and write failures",()=>{
+ const storage=memoryStorage();
+ storage.setItem=()=>{throw new Error("quota exceeded");};
+ const repo=createCharacterProfileRepository(storage);
+ assert.throws(()=>repo.save(profile),/quota exceeded/);
+});
