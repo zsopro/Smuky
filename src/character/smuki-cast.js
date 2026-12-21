@@ -3,7 +3,8 @@ export const SMUKI_CAST = Object.freeze([
 {id:"lili",name:"Lili",role:"A kedves",group:"Alap",body:"drop",skin:0xffc0d8,accent:0xf38bb9,smoke:0xff9ed0,hair:0xe875ac,accessory:"flower",smokeStyle:"ribbon",description:"Csepp alakú, virágdísszel."},
 {id:"ferko",name:"Ferkó",role:"A felfedező",group:"Tüzes",body:"pear",skin:0xffb35d,accent:0xff743e,smoke:0xff9a42,hair:0xf47a28,accessory:"goggles",smokeStyle:"burst",description:"Narancsszínű, energikus felfedező."},
 {id:"zola",name:"Zola",role:"A bölcs",group:"Varázslatos",body:"cloud",skin:0xb9a4f3,accent:0xffd66e,smoke:0xa98af2,hair:0x7256ba,accessory:"wizard",smokeStyle:"spiral",description:"Puha lila felhőlény."},
-{id:"galaxis",name:"Galaxis",role:"A különleges",group:"Ritka",body:"orb",skin:0x5c5b91,accent:0x9de8ef,smoke:0x7774c9,hair:0x35345f,accessory:"stars",smokeStyle:"orbit",description:"Éjkék, csillagfényes lény."}
+{id:"galaxis",name:"Galaxis",role:"A különleges",group:"Ritka",body:"orb",skin:0x5c5b91,accent:0x9de8ef,smoke:0x7774c9,hair:0x35345f,accessory:"stars",smokeStyle:"orbit",description:"Éjkék, csillagfényes lény."},
+{id:"parazs",name:"Parázs",role:"A tüzes",group:"3-as kategória · Tüzes",body:"round",skin:0xffbd83,accent:0xc92518,smoke:0xff4b12,hair:0xf04418,accessory:"none",smokeStyle:"firetail",description:"Vörös hajkoronájú, barackos arcú tűzlény; alsó teste szélesen kunkorodó narancs-arany láng."}
 ]);
 export const SMUKI_MOODS=Object.freeze([{id:"idle",label:"Lebegés"},{id:"happy",label:"Öröm"},{id:"sad",label:"Szomorúság"},{id:"surprised",label:"Meglepetés"},{id:"angry",label:"Harag"}]);
 export const SMOKE_RENDER_CONFIG=Object.freeze({cloudCount:27,wispCount:11,shader:"animated-fbm",continuousSpine:false,curledBody:true,smokeVisibility:1.28,inertia:.2,mobileFriendly:true});
@@ -12,7 +13,8 @@ export const SMOKE_PROFILES=Object.freeze({
  ribbon:{speed:1.05,energy:.72,spread:.58,style:"ribbon",description:"Lágy, szalagszerűen hullámzó füst."},
  burst:{speed:2.8,energy:1.45,spread:1.05,style:"burst",description:"Gyors, rövid kitörésekkel pulzáló füst."},
  spiral:{speed:1.35,energy:.92,spread:.82,style:"spiral",description:"Felfelé csavarodó, spirális füstoszlop."},
- orbit:{speed:1.15,energy:.85,spread:.9,style:"orbit",description:"Lassú, mély, körkörösen keringő füst."}
+ orbit:{speed:1.15,energy:.85,spread:.9,style:"orbit",description:"Lassú, mély, körkörösen keringő füst."},
+ firetail:{speed:1.12,energy:1.08,spread:1.12,style:"firetail",description:"Széles, egybefüggő lángtest lassú, hullámzó kunkorodással."}
 });
 const mat=(T,c,r=.8,x={})=>new T.MeshStandardMaterial({color:c,roughness:r,...x});
 function puff(T,p,m,x,y,z,sx,sy,sz){const o=new T.Mesh(new T.SphereGeometry(1,24,18),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;p.add(o);return o;}
@@ -137,14 +139,44 @@ function addFlameHair(T,head,hairMat,seed=0){
   mesh.name="flame-hair-lock";mesh.castShadow=true;head.add(mesh);
  });
 }
+
+function addTaperedFlameLock(T,parent,points,material,radius=.14){
+ const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
+ const segments=36,sides=12,frames=curve.computeFrenetFrames(segments,false),positions=[],indices=[];
+ for(let i=0;i<=segments;i++){
+  const u=i/segments,center=curve.getPointAt(u),taper=Math.pow(Math.max(.025,Math.sin(Math.PI*(.08+u*.88))),.72)*(1-.18*u),r=radius*taper;
+  for(let j=0;j<=sides;j++){
+   const a=j/sides*Math.PI*2,p=center.clone().addScaledVector(frames.normals[i],Math.cos(a)*r).addScaledVector(frames.binormals[i],Math.sin(a)*r*.58);
+   positions.push(p.x,p.y,p.z);
+  }
+ }
+ for(let i=0;i<segments;i++)for(let j=0;j<sides;j++){const p=i*(sides+1)+j,q=p+sides+1;indices.push(p,q,p+1,q,q+1,p+1);}
+ const geometry=new T.BufferGeometry();geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));geometry.setIndex(indices);geometry.computeVertexNormals();
+ const mesh=new T.Mesh(geometry,material);mesh.castShadow=true;mesh.name="tapered-flame-lock";parent.add(mesh);return mesh;
+}
+function addParazsHair(T,head,red,orange){
+ // Chunky, overlapping swept locks create the recognisable red-orange flame crest.
+ const locks=[
+  [[-.43,.22,.02],[-.72,.38,.04],[-.91,.67,-.01],[-.78,.91,-.02]],
+  [[-.36,.4,.15],[-.56,.72,.14],[-.47,1.02,.08],[-.23,1.18,.02]],
+  [[-.16,.48,.22],[-.22,.84,.19],[-.02,1.18,.1],[.22,1.28,.02]],
+  [[.02,.5,.2],[.22,.83,.16],[.48,1.08,.06],[.63,1.01,.01]],
+  [[.25,.42,.14],[.52,.62,.08],[.76,.86,.01],[.82,.64,-.02]],
+  [[.42,.16,.03],[.7,.3,-.03],[.82,.53,-.04],[.7,.75,-.03]],
+  [[-.45,.04,-.04],[-.72,.11,-.06],[-.84,.35,-.06],[-.68,.56,-.03]],
+  [[-.26,.55,-.16],[-.45,.82,-.2],[-.38,1.04,-.18],[-.14,1.16,-.12]]
+ ];
+ locks.forEach((pts,i)=>addTaperedFlameLock(T,head,pts,i%3===0?orange:red,.17+(i%2)*.025));
+}
+
 export function createSmuki(T,input){
  const s=typeof input==="string"?SMUKI_CAST.find(v=>v.id===input):input;if(!s)throw Error("Unknown Smuki");
  const profile=SMOKE_PROFILES[s.smokeStyle]||SMOKE_PROFILES.curl;
  const root=new T.Group(),head=new T.Group();root.name="smuki-"+s.id;root.add(head);
- const m={skin:mat(T,s.skin),accent:mat(T,s.accent),hair:mat(T,s.hair),white:mat(T,0xfffbf4),iris:mat(T,s.id==="galaxis"?0x9cecf2:s.id==="bubi"?0x6a351c:0x5c8bba),pupil:mat(T,0x263344),shine:mat(T,0xffffff),cheek:mat(T,0xf58fa1,.9,{transparent:true,opacity:.38}),nose:mat(T,0xe99b83),mouth:mat(T,0x754b51),tongue:mat(T,0xef8298),gold:mat(T,0xffe6a0)};
+ const m={skin:mat(T,s.skin),accent:mat(T,s.accent),hair:mat(T,s.hair),white:mat(T,0xfffbf4),iris:mat(T,s.id==="galaxis"?0x9cecf2:(s.id==="bubi"||s.id==="parazs")?0x6a351c:0x5c8bba),pupil:mat(T,0x263344),shine:mat(T,0xffffff),cheek:mat(T,0xf58fa1,.9,{transparent:true,opacity:.38}),nose:mat(T,0xe99b83),mouth:mat(T,0x754b51),tongue:mat(T,0xef8298),gold:mat(T,0xffe6a0)};
  const shapes={round:[.68,.68,.54],drop:[.62,.78,.54],pear:[.72,.62,.57],cloud:[.7,.61,.54],orb:[.65,.65,.58]};
  puff(T,head,m.skin,0,0,0,...shapes[s.body]);
- addFlameHair(T,head,m.hair,SMUKI_CAST.findIndex(v=>v.id===s.id));
+ if(s.id==="parazs")addParazsHair(T,head,m.hair,m.accent);else addFlameHair(T,head,m.hair,SMUKI_CAST.findIndex(v=>v.id===s.id));
  // Small upper torso and crossed arms make the complete character read as a little fire child.
  const torso=puff(T,root,m.accent,0,-.55,.015,.39,.43,.29);torso.name="upper-torso";
  const armMat=mat(T,s.skin,.62);
@@ -175,6 +207,12 @@ export function createSmuki(T,input){
    // Broad flame mantle is the actual lower body; wisps are accents, not structural tubes.
   const smoke=new T.Group();smoke.name="signature-flame-"+profile.style;root.add(smoke);
   const mantle=createFlameMantle(T,s.smoke,SMUKI_CAST.findIndex(v=>v.id===s.id)*1.91);smoke.add(mantle.mesh);
+  if(s.id==="parazs"){
+   const ribbonMats=[mat(T,0xff7a19,.34,{emissive:0xff3a08,emissiveIntensity:.28}),mat(T,0xffc04a,.32,{emissive:0xff7a18,emissiveIntensity:.22}),mat(T,0xd92b16,.38,{emissive:0x9e1808,emissiveIntensity:.18})];
+   addTaperedFlameLock(T,smoke,[[-.08,-.52,.22],[-.42,-.8,.29],[-.5,-1.13,.24],[-.22,-1.4,.17],[.12,-1.49,.12]],ribbonMats[0],.17);
+   addTaperedFlameLock(T,smoke,[[.02,-.58,.2],[.34,-.78,.31],[.59,-1.05,.26],[.55,-1.31,.17],[.32,-1.48,.12]],ribbonMats[1],.13);
+   addTaperedFlameLock(T,smoke,[[-.12,-.66,-.16],[-.42,-.91,-.2],[-.43,-1.2,-.18],[-.12,-1.48,-.14],[.3,-1.53,-.1]],ribbonMats[2],.11);
+  }
   const clouds=[];
   for(let i=0;i<SMOKE_RENDER_CONFIG.cloudCount;i++){
    const u=i/(SMOKE_RENDER_CONFIG.cloudCount-1),phase=i*1.43,material=smokeMaterial(T,s.smoke,i%3===0?.19:.27,i*.731+SMUKI_CAST.findIndex(v=>v.id===s.id)*2.17),size=.105+(i%4)*.018,p=puff(T,smoke,material,0,0,0,size,size*1.1,size);
