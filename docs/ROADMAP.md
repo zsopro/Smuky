@@ -153,3 +153,21 @@ A fenti nyitott tételek miatt az öt terület fejlesztése még nem tekinthető
 - [x] Négy procedurális 3D arcjelölt megjelenítése és kiválasztása.
 - [x] Kiválasztott arc verziózott profilként történő JSON-mentése.
 - [x] Böngészőoldali modul-szintaxis és lokális importútvonal regressziós teszt.
+
+
+## 2026-12-21 – TELJES VÉGREHAJTÁS: arcfelület és többnézetes adatok
+
+- [x] A 16 szerkeszthető landmark függőleges koordinátarendszerének javítása: a homlok 0, az áll 1; a 3D Y-tengelyre helyesen tükrözve kerülnek.
+- [x] A fejfelület simított homlok-, halánték-, szemüreg-, arccsont-, orr-, szájkörnyéki és álltérfogati profilozása.
+- [x] A tömbszerű frufru helyett egymásba simuló, lekerekített hajtömegek; folyamatos szemhéj- és szájvonal-geometria.
+- [x] Minden rögzített nézet 468/478 pontos lokális arctérképének és 4x4 pózmátrixának munkamenetbeli megőrzése.
+- [x] Többnézetes arctérkép közös, arc-lokális koordinátarendszerbe illesztése; pontonkénti confidence és megfigyelésszám megőrzése.
+- [x] A többnézetes mélységadat tényleges bekötése a fejfelület finom térbeli elmozdításába.
+- [x] Regressziós tesztek a landmark függőleges irányára, a többnézetes adatok megőrzésére és a mélységadat geometriai hatására.
+- [x] A legutóbbi Node tesztfuttatás: 149 sikeres, 0 sikertelen.
+- [x] A GitHub Pages build és deploy sikeres.
+
+### Még szükséges külső elfogadási tesztek
+- [ ] Valós Android/iOS kameraképekkel a többnézetes koordináta-illesztés és a mélység skálázásának vizuális kalibrálása.
+- [ ] Különböző fényviszonyok, frizurák, szakállak, szemüvegek és bőrtónusok elfogadási tesztje.
+- [ ] A négy karakterváltozat művészeti minőségének mobilon és asztali böngészőben történő vizuális jóváhagyása.
