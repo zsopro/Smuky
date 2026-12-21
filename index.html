@@ -300,9 +300,10 @@ function renderCandidates(variants){
 }
 $('#generate').addEventListener('click',()=>{
  try{
-  const variants=generateFaceVariants(landmarks,1);
+  const baseVariants=generateFaceVariants(landmarks,1);
   const meshViews=Object.keys(session.faceMeshes||{}).length?fuseMultiViewFaceMeshes(session.faceMeshes):null;
-  if(meshViews)console.info('Smuky multi-view face mesh aligned:',meshViews.views.length,'views,',meshViews.pointCount,'landmarks');
+  const variants=meshViews?baseVariants.map(variant=>({...variant,parameters:{...variant.parameters,multiViewSurface:meshViews.points}})):baseVariants;
+  if(meshViews)$('#landmarkStatus').textContent='A '+meshViews.views.length+' felvételi nézet 3D arcpontjai összeillesztve; a térbeli mélységadat a fejfelület kialakításában is részt vesz.';
   renderCandidates(variants);
   $('#landmarkStatus').textContent='Négy geometriai karakterjelölt elkészült. A fotó nem textúra: az arcot a módosítható geometriai paraméterek építik fel.';
   $('#landmarkStatus').className='status good';
