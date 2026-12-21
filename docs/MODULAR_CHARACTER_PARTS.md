@@ -82,3 +82,7 @@ The procedural body now provides optional lower-body pivots in addition to torso
 ## Animation state machine
 
 `createAnimationStateMachine(rig, options)` coordinates reusable rigs through `play(name, { now, duration, loop, easing })`, `update(now)`, `stop(now, { resetTo })`, and `getState()`. It validates actions and time values, supports linear/smoothstep/ease-in-out progress, finite or looping durations, and exposes previous/current action plus progress/status. The consumer supplies monotonic seconds; no timer or render loop is created. The rig action changes immediately: progress is transition metadata, not a visual crossfade.
+
+## Rig pose transitions
+
+The rig exposes `transitionTo(action, now, duration)`. It snapshots the current joint rotations, evaluates the target action pose, and interpolates each available pivot with smoothstep easing over the host-supplied time. `setAction` remains an immediate compatibility API. The state machine uses `transitionTo` when a positive duration is supplied and the rig supports it; custom legacy rigs continue to work with immediate action switching.
