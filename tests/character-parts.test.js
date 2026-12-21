@@ -71,7 +71,11 @@ test("reusable body builder creates separately named torso arms and hands",()=>{
  assert.equal(parts.pivots.leftLeg.name,"rig-leg-left");
  assert.equal(parts.pivots.rightLeg.name,"rig-leg-right");
  assert.equal(parts.pivots.leftKnee.name,"rig-knee-left");
- assert.equal(parts.pivots.leftArm.name,"rig-arm-left");\n assert.equal(parts.pivots.leftElbow.name,"rig-elbow-left");\n assert.equal(parts.pivots.rightWrist.name,"rig-wrist-right");\n assert.equal(parts.pivots.leftFingers.name,"rig-fingers-left");\n assert.equal(parts.pivots.leftAnkle.name,"rig-ankle-left");
+ assert.equal(parts.pivots.leftArm.name,"rig-arm-left");
+ assert.equal(parts.pivots.leftElbow.name,"rig-elbow-left");
+ assert.equal(parts.pivots.rightWrist.name,"rig-wrist-right");
+ assert.equal(parts.pivots.leftFingers.name,"rig-fingers-left");
+ assert.equal(parts.pivots.leftAnkle.name,"rig-ankle-left");
  assert.equal(parts.pivots.rightArm.name,"rig-arm-right");
  assert.equal(parts.pivots.torso.name,"rig-torso");
  assert.ok(parts.arms.every(x=>x.geometry instanceof Geometry));
@@ -102,7 +106,9 @@ test("character rig exposes stable pivots and deterministic action controls",()=
  rig.setAction("wave",10);rig.update(10.5);
  assert.equal(rig.getState().elapsed,.5);
  assert.ok(body.pivots.rightArm.rotation.z<-.8);
- assert.ok(body.pivots.leftLeg.rotation.x!==0);\n assert.ok(body.pivots.rightElbow.rotation.z!==0);\n assert.ok(body.pivots.rightWrist.rotation.x!==0);
+ assert.ok(body.pivots.leftLeg.rotation.x!==0);
+ assert.ok(body.pivots.rightElbow.rotation.z!==0);
+ assert.ok(body.pivots.rightWrist.rotation.x!==0);
  rig.setAction("look",20);rig.update(20.5);
  assert.ok(Math.abs(head.rotation.y)>0);
  rig.setAction("idle",30);rig.update(30.5);
@@ -116,7 +122,9 @@ test("composed character exposes reusable rig controller and pivot groups",()=>{
  assert.deepEqual(result.parts.rig.actions,["idle","wave","cheer","look","turn"]);
  assert.equal(result.parts.body.pivots.leftArm.name,"rig-arm-left");
  assert.equal(result.parts.body.pivots.leftLeg.name,"rig-leg-left");
- assert.equal(result.parts.body.pivots.rightKnee.name,"rig-knee-right");\n assert.equal(result.parts.body.pivots.leftElbow.name,"rig-elbow-left");\n assert.equal(result.parts.body.pivots.rightAnkle.name,"rig-ankle-right");
+ assert.equal(result.parts.body.pivots.rightKnee.name,"rig-knee-right");
+ assert.equal(result.parts.body.pivots.leftElbow.name,"rig-elbow-left");
+ assert.equal(result.parts.body.pivots.rightAnkle.name,"rig-ankle-right");
  result.parts.rig.setAction("cheer",0);result.parts.rig.update(.3);
  assert.notEqual(result.parts.body.pivots.leftArm.rotation.z,0);
 });
