@@ -15,7 +15,7 @@ export function createSmukyFace(T,head,m,parameters={}){
  const mouthWidth=bounded(parameters.mouthWidth,.38,.18,.62)/.38;
  const eyeTilt=bounded(parameters.eyeTilt,0,-.22,.22);
  const browAsymmetry=bounded(parameters.browAsymmetry,0,-.12,.12);
- const smile=bounded(parameters.smileCurvature,0,-.08,.12);
+ const smileCurve=bounded(parameters.smileCurvature,0,-.08,.12);
  const noseTipHeight=bounded(parameters.noseTipHeight,0,-.08,.12);
  const mouthLevel=bounded(parameters.mouthLevel,.68,.45,.9)-.68;
  const noseWidth=bounded(parameters.noseWidth,.2,.08,.42)/.2;
@@ -34,7 +34,7 @@ export function createSmukyFace(T,head,m,parameters={}){
  }
  puff(T,head,m.nose,0,-.09-noseTipHeight,.535+noseProjection*.06,.075*noseWidth,.055*noseLength,.045*noseProjection);
  const mouth=new T.Group();mouth.position.set(0,-.24-mouthLevel*.5,.535);mouth.scale.x=mouthWidth;head.add(mouth);
- const smile=tube(T,[[-.14,.015,0],[-.07,-.055-smile*.4,.012],[0,-.075-smile,.018],[.07,-.055-smile*.4,.012],[.14,.015,0]],.018,m.mouth);mouth.add(smile);
+ const smile=tube(T,[[-.14,.015,0],[-.07,-.055-smileCurve*.4,.012],[0,.075-smileCurve,.018],[.07,-.055-smile*.4,.012],[.14,.015,0]],.018,m.mouth);mouth.add(smile);
  const sadMouth=tube(T,[[-.13,-.035,0],[-.065,.015,.012],[0,.03,.018],[.065,.015,.012],[.13,-.035,0]],.017,m.mouth);mouth.add(sadMouth);sadMouth.visible=false;
  const angryMouth=tube(T,[[-.13,.025,0],[-.06,-.005,.012],[.06,-.005,.012],[.13,.025,0]],.022,m.mouth);mouth.add(angryMouth);angryMouth.visible=false;
  const frown=tube(T,[[-.14,-.045,0],[-.07,.015,.012],[0,.035,.018],[.07,.015,.012],[.14,-.045,0]],.018,m.mouth);mouth.add(frown);frown.visible=false;
