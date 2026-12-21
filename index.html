@@ -73,6 +73,7 @@ import { analyzeCapture } from './src/image/quality-analysis.js';
 import { createLocalFaceLandmarker } from './src/capture/mediapipe-face-landmarker.js';
 import { createFaceMotionTracker } from './src/capture/face-motion-tracker.js';
 import { mapFaceMeshToEditableLandmarks } from './src/capture/mediapipe-landmark-mapping.js';
+import { fuseMultiViewFaceMeshes } from './src/capture/multi-view-face-fusion.js';
 import { assessHeadPose, updatePoseStability } from './src/capture/head-pose-guidance.js';
 import { createCaptureSession, recordCapture, getCaptureProgress, CAPTURE_STEPS } from './src/capture/capture-session.js';
 
@@ -85,7 +86,7 @@ const startButton=$('#startCamera'), switchButton=$('#switchCamera'), captureBut
 const cameraStatus=$('#cameraStatus'), stepTitle=$('#stepTitle'), instruction=$('#instruction'), stepList=$('#stepList'), parts=$('#parts');
 let stream=null, facingMode='user', session=createCaptureSession(), frontImage=null, activeStreamTrack=null;
 const landmarkOverlay=$('#landmarkOverlay');let faceLandmarker=null,poseTracker=createFaceMotionTracker(),poseStability={count:0,stepId:'front'},lastVideoTimestamp=-1,poseReady=false;
-let activeStepIndex=0, selectedVariant=null, renderers=[], visionTimer=null, autoCapturePending=false, lastFaceLandmarks=null, frontMeshPoints=null;
+let activeStepIndex=0, selectedVariant=null, renderers=[], visionTimer=null, autoCapturePending=false, lastFaceLandmarks=null, lastFaceMatrix=null, frontMeshPoints=null;
 
 function renderProgress(){
  const progress=getCaptureProgress(session);
@@ -162,7 +163,7 @@ function analyzeLiveFrame(){
   const result=faceLandmarker.detectForVideo(canvas,timestamp);
   const points=result.faceLandmarks?.[0];
   if(!points){drawTrackedLandmarks([]);poseStability={count:0,stepId:step?.id||'front'};badge.textContent='Nem látok arcot. Igazítsd az arcod a kamerába.';badge.className='vision-badge';return;}
-  drawTrackedLandmarks(points);lastFaceLandmarks=points.map(p=>({x:p.x,y:p.y,z:p.z}));
+  drawTrackedLandmarks(points);lastFaceLandmarks=points.map(p=>({x:p.x,y:p.y,z:p.z,...(Number.isFinite(p.visibility)?{visibility:p.visibility}:{})}));lastFaceMatrix=result.facialTransformationMatrixes?.[0]?.data||result.facialTransformationMatrixes?.[0]||null;
   let pose=poseTracker.update(result);
   if(!pose.valid&&pose.reason==='calibration-required'){
    poseTracker.calibrate(result);pose=poseTracker.update(result);
@@ -202,7 +203,7 @@ function captureCurrent(fromAuto=false){
  const quality=analyzeCapture(qualityContext.getImageData(0,0,analysisCanvas.width,analysisCanvas.height));
  if(!quality.passed){const badge=$('#visionBadge');badge.className='vision-badge';badge.textContent='Kép nem megfelelő ('+quality.score+'/100): '+quality.feedback.join(' ');cameraStatus.textContent='Ezt a képet nem mentettem el. '+quality.feedback.join(' ');cameraStatus.className='status warn';return;}
  const url=canvas.toDataURL('image/jpeg',.92);
- session=recordCapture(session,step.id,url,true);
+ session=recordCapture(session,step.id,url,true,lastFaceLandmarks&&lastFaceMatrix?{landmarks:lastFaceLandmarks,matrix:lastFaceMatrix}:null);
  poseStability={count:0,stepId:CAPTURE_STEPS[activeStepIndex+1]?.id||step.id};
  if(step.id==='front'){frontImage=url;frontMeshPoints=lastFaceLandmarks?lastFaceLandmarks.map(p=>({...p})):null;}
  activeStepIndex=Math.min(activeStepIndex+1,CAPTURE_STEPS.length-1);renderProgress();
@@ -220,7 +221,7 @@ function captureCurrent(fromAuto=false){
 startButton.addEventListener('click',startCamera);
 switchButton.addEventListener('click',async()=>{facingMode=facingMode==='user'?'environment':'user';await startCamera();});
 captureButton.addEventListener('click',()=>captureCurrent(false));
-restartButton.addEventListener('click',async()=>{session=createCaptureSession();activeStepIndex=0;frontImage=null;frontMeshPoints=null;lastFaceLandmarks=null;poseTracker=createFaceMotionTracker();poseStability={count:0,stepId:'front'};autoCapturePending=false;selectedVariant=null;disposeCandidates();$('#landmarkSection').style.display='none';$('#results').style.display='none';for(const key of landmarkKeys)landmarks[key]={x:template[key][0],y:template[key][1]};renderProgress();cameraStatus.textContent='A felvételi folyamat újraindult.';cameraStatus.className='status good';if(stream){captureButton.disabled=false;restartButton.disabled=false;}else{await startCamera();}});
+restartButton.addEventListener('click',async()=>{session=createCaptureSession();activeStepIndex=0;frontImage=null;frontMeshPoints=null;lastFaceLandmarks=null;lastFaceMatrix=null;poseTracker=createFaceMotionTracker();poseStability={count:0,stepId:'front'};autoCapturePending=false;selectedVariant=null;disposeCandidates();$('#landmarkSection').style.display='none';$('#results').style.display='none';for(const key of landmarkKeys)landmarks[key]={x:template[key][0],y:template[key][1]};renderProgress();cameraStatus.textContent='A felvételi folyamat újraindult.';cameraStatus.className='status good';if(stream){captureButton.disabled=false;restartButton.disabled=false;}else{await startCamera();}});
 window.addEventListener('pagehide',stopCamera);
 
 const landmarkKeys=['faceTop','chin','leftCheek','rightCheek','leftEyeOuter','leftEyeInner','rightEyeInner','rightEyeOuter','leftBrow','rightBrow','noseTip','noseLeft','noseRight','mouthLeft','mouthRight','mouthCenter'];
@@ -300,6 +301,8 @@ function renderCandidates(variants){
 $('#generate').addEventListener('click',()=>{
  try{
   const variants=generateFaceVariants(landmarks,1);
+  const meshViews=Object.keys(session.faceMeshes||{}).length?fuseMultiViewFaceMeshes(session.faceMeshes):null;
+  if(meshViews)console.info('Smuky multi-view face mesh aligned:',meshViews.views.length,'views,',meshViews.pointCount,'landmarks');
   renderCandidates(variants);
   $('#landmarkStatus').textContent='Négy geometriai karakterjelölt elkészült. A fotó nem textúra: az arcot a módosítható geometriai paraméterek építik fel.';
   $('#landmarkStatus').className='status good';
