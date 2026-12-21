@@ -28,7 +28,7 @@ export function createSmukyFace(T,head,m,parameters={}){
   puff(T,eye,m.iris,.018*eyeWidth,-.015,.062,.085*eyeWidth,.115,.04);
   puff(T,eye,m.pupil,.025*eyeWidth,-.015,.095,.046*eyeWidth,.075,.022);
   puff(T,eye,m.shine,-.012*eyeWidth,.055,.116,.027,.035,.015);eyes.push(eye);
-  const brow=puff(T,head,m.hair,side*.235*eyeSpacing,.34+eyeLevel*.5+(side<0?browAsymmetry:-browAsymmetry),.47,.13*eyeWidth,.035,.035);brow.rotation.z=side*eyeTilt;
+  const brow=puff(T,head,m.hair,side*.235*eyeSpacing,.34+eyeLevel*.5+(side<0?browAsymmetry:-browAsymmetry),.47,.13*eyeWidth,.035,.035);if(brow.rotation)brow.rotation.z=side*eyeTilt;
   brows.push({brow,side});
   puff(T,head,m.cheek,side*.43*width,-.12,.405,.105*width,.055,.025);
  }
