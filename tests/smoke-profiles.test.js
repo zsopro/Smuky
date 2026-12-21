@@ -23,7 +23,7 @@ test("each smoke profile has a distinct motion identity", () => {
 
 test("procedural smoke renderer keeps a bounded mobile-friendly geometry budget", () => {
   assert.equal(SMOKE_RENDER_CONFIG.shader, "animated-fbm");
-  assert.equal(SMOKE_RENDER_CONFIG.continuousSpine, true);
+  assert.equal(SMOKE_RENDER_CONFIG.curledBody, true);
   assert.equal(SMOKE_RENDER_CONFIG.mobileFriendly, true);
   assert.ok(SMOKE_RENDER_CONFIG.cloudCount >= 24 && SMOKE_RENDER_CONFIG.cloudCount <= 32);
   assert.ok(SMOKE_RENDER_CONFIG.wispCount >= 8 && SMOKE_RENDER_CONFIG.wispCount <= 14);
@@ -33,7 +33,7 @@ test("procedural smoke renderer keeps a bounded mobile-friendly geometry budget"
 
 test("movement renderer exposes lower-body smoke origin and richer locomotion", async () => {
   const { SMOKE_RENDER_CONFIG } = await import("../src/character/smuki-cast.js");
-  assert.equal(SMOKE_RENDER_CONFIG.continuousSpine, true);
+  assert.equal(SMOKE_RENDER_CONFIG.curledBody, true);
   assert.ok(SMOKE_RENDER_CONFIG.inertia >= 0.18);
   const fs = await import("node:fs");
   const source = fs.readFileSync(new URL("../src/character/smuki-cast.js", import.meta.url), "utf8");
@@ -60,24 +60,17 @@ test("movement actions are callable and the character studio exposes all demo co
 });
 
 
-test("smoke motion uses slow coherent billows rather than high-frequency independent wobble", async () => {
+test("smoke lower body is a thick animated curl rather than a vertical plume", async () => {
   const fs = await import("node:fs");
   const source = fs.readFileSync(new URL("../src/character/smuki-cast.js", import.meta.url), "utf8");
-  assert.match(source, /Coherent buoyant flow/);
-  assert.match(source, /rise=w\*\.34\+u\*2\.4/);
-  assert.match(source, /uTime\*\.42/);
-  assert.match(source, /uTime\*\.38/);
-  assert.ok(source.includes("uOpacity.value=(.045*energy"));
+  assert.match(source, /function createCurlBody/);
+  assert.match(source, /curled-smoke-lower-body/);
+  assert.match(source, /new T\.CatmullRomCurve3\(points/);
+  assert.match(source, /curlBody\.update\(t\*speed\*locomotion\)/);
+  assert.match(source, /curlBody\.curve\.getPointAt\(u\)/);
+  assert.match(source, /addScaledVector\(outward,spread\*1\.2\)/);
+  assert.match(source, /clouds\.forEach/);
+  assert.match(source, /wisps\.forEach/);
+  assert.doesNotMatch(source, /spine\.material\.uniforms\.uTime\.value/);
 });
 
-
-test("lower-body smoke wraps around the character in three dimensions", async () => {
-  const fs = await import("node:fs");
-  const source = fs.readFileSync(new URL("../src/character/smuki-cast.js", import.meta.url), "utf8");
-  assert.ok(source.includes("y=-.72-v*1.62"));
-  assert.ok(source.includes("angle=i*2.399963"));
-  assert.ok(source.includes("Math.cos(angle)*radialDrift"));
-  assert.ok(source.includes("Math.sin(angle)*radialDrift"));
-  assert.match(source, /clouds\.forEach\(\(\{p,material,u,r,phase,base,radial,angle\},i\)=>\{/);
-  assert.ok(source.includes("uOpacity.value=(.045*energy"));
-});
