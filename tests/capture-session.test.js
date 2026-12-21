@@ -27,3 +27,17 @@ test("rejects unconfirmed, remote, and unknown captures", () => {
   assert.throws(() => recordCapture(session, "front", "https://example.com/photo.jpg", true), /data URL/);
   assert.throws(() => recordCapture(session, "side", "data:image/jpeg;base64,AA==", true), /Unknown/);
 });
+
+test("confirmed views retain their local 3D mesh and transform for later fusion",()=>{
+ const points=Array.from({length:478},(_,i)=>({x:.4+(i%12)*.01,y:.2+(i%20)*.01,z:0}));
+ const matrix=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+ const session=recordCapture(createCaptureSession(),"front","data:image/jpeg;base64,AA==",true,{landmarks:points,matrix});
+ assert.equal(session.faceMeshes.front.landmarks.length,478);
+ assert.equal(session.faceMeshes.front.matrix.length,16);
+ assert.equal(session.activeIndex,1);
+ assert.ok(Object.isFrozen(session.faceMeshes.front.landmarks[0]));
+});
+test("rejects malformed optional 3D mesh metadata",()=>{
+ const points=Array.from({length:10},()=>({x:0,y:0,z:0}));
+ assert.throws(()=>recordCapture(createCaptureSession(),"front","data:image/jpeg;base64,AA==",true,{landmarks:points,matrix:[]}),/valid local 3D face mesh/);
+});
