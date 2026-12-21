@@ -33,7 +33,7 @@ main{max-width:1320px;margin:26px auto;padding:0 24px}.intro{margin-bottom:20px}
   <button class="btn active" data-mood="idle">Lebegés</button><button class="btn" data-mood="happy">Öröm</button><button class="btn" data-mood="sad">Szomorúság</button><button class="btn" data-mood="surprised">Meglepetés</button><button class="btn" data-mood="angry">Harag</button>
  </div><div class="control-row" id="actionControls"><button class="btn active" data-action="idle" type="button">Állás</button><button class="btn" data-action="run" type="button">Futás</button><button class="btn" data-action="jump" type="button">Ugrás</button><button class="btn" data-action="doubleJump" type="button">Dupla ugrás</button></div><div class="control-row"><button class="btn" id="autoRotate" type="button">Automatikus forgatás: ki</button></div></div>
 </section>
-<aside class="side-panel"><h2>Az öt mintakarakter</h2><div class="character-list" id="characterList"></div><div class="info"><strong id="characterDescription">Bubi kerek, barátságos, csillaggal a mellkasán.</strong><p id="motionDescription">Próbáld ki a mimikát és a testbe simuló, gyorsan örvénylő füstöt.</p><span class="tag" id="rarityTag">ALAPKARAKTER</span></div><p class="footer-note">Prototípus: procedurális 3D modellek és shaderes füst. A mobilos teljesítmény eszközönkénti ellenőrzése még szükséges. Nincs fotófeltöltés vagy külső karakterkép.</p></aside>
+<aside class="side-panel"><h2>Az öt mintakarakter</h2><div class="character-list" id="characterList"></div><div class="info"><strong id="characterDescription">Bubi, a kíváncsi kis tűzlény: lángoló vörös hajjal és szélesen kunkorodó, narancs-arany lángtesttel.</strong><p id="motionDescription">Próbáld ki a mimikát és a testbe simuló, gyorsan örvénylő füstöt.</p><span class="tag" id="rarityTag">ALAPKARAKTER</span></div><p class="footer-note">Prototípus: procedurális 3D modellek és shaderes füst. A mobilos teljesítmény eszközönkénti ellenőrzése még szükséges. Nincs fotófeltöltés vagy külső karakterkép.</p></aside>
 </div>
 </main>
 <script>
@@ -42,7 +42,7 @@ main{max-width:1320px;margin:26px auto;padding:0 24px}.intro{margin-bottom:20px}
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { SMUKI_CAST, createSmuki } from './src/character/smuki-cast.js?v=93254f1e0550c343bbb0256a11fe6a1323eadecb';
+import { SMUKI_CAST, createSmuki } from './src/character/smuki-cast.js?v=a1319489d8682c59e4939b41d624c3fa5afa760e';
 
 const mount=document.querySelector('#viewport');
 const scene=new THREE.Scene();
