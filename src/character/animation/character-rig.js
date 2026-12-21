@@ -8,7 +8,7 @@ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 export function createCharacterRig(parts){
  const head=parts?.head,body=parts?.body,pivots=body?.pivots;
  if(!head||!pivots?.leftArm||!pivots?.rightArm||!pivots?.torso)throw new TypeError("Character parts do not contain the required rig pivots");
- const nodes={head,leftArm:pivots.leftArm,rightArm:pivots.rightArm,torso:pivots.torso};
+ const nodes={head,leftArm:pivots.leftArm,rightArm:pivots.rightArm,torso:pivots.torso,...(pivots.leftLeg?{leftLeg:pivots.leftLeg}:{}),...(pivots.rightLeg?{rightLeg:pivots.rightLeg}:{}),...(pivots.leftKnee?{leftKnee:pivots.leftKnee}:{}),...(pivots.rightKnee?{rightKnee:pivots.rightKnee}:{})};
  const base=Object.fromEntries(Object.entries(nodes).map(([key,node])=>[key,{x:node.rotation?.x??0,y:node.rotation?.y??0,z:node.rotation?.z??0}]));
  let action="idle",startedAt=0,elapsed=0;
  const reset=()=>{for(const [key,node] of Object.entries(nodes)){const r=base[key];if(node.rotation){node.rotation.x=r.x;node.rotation.y=r.y;node.rotation.z=r.z;}}};
@@ -21,15 +21,17 @@ export function createCharacterRig(parts){
   const t=Math.max(0,time-startedAt),slow=Math.sin(t*2.1);elapsed=t;
   reset();
   if(action==="idle"){
-   nodes.head.rotation.z+=slow*.025;nodes.torso.rotation.z+=slow*.012;
+   nodes.head.rotation.z+=slow*.025;nodes.torso.rotation.z+=slow*.012; if(nodes.leftLeg)nodes.leftLeg.rotation.x=Math.sin(t*2.1)*.025;if(nodes.rightLeg)nodes.rightLeg.rotation.x=-Math.sin(t*2.1)*.025;
   }else if(action==="wave"){
    nodes.head.rotation.z+=Math.sin(t*3)*.035;
+   if(nodes.leftLeg)nodes.leftLeg.rotation.x=Math.sin(t*8)*.16;if(nodes.rightLeg)nodes.rightLeg.rotation.x=-Math.sin(t*8)*.16;
    nodes.rightArm.rotation.z+=-.95+Math.sin(t*7)*.12;
    nodes.rightArm.rotation.x+=Math.sin(t*7)*.16;
   }else if(action==="cheer"){
    nodes.leftArm.rotation.z+=.72+Math.sin(t*5)*.08;
    nodes.rightArm.rotation.z+=-.72-Math.sin(t*5)*.08;
    nodes.head.rotation.x+=Math.sin(t*3)*.035;
+   if(nodes.leftLeg)nodes.leftLeg.rotation.x=-.12;if(nodes.rightLeg)nodes.rightLeg.rotation.x=-.12;
   }else if(action==="look"){
    nodes.head.rotation.y=clamp(Math.sin(t*1.35)*.48,-.48,.48);
    nodes.head.rotation.z+=Math.sin(t*1.35)*.025;
