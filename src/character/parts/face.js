@@ -22,7 +22,7 @@ export function createSmukyFace(T,head,m,parameters={}){
  const noseProjection=bounded(parameters.noseProjection,.06,.015,.16)/.06;
  const noseLength=bounded(parameters.noseLength,.08,.02,.24)/.08;
  const faceHeight=bounded(parameters.faceHeight,.68,.45,.9);
- const featurePoint=(key,fallback)=>{const p=parameters.featurePoints?.[key];return p&&Number.isFinite(p.x)&&Number.isFinite(p.y)?{x:p.x*.72*faceWidth,y:(.5-p.y)*1.05*faceHeight}:fallback;};
+ const featurePoint=(key,fallback)=>{const p=parameters.featurePoints?.[key];return p&&Number.isFinite(p.x)&&Number.isFinite(p.y)?{x:p.x*.72*width,y:(.5-p.y)*1.05*faceHeight}:fallback;};
  const midpoint=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
  const leftEyeCenter=midpoint(featurePoint("leftEyeOuter",{x:-.235*eyeSpacing,y:.07+eyeLevel*.5}),featurePoint("leftEyeInner",{x:-.235*eyeSpacing,y:.07+eyeLevel*.5}));
  const rightEyeCenter=midpoint(featurePoint("rightEyeInner",{x:.235*eyeSpacing,y:.07+eyeLevel*.5}),featurePoint("rightEyeOuter",{x:.235*eyeSpacing,y:.07+eyeLevel*.5}));
