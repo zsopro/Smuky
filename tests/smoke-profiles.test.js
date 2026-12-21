@@ -33,7 +33,7 @@ test("procedural smoke renderer keeps a bounded mobile-friendly geometry budget"
 
 test("movement renderer exposes lower-body smoke origin and richer locomotion", async () => {
   const { SMOKE_RENDER_CONFIG } = await import("../src/character/smuki-cast.js");
-  assert.equal(SMOKE_RENDER_CONFIG.continuousSpine, true);
+  assert.equal(SMOKE_RENDER_CONFIG.curledBody, true);
   assert.ok(SMOKE_RENDER_CONFIG.inertia >= 0.18);
   const fs = await import("node:fs");
   const source = fs.readFileSync(new URL("../src/character/smuki-cast.js", import.meta.url), "utf8");
