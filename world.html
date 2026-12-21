@@ -207,9 +207,9 @@ function buildHouse(x,z,scale=1,style='cottage'){
  const upper=box(x,upperY-.1*scale,z,w-.5*scale,.2*scale,d-.5*scale,wood);
  platforms.push({x,z,shape:'box',halfWidth:(w-.5*scale)/2,halfDepth:(d-.5*scale)/2,top:upperY,mesh:upper});
  // Stair treads climb from the entrance-side floor toward the upper landing.
- for(let i=0;i<7;i++){
+ for(let i=0;i<8;i++){
   const stepX=x-w*.29+i*.28*scale,stepZ=z-d*.28+i*.38*scale;
-  const stepTop=base+.38*scale+i*.42*scale;
+  const stepTop=base+.38*scale+i*.4*scale;
   const tread=box(stepX,stepTop-.11*scale,stepZ,.92*scale,.22*scale,.66*scale,wood2);
   platforms.push({x:stepX,z:stepZ,shape:'box',halfWidth:.46*scale,halfDepth:.33*scale,top:stepTop,mesh:tread,stair:true});
  }
