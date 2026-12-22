@@ -140,3 +140,10 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - Mobilon a joystick és a kamera külön pointer-azonosítót birtokol. A második érintés fogadása nem függ az első érintés típusától vagy sorrendjétől; felengedéskor csak az adott vezérlő állapota szabadul fel.
 - Regressziós ellenőrzés vizsgálja a ház szerkezeti elemeit, a lépcsőjárást, a karakterfej illesztését és a két egyidejű pointer útvonalát.
 - A böngészős vizuális és tényleges kétujjas elfogadási teszt továbbra is szükséges.
+
+
+## Touch routing and entrance clearance follow-up
+- A kamera/joystick érintésindítás immár a window capture fázisában történik, ezért a HUD feliratai és átlátszó vezérlőrétegei nem nyelik el a kamera második érintését.
+- A kamera és a joystick mozgása globális pointermove eseményből, külön pointerId alapján történik; egyik vezérlő felengedése nem állítja le a másikat.
+- Az ugrásgomb továbbra is kizárólag az ugrásvezérléshez tartozik, a kamera-segédszöveg viszont nem foglal érintési területet.
+- A fogadóház bejárati nyílása 2,5 egység szélesre nőtt a könnyebb belépés érdekében.
