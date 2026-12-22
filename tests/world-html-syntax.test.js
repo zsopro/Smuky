@@ -86,3 +86,15 @@ test("Smuky face overlaps the torso and uses one hairstyle assembly",()=>{
  assert.ok(html.includes("avatar.scale.setScalar(.9)"),"the character is uniformly scaled");
  assert.ok(!html.includes("const hairCap=new THREE.Mesh"),"a second oversized hair cap is not layered over the face model");
 });
+
+
+test("camera and joystick touches are captured globally regardless of HUD hit target",()=>{
+ const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
+ assert.ok(html.includes("window.addEventListener('pointerdown',e=>"),"touch starts are observed in capture phase, including over HUD labels");
+ assert.ok(html.includes("window.addEventListener('pointermove',e=>"),"both independent pointers continue to be tracked globally");
+ assert.ok(html.includes("if(stickPointer===e.pointerId)"),"joystick movement is routed by pointer ID");
+ assert.ok(html.includes("if(cameraPointer===e.pointerId&&drag&&drag.id===e.pointerId)"),"camera movement is routed independently by pointer ID");
+ assert.ok(html.includes("function isJumpControl(target)"),"jump control remains reserved for jumping");
+ assert.ok(html.includes(".right-controls{display:flex;align-items:end;gap:7px;pointer-events:none}.right-controls .jump{pointer-events:auto}"),"camera hint text no longer intercepts camera touches");
+ assert.ok(html.includes("const doorWidth=2.5*scale"),"the house entrance is widened for comfortable entry");
+});
