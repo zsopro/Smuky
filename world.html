@@ -8,7 +8,7 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83cbd2;font:14px/1.4 system-ui,sans-serif;overscroll-behavior:none}canvas{display:block;touch-action:none}#game{position:fixed;inset:0}
 #hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:14px}
 .top,.bottom{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.panel{background:var(--glass);border:1px solid var(--line);border-radius:15px;padding:10px 14px;color:#f5fff9;backdrop-filter:blur(12px);box-shadow:0 8px 30px #1234}.brand{font-weight:950;letter-spacing:.09em}.brand span{color:var(--mint)}.hint{color:#d1e8e4;font-size:11px;margin-top:3px}.counter{font-weight:900;font-size:18px;text-align:right}.bottom{align-items:end}.message{max-width:390px;color:#e5fff4;font-size:13px}.help{font-size:11px;color:#d4ebe4;text-align:right;max-width:225px}
-.touch-ui{display:none;pointer-events:none;align-items:end;justify-content:flex-end;gap:8px}.touch-ui button{border:1px solid #ffffff65;background:#18384ddd;color:white;border-radius:16px;font-size:16px;font-weight:850;touch-action:none;user-select:none;-webkit-user-select:none}.right-controls{display:flex;align-items:end;gap:7px;pointer-events:auto}.right-controls .jump{width:76px;height:76px;border-radius:50%;background:#188c78}.look-hint{font-size:10px;color:#eafff8;text-shadow:0 1px 3px #102333;text-align:center;max-width:100px}#joystick{position:fixed;left:0;top:0;width:124px;height:124px;margin-left:-62px;margin-top:-62px;border:1px solid #ffffff55;border-radius:50%;background:#c9fff022;box-shadow:inset 0 0 22px #ffffff10;pointer-events:none;display:none;z-index:25}#joystick:after{content:"";position:absolute;inset:30%;border:1px solid #ffffff35;border-radius:50%}#stick{position:absolute;width:52px;height:52px;left:35px;top:35px;border-radius:50%;background:#c8fff05c;border:1px solid #ffffff70;box-shadow:0 2px 9px #10233330;pointer-events:none}
+.touch-ui{display:none;pointer-events:none;align-items:end;justify-content:flex-end;gap:8px}.touch-ui button{border:1px solid #ffffff65;background:#18384ddd;color:white;border-radius:16px;font-size:16px;font-weight:850;touch-action:none;user-select:none;-webkit-user-select:none}.right-controls{display:flex;align-items:end;gap:7px;pointer-events:none}.right-controls .jump{pointer-events:auto}.right-controls .jump{width:76px;height:76px;border-radius:50%;background:#188c78}.look-hint{font-size:10px;color:#eafff8;text-shadow:0 1px 3px #102333;text-align:center;max-width:100px}#joystick{position:fixed;left:0;top:0;width:124px;height:124px;margin-left:-62px;margin-top:-62px;border:1px solid #ffffff55;border-radius:50%;background:#c9fff022;box-shadow:inset 0 0 22px #ffffff10;pointer-events:none;display:none;z-index:25}#joystick:after{content:"";position:absolute;inset:30%;border:1px solid #ffffff35;border-radius:50%}#stick{position:absolute;width:52px;height:52px;left:35px;top:35px;border-radius:50%;background:#c8fff05c;border:1px solid #ffffff70;box-shadow:0 2px 9px #10233330;pointer-events:none}
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#8ed0d7,#d7e8c1);color:#163c43;font-weight:850;z-index:5}
 @media(max-width:720px){#hud{padding:9px}.touch-ui{display:flex;position:fixed;left:14px;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));width:auto;z-index:20;align-items:end;justify-content:flex-end}.help{display:none}.panel{padding:8px 10px}.message{max-width:42%;font-size:11px}.counter{font-size:15px}.hint{font-size:10px}.top .panel:first-child{max-width:68%}}
 </style>
@@ -171,7 +171,7 @@ function buildHouse(x,z,scale=1,style='cottage'){
  const floor=box(x,base+.1*scale,z,w-.3*scale,.2*scale,d-.3*scale,wood2);
  platforms.push({x,z,shape:'box',halfWidth:(w-.3*scale)/2,halfDepth:(d-.3*scale)/2,top:floorTop,mesh:floor});
  // Ground floor: a single centered doorway, with no glass or decorative panels across the opening.
- const doorWidth=1.9*scale,frontZ=z+d/2,sideWidth=(w-doorWidth)/2;
+ const doorWidth=2.5*scale,frontZ=z+d/2,sideWidth=(w-doorWidth)/2;
  for(const side of [-1,1])addWall(x+side*(doorWidth/2+sideWidth/2),base+h/2,frontZ,sideWidth,h,t,wallMat);
  addWall(x,base+h-.18*scale,frontZ,doorWidth,.36*scale,t,wallMat);
  // Solid rear and side walls close the shell; the entrance remains physically open.
@@ -321,32 +321,34 @@ const joystick=document.querySelector('#joystick'),stick=document.querySelector(
 function updateStick(e){const dx=e.clientX-stickOrigin.x,dy=e.clientY-stickOrigin.y,max=46,len=Math.hypot(dx,dy),scale=len>max?max/len:1;stickInput.x=dx*scale/max;stickInput.y=-dy*scale/max;stick.style.transform='translate3d('+dx*scale+'px,'+dy*scale+'px,0)';}
 function releaseStick(e){if(e&&stickPointer!==null&&e.pointerId!==stickPointer)return;stickPointer=null;stickInput.x=0;stickInput.y=0;joystick.style.display='none';stick.style.transform='translate3d(0,0,0)';}
 let cameraPointer=null;
-renderer.domElement.addEventListener('pointerdown',e=>{
- const inMoveZone=e.pointerType!=='mouse'&&e.clientX<innerWidth*.5&&e.clientY>innerHeight*.5;
+function isJumpControl(target){return !!(target&&target.closest&&target.closest('[data-key]'));}
+window.addEventListener('pointerdown',e=>{
+ if(e.pointerType!=='touch'||isJumpControl(e.target))return;
+ const inMoveZone=e.clientX<innerWidth*.5&&e.clientY>innerHeight*.5;
  if(inMoveZone&&stickPointer===null){
   e.preventDefault();stickPointer=e.pointerId;stickOrigin={x:e.clientX,y:e.clientY};
   joystick.style.left=e.clientX+'px';joystick.style.top=e.clientY+'px';joystick.style.display='block';
   renderer.domElement.setPointerCapture(e.pointerId);updateStick(e);return;
  }
- const inCameraZone=e.pointerType==='mouse'||e.clientX>=innerWidth*.5;
+ const inCameraZone=e.clientX>=innerWidth*.5;
  if(inCameraZone&&cameraPointer===null){
   e.preventDefault();cameraPointer=e.pointerId;drag={x:e.clientX,y:e.clientY,id:e.pointerId};
   renderer.domElement.setPointerCapture(e.pointerId);
  }
-});
-renderer.domElement.addEventListener('pointermove',e=>{
+},{capture:true,passive:false});
+window.addEventListener('pointermove',e=>{
  if(stickPointer===e.pointerId){e.preventDefault();updateStick(e);}
- else if(cameraPointer===e.pointerId&&drag&&drag.id===e.pointerId){
-  yaw-=(e.clientX-drag.x)*.0065;
+ if(cameraPointer===e.pointerId&&drag&&drag.id===e.pointerId){
+  e.preventDefault();yaw-=(e.clientX-drag.x)*.0065;
   pitch=THREE.MathUtils.clamp(pitch+(e.clientY-drag.y)*.0055,-.12,1.12);
   drag={x:e.clientX,y:e.clientY,id:e.pointerId};
  }
-},{passive:false});
+},{capture:true,passive:false});
 function finishPointer(e){
  if(cameraPointer===e.pointerId){cameraPointer=null;drag=null;}
  if(stickPointer===e.pointerId)releaseStick(e);
 }
-addEventListener('pointerup',finishPointer);addEventListener('pointercancel',finishPointer);
+window.addEventListener('pointerup',finishPointer,true);window.addEventListener('pointercancel',finishPointer,true);
 renderer.domElement.addEventListener('wheel',e=>{zoom=THREE.MathUtils.clamp(zoom+e.deltaY*.008,4.8,15);},{passive:true});
 
 const orbPositions=[[-8,-3],[-14,-8],[-20,2],[-7,-14],[5,-9],[12,-21],[23,4],[28,-14],[-30,15],[22,-30]];
