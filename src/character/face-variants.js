@@ -21,6 +21,17 @@ export function generateFaceVariants(landmarks, seed = 1) {
       id: "face-" + (index + 1),
       parameters: Object.freeze({
         ...base,
+        // Move measured landmarks with the candidate; otherwise the four previews
+        // only differ in metadata while their eyes and mouth remain in the same place.
+        featurePoints: Object.freeze(Object.fromEntries(Object.entries(base.featurePoints).map(([key, point]) => {
+          const eye = key.toLowerCase().includes("eye");
+          const mouth = key.toLowerCase().includes("mouth");
+          const brow = key.toLowerCase().includes("brow");
+          const side = point.x < 0 ? -1 : point.x > 0 ? 1 : 0;
+          const x = point.x * (1 + p.width * 1.8) + (eye ? side * p.eyes * .65 : 0);
+          const y = point.y + (brow ? -p.chin * .12 : mouth ? p.smile * .18 : 0);
+          return [key, Object.freeze({ x: clamp(x, -.65, .65), y: clamp(y, 0, 1) })];
+        }))),
         faceWidth: clamp(base.faceWidth + p.width, 0.48, 1.05),
         eyeSpacing: clamp(base.eyeSpacing + p.eyes, 0.22, 0.58),
         noseWidth: clamp(base.noseWidth + p.nose, 0.08, 0.42),
