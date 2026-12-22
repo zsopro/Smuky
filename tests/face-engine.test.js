@@ -67,6 +67,7 @@ test("generates four distinct but bounded candidates", () => {
   assert.equal(new Set(variants.map(v => JSON.stringify(v.parameters))).size, 4);
   assert.equal(new Set(variants.map(v => v.parameters.noseProjection)).size, 4);
   assert.equal(new Set(variants.map(v => v.parameters.smileCurvature)).size, 4);
+  assert.equal(new Set(variants.map(v => JSON.stringify(v.parameters.featurePoints))).size, 4);
 });
 test("rejects incomplete landmarks", () => {
   assert.throws(() => deriveFaceParameters({}), /Invalid face landmarks/);
@@ -144,4 +145,17 @@ test("fused multi-view depth samples measurably alter the 3D face surface",()=>{
  const a=plain.attributes.position.array,b=fused.attributes.position.array;
  assert.ok(b.some((value,index)=>Math.abs(value-a[index])>1e-5));
  assert.ok(b.every(Number.isFinite));
+});
+
+
+test("facial hair styles create separate geometry and retain their profile setting",()=>{
+ const THREE=mockThree(),base=deriveFaceParameters(sample);
+ const clean=createFaceModel(THREE,base);
+ const moustache=createFaceModel(THREE,{...base,facialHairStyle:"moustache"});
+ const full=createFaceModel(THREE,{...base,facialHairStyle:"full"});
+ assert.equal(clean.userData.facialHairStyle,"none");
+ assert.equal(moustache.userData.facialHairStyle,"moustache");
+ assert.equal(full.userData.facialHairStyle,"full");
+ assert.ok(moustache.children.length>clean.children.length);
+ assert.ok(full.children.length>moustache.children.length);
 });
