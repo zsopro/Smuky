@@ -65,7 +65,7 @@ export function createFaceModel(THREE,p,materials={},segments=56){
  const group=new THREE.Group(),skin=material(THREE,materials.skin,0xf1c9a5),hair=material(THREE,materials.hair,0x493326),
  eyeWhite=material(THREE,materials.eyeWhite,0xfffdf7),iris=material(THREE,materials.iris,0x4b7180),
  pupil=material(THREE,materials.pupil,0x20242a),brow=material(THREE,materials.brow,0x493326),
- mouth=material(THREE,materials.mouth,0x8c4c48);
+ mouth=material(THREE,materials.mouth,0x8c4c48),facialHair=material(THREE,materials.facialHair??materials.hair,0x30231f);
  const w=.72*p.faceWidth,h=1.05*p.faceHeight;
  const head=new THREE.Mesh(createFaceGeometry(THREE,p,segments),skin);head.name="face-base";group.add(head);
  const fp=p.featurePoints||{};
@@ -113,7 +113,27 @@ export function createFaceModel(THREE,p,materials={},segments=56){
  addPart(THREE,group,new THREE.TubeGeometry(mouthCurve,32,.014,8,false),mouth,[0,0,0]);
  // A subtle lower lip adds depth without painting any part of the source photo.
  addPart(THREE,group,new THREE.SphereGeometry(1,16,10),skin,[0,mouthY-.045,.53],[mouthW*.34,.018,.018]);
- group.userData.faceParameters={...p};group.userData.faceStyle="smuky-smooth-cartoon";return group;
+ // Facial hair is real, separate 3D geometry and follows measured mouth/chin landmarks.
+ const beardStyle=p.facialHairStyle??"none";
+ const beardColor=materials.facialHair??materials.hair;
+ const moustacheY=mouthY+h*.055;
+ if(["moustache","full","goatee"].includes(beardStyle)){
+  for(const side of [-1,1]){
+   addPart(THREE,group,new THREE.SphereGeometry(1,18,12),facialHair,
+    [side*mouthW*.19,moustacheY,.575],[mouthW*.22,.043,.052],[0,0,-side*.12]);
+  }
+ }
+ if(["beard","full"].includes(beardStyle)){
+  addPart(THREE,group,new THREE.SphereGeometry(1,24,16),facialHair,
+   [0,mouthY-h*.19,.39],[w*.67,h*.22,.19]);
+  addPart(THREE,group,new THREE.SphereGeometry(1,20,14),facialHair,
+   [0,mouthY-h*.32,.42],[w*.43,h*.17,.17]);
+ }
+ if(beardStyle==="goatee"){
+  addPart(THREE,group,new THREE.SphereGeometry(1,20,14),facialHair,
+   [0,mouthY-h*.2,.48],[w*.25,h*.17,.095]);
+ }
+ group.userData.faceParameters={...p};group.userData.faceStyle="smuky-smooth-cartoon";group.userData.facialHairStyle=beardStyle;return group;
 }
 export function createFaceCandidateModels(THREE,variants,materials={},segments=56){
  if(!Array.isArray(variants)||variants.length!==4)throw new Error("Exactly four face variants are required.");
