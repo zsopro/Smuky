@@ -25,3 +25,13 @@ for(const page of ["character-engine-test.html","photo-character-studio.html","m
   }finally{rmSync(dir,{recursive:true,force:true});}
  });
 }
+
+test("photo character studio imports every analysis function used by its controls",()=>{
+ const html=readFileSync(new URL("../photo-character-studio.html",import.meta.url),"utf8");
+ const script=[...html.matchAll(/<script\s+type="module"[^>]*>([\s\S]*?)<\/script>/gi)][0]?.[1]||"";
+ for(const symbol of ["analyzeCapture","suggestFaceLandmarks","createCandidateProfiles","createFaceModel","serializeCharacterProfile"]){
+  assert.match(script,new RegExp("import\\\\s*\\\\{[^}]*\\\\b"+symbol+"\\\\b[^}]*\\\\}"));
+ }
+ assert.match(script,/analyzeCapture\(data\)/);
+ assert.match(script,/suggestFaceLandmarks\(data\)/);
+});
