@@ -76,3 +76,8 @@ A Zöldsziget folyójában és tavában úszás, lassított vízi mozgás, fröc
 - A core Three.js- és AI-független; a Three.js adapter külön réteg.
 - A tesztoldal helyben dolgozza fel a képeket, forgatható előnézetet és GLB exportot biztosít.
 - Regressziós tesztek: `tests/multiview-engine.test.js`.
+
+
+| `src/character/core/asset-quality.js` | Mesh-, triangle-, scale-, bounds- and named-part acceptance gate for imported character assets | Új |
+| `tests/character-asset-quality.test.js` | Asset QA gate bounds, required-part and malformed-asset tesztek | Új |
+| `tests/parazs-model.test.js` | Parázs tömör lángsziluett és haj/kar regressziós tesztek | Új |
