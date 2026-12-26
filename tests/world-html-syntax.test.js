@@ -98,3 +98,11 @@ test("camera and joystick touches are captured globally regardless of HUD hit ta
  assert.ok(html.includes(".right-controls{display:flex;align-items:end;gap:7px;pointer-events:none}.right-controls .jump{pointer-events:auto}"),"camera hint text no longer intercepts camera touches");
  assert.ok(html.includes("const doorWidth=2.5*scale"),"the house entrance is widened for comfortable entry");
 });
+
+
+test("upper floor platform does not block the ground-floor interior",()=>{
+ const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
+ assert.ok(html.includes("y+2.35<p.top-.16"),"a character fully below the upper floor can pass underneath it");
+ assert.ok(html.includes("y>=p.top-.16"),"a character already on or above the platform is not blocked by its underside");
+ assert.ok(html.includes("findLandingHeight(x,z,previous,next,vy,platforms,ground)"),"vertical landing detection remains responsible for stepping onto the upper floor");
+});
