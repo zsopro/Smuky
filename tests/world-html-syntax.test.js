@@ -61,3 +61,17 @@ test("Green Isle water supports swimming, splashes and gesture-gated sound",()=>
  const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
  for(const feature of ["function waterInfo(x,z)","function emitWaterSplash","function updateWaterSplashes","function enableWaterAudio","function playWaterSound","speed=(keys.has('shift')?8.3:5.1)*(swimming?.62:1)","if(swimming){const swimBase=water.surface-1.05","wasSwimming=false","updateWaterSplashes(dt)"])assert.ok(html.includes(feature),`water feature missing: ${feature}`);
 });
+
+
+test("upper platform underside does not block a character fully beneath it",()=>{
+ const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
+ assert.ok(html.includes("y+2.35<p.top-.16"));
+});
+test("camera and joystick use independent global touch pointers",()=>{
+ const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
+ assert.ok(html.includes("let cameraPointer=null"));
+ assert.ok(html.includes("window.addEventListener('pointerdown',e=>"));
+ assert.ok(html.includes("window.addEventListener('pointermove',e=>"));
+ assert.ok(html.includes("if(cameraPointer===e.pointerId&&drag&&drag.id===e.pointerId)"));
+ assert.ok(!html.includes("if(stickPointer!==null)return"));
+});
