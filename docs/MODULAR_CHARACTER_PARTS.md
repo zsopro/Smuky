@@ -145,3 +145,22 @@ The reusable face builder now returns two independent eyelid pairs through `face
 ## Main composer face integration
 
 The project-neutral `createCharacterBase()` now uses `createFaceGeometry()` as the actual named `face-base` mesh instead of a generic ellipsoid head shell. The geometry is built from the same serializable `profile.faceParameters` passed to the facial feature builder, with stable defaults for width, height, and chin length. The resulting mesh is exposed as `parts.faceBase` and `parts.face.base` for inspection and downstream tooling. The existing face parts, controller, and profile contract remain available.
+
+
+## Character asset acceptance gate and master-model workflow
+
+The project exports `inspectCharacterAsset(root, options)` from the stable character core API. It combines the geometry preflight with asset-level checks for mesh/triangle budgets, world-space bounds, scale and required named parts. The report includes bounds, mesh/vertex/triangle counts, part names, warnings and actionable errors. This is a technical integrity gate only: it cannot determine whether a character is cute, on-style, proportionally pleasing or visually faithful to a reference.
+
+Recommended master-model workflow:
+1. Import a hand-authored or externally-created GLB using `importCharacterGLB`.
+2. Run `inspectCharacterAsset` and fix missing geometry, bad scale, malformed indices and missing required named parts.
+3. Preserve the accepted master GLB as the immutable visual baseline.
+4. Derive new characters by editing a copy of the master, retaining its topology/material quality and stable named-part contract wherever possible.
+5. Compare front, side, rear and three-quarter views in the browser; human visual approval is mandatory before a derivative becomes a production cast member.
+6. Keep the original editable source project (for example Blender) alongside the GLB. A GLB alone is not a guaranteed sculpting source.
+
+Parázs lower-body revision:
+- The previous lower-body implementation used a curved tube plus multiple return curls; this repeatedly produced a ring/serpent silhouette in the viewer.
+- The replacement uses one beveled, extruded, asymmetric solid flame silhouette as the lower body, with a single restrained surface streak and vertex-level wave animation.
+- Hair locks are broader and swept back, and the forearms cross the chest rather than looping under the chin.
+- These source-level regression tests protect the intended structure. They do not replace browser/WebGL visual acceptance.
