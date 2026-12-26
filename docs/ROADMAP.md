@@ -171,3 +171,9 @@ A fenti nyitott tételek miatt az öt terület fejlesztése még nem tekinthető
 - [ ] Valós Android/iOS kameraképekkel a többnézetes koordináta-illesztés és a mélység skálázásának vizuális kalibrálása.
 - [ ] Különböző fényviszonyok, frizurák, szakállak, szemüvegek és bőrtónusok elfogadási tesztje.
 - [ ] A négy karakterváltozat művészeti minőségének mobilon és asztali böngészőben történő vizuális jóváhagyása.
+
+
+## 2026-12-26 – Fotóalapú stúdió integrációs javítása
+- [x] A fotóalapú stúdióból hiányzó `analyzeCapture` és `suggestFaceLandmarks` modulimportok pótlása; a javaslat- és képminőség-gomb korábban futásidőben ReferenceError hibával leállhatott.
+- [x] Regressziós ellenőrzés a stúdió által használt elemzőfüggvények importjára.
+- [ ] Valós böngészős, képfeltöltéstől a négy forgatható jelöltig tartó end-to-end teszt.
