@@ -10,6 +10,8 @@
 <script type="module">
 import * as THREE from 'three';
 import {analyzePhotoForCharacter,createCandidateProfiles} from './src/image/photo-character-pipeline.js';
+import {analyzeCapture} from './src/image/quality-analysis.js';
+import {suggestFaceLandmarks} from './src/image/landmark-suggestions.js';
 import {createFaceModel} from './src/character/face-mesh.js';
 import {serializeCharacterProfile} from './src/character/core/profile-store.js';
 const $=id=>document.getElementById(id),canvas=$('photo'),ctx=canvas.getContext('2d',{willReadFrequently:true});
