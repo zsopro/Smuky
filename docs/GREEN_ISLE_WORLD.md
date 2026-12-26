@@ -147,3 +147,9 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - A kamera és a joystick mozgása globális pointermove eseményből, külön pointerId alapján történik; egyik vezérlő felengedése nem állítja le a másikat.
 - Az ugrásgomb továbbra is kizárólag az ugrásvezérléshez tartozik, a kamera-segédszöveg viszont nem foglal érintési területet.
 - A fogadóház bejárati nyílása 2,5 egység szélesre nőtt a könnyebb belépés érdekében.
+
+
+## Földszinti bejárhatóság – ütközési korrekció
+- Javítva a felső födém ütközésvizsgálata: a földszinten tartózkodó karaktert a felső padló nem blokkolja, ha a karakter teljes magassága a födém alatt marad.
+- A platform továbbra is akadályozza a karaktert, ha a testmagasság ténylegesen metszi a födém síkját; a feljutást a függőleges landing/leesésvizsgálat kezeli.
+- Ez célzottan a földszinti házba belépést akadályozó korábbi platformütközést javítja.
