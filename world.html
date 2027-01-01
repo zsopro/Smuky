@@ -15,7 +15,7 @@
 </head>
 <body><div id="game"></div><div id="loading">A Zöldsziget ébredezik…</div>
 <div id="hud">
- <div class="top"><div class="panel"><div class="brand">SMUKY <span>/ ZÖLDSZIGET</span></div><div class="hint">Felfedezés · titkos ösvények · fénygömbök</div></div><div class="panel"><div class="counter" id="score">✦ 0 / 10</div><div class="hint">Fénygömbök</div></div></div>
+ <div class="top"><div class="panel"><div class="brand">SMUKY <span>/ ZÖLDSZIGET</span></div><a href="./admin.html" style="pointer-events:auto;color:#fff;text-decoration:none;background:#102333dc;border:1px solid #ffffff38;border-radius:12px;padding:8px 11px;font-weight:800">ADMIN</a><div class="hint">Felfedezés · titkos ösvények · fénygömbök</div></div><div class="panel"><div class="counter" id="score">✦ 0 / 10</div><div class="hint">Fénygömbök</div></div></div>
  <div class="bottom"><div class="panel message" id="message">Indulj el a kezdőrét ösvényén! A magasabb helyekre ugrással juthatsz fel.</div>
  <div class="touch-ui"><div class="right-controls"><div class="look-hint">Jobb oldal: kamera</div><button class="jump" data-key="space">UGRÁS</button></div></div><div id="joystick" aria-hidden="true"><div id="stick"></div></div>
  <div class="help">WASD / nyilak: mozgás · SPACE: ugrás<br>Egérhúzás / jobb oldali húzás: kamera · Görgő: zoom</div></div>
@@ -23,12 +23,12 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
 import {terrainHeight,findLandingHeight} from './src/world/world-physics.js';
-import {createSmokeBody} from './src/character/smoke-body.js';
-import {createFaceModel} from './src/character/face-mesh.js';
+import {createSmuki,SMUKI_CAST} from './src/character/smuki-cast.js';
 
 const mount=document.querySelector('#game'),message=document.querySelector('#message'),scoreEl=document.querySelector('#score');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd5dc);scene.fog=new THREE.Fog(0x9bd5dc,48,125);
-const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,220);
+const scene=new THREE.Scene();
+const worldSettings=(()=>{try{return JSON.parse(localStorage.getItem('smuky-world-admin')||'{}')}catch{return {}}})();scene.background=new THREE.Color(0x9bd5dc);scene.fog=new THREE.Fog(0x9bd5dc,62,165);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,280);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;mount.append(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe8fbff,0x59724f,2.0));const sun=new THREE.DirectionalLight(0xfff0d4,2.5);sun.position.set(-25,38,19);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;scene.add(sun);
 function texture(kind,base,detail){
@@ -40,15 +40,15 @@ function texture(kind,base,detail){
  ctx.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;
 }
 const makeMat=(color,kind,detail,rough=.9)=>new THREE.MeshStandardMaterial({color,map:texture(kind,color,detail),roughness:rough});
-const grass=makeMat('#78b96d','grass','#d2d88c'),pathMat=makeMat('#c5a16d','sand','#ead09a'),cobbleMat=makeMat('#777d7a','cobble','#c4c0ad'),wood=makeMat('#916044','bark','#d3a16d'),wood2=makeMat('#b77a4c','bark','#e5bc7b'),leaf=makeMat('#388b65','leaf','#91c878'),leaf2=makeMat('#68ae69','leaf','#c3df83'),stone=makeMat('#82999a','stone','#dce1ce'),cream=makeMat('#ffe6b5','plaster','#fff5dc'),roof=makeMat('#bd694c','roof','#e8a27a'),water=new THREE.MeshStandardMaterial({color:0x45b9c9,roughness:.22,metalness:.06});
+const grass=makeMat('#78b96d','grass','#d2d88c'),pathMat=makeMat('#c5a16d','sand','#ead09a'),cobbleMat=makeMat('#777d7a','cobble','#c4c0ad'),wood=makeMat('#916044','bark','#d3a16d'),wood2=makeMat('#b77a4c','bark','#e5bc7b'),leaf=makeMat('#388b65','leaf','#91c878'),leaf2=makeMat('#68ae69','leaf','#c3df83'),stone=makeMat('#82999a','stone','#dce1ce'),cream=makeMat('#ffe6b5','plaster','#fff5dc'),roof=makeMat('#bd694c','roof','#e8a27a'),water=new THREE.MeshStandardMaterial({color:0x45b9c9,roughness:.22,metalness:.06,transparent:true,opacity:.68,depthWrite:false,side:THREE.DoubleSide});
 // Opaque, double-sided architectural surfaces prevent see-through exterior faces when viewed from unusual angles.
 [cream,roof,wood,wood2].forEach(material=>{material.side=THREE.DoubleSide;material.transparent=false;material.opacity=1;});
 function add(mesh,x,y,z){mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh;}
 function sphere(x,y,z,r,m,detail=1){return add(new THREE.Mesh(new THREE.IcosahedronGeometry(r,detail),m),x,y,z);}
 function cylinder(x,y,z,rt,rb,h,m,seg=12){return add(new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m),x,y,z);}
 function box(x,y,z,sx,sy,sz,m){return add(new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m),x,y,z);}
-function groundAt(x,z){const r=Math.hypot(x,z);if(r>48)return -30;const edge=THREE.MathUtils.clamp((45-r)/3,0,1);return terrainHeight(x,z)*edge-2.8*(1-edge);}
-const terrainGeo=new THREE.PlaneGeometry(96,96,150,150);terrainGeo.rotateX(-Math.PI/2);const vertices=terrainGeo.attributes.position;
+function groundAt(x,z){const r=Math.hypot(x,z);if(r>66)return -30;const edge=THREE.MathUtils.clamp((62-r)/4,0,1);return terrainHeight(x*.82,z*.82)*edge-3.2*(1-edge);}
+const terrainGeo=new THREE.PlaneGeometry(132,132,180,180);terrainGeo.rotateX(-Math.PI/2);const vertices=terrainGeo.attributes.position;
 for(let i=0;i<vertices.count;i++){const x=vertices.getX(i),z=vertices.getZ(i),r=Math.hypot(x,z);const edge=THREE.MathUtils.clamp((45-r)/5,0,1);vertices.setY(i,groundAt(x,z));}
 terrainGeo.computeVertexNormals();const island=new THREE.Mesh(terrainGeo,grass);island.receiveShadow=true;scene.add(island);
 const sea=new THREE.Mesh(new THREE.CircleGeometry(100,96),new THREE.MeshStandardMaterial({color:0x48b8cb,roughness:.3}));sea.rotation.x=-Math.PI/2;sea.position.y=-3.2;scene.add(sea);
@@ -140,6 +140,14 @@ for(let i=0;i<38;i++){
  const a=i*2.399963,r=24+(i%5)*3,x=Math.cos(a)*r,z=Math.sin(a)*r;
  if(Math.hypot(x,z)<43 && Math.abs(z-(.28*x-5))>4)tree(x,z,.72+(i%4)*.16);
 }
+
+
+ // Expanded exploration ring: pine grove, ridge trail, fern clearings and a small waterfall pool.
+ for(let i=0;i<34;i++){const a=i*2.399963,r=43+(i%4)*3.1,x=Math.cos(a)*r,z=Math.sin(a)*r;if(r<61&&Math.hypot(x,z)<62)tree(x,z,.85+(i%3)*.22);}
+ for(let i=0;i<9;i++){const x=43+i*1.45,z=18+Math.sin(i*.65)*2.5,y=groundAt(x,z);const rock=sphere(x,y+.55,z,.9,stone,1);rock.scale.set(1.25,.72,.95);rockColliders.push({x,z,r:1.05});}
+ const fallsX=31,fallsZ=-33,fallsY=groundAt(fallsX,fallsZ)+1.4;
+ const falls=new THREE.Mesh(new THREE.PlaneGeometry(3.2,3.8,12,16),new THREE.MeshStandardMaterial({color:0x74d9e8,transparent:true,opacity:.72,side:THREE.DoubleSide,roughness:.2}));falls.position.set(fallsX,fallsY,fallsZ);scene.add(falls);
+ const fallsPool=new THREE.Mesh(new THREE.CircleGeometry(2.4,32),water);fallsPool.rotation.x=-Math.PI/2;fallsPool.position.set(fallsX,groundAt(fallsX,fallsZ)+.08,fallsZ+1.6);fallsPool.scale.set(1.25,1,.8);scene.add(fallsPool);
 
 for(let i=0;i<60;i++){const x=Math.sin(i*12.7)*36,z=Math.cos(i*8.3)*36;if(Math.hypot(x,z)>40)continue;const y=groundAt(x,z);const b=sphere(x,y+.32,z,.43,i%3?leaf2:leaf,1);b.scale.set(1,.6,1);}
 const flowerMats=[makeMat('#ffd66e','petal','#fff1ad'),makeMat('#f5a1aa','petal','#ffe1e2'),makeMat('#b8a5ee','petal','#eee4ff')];
@@ -251,12 +259,23 @@ const riverMesh=new THREE.Mesh(riverGeo,riverMat);riverMesh.receiveShadow=true;s
 
 function waterInfo(x,z){
  const dx=x+17,dz=z+9,pondValue=(dx*dx)/(7.8*7.8)+(dz*dz)/(5.2*5.2);
- let nearest=Infinity,riverY=-Infinity;
- for(let i=0;i<=80;i++){const p=riverCurve.getPointAt(i/80),d=Math.hypot(x-p.x,z-p.z);if(d<nearest){nearest=d;riverY=groundAt(p.x,p.z)-.48;}}
- if(pondValue<1)return {kind:'pond',surface:groundAt(-17,-9)+.035,distance:Math.sqrt(pondValue)};
- if(nearest<riverWidth)return {kind:'river',surface:riverY,distance:nearest};
+ let nearest=Infinity,riverY=-Infinity,riverPoint=null,riverTangent=null;
+ for(let i=0;i<=100;i++){const u=i/100,p=riverCurve.getPointAt(u),d=Math.hypot(x-p.x,z-p.z);if(d<nearest){nearest=d;riverY=groundAt(p.x,p.z)-.48;riverPoint=p;riverTangent=riverCurve.getTangentAt(u);}}
+ if(pondValue<1){const edge=Math.sqrt(pondValue),depth=THREE.MathUtils.clamp((1-edge)*1.45,0,1);return {kind:'pond',surface:groundAt(-17,-9)+.035,distance:edge,depth,flowX:0,flowZ:0};}
+ if(nearest<riverWidth){const depth=THREE.MathUtils.clamp((riverWidth-nearest)/riverWidth*1.35,0,1),len=Math.hypot(riverTangent.x,riverTangent.z)||1;return {kind:'river',surface:riverY,distance:nearest,depth,flowX:riverTangent.x/len,flowZ:riverTangent.z/len};}
  return null;
 }
+
+const hideoutCandidates=[{id:'forest-hollow',x:-39,z:25,label:'Erdőszéli üreg'},{id:'river-cove',x:8,z:-31,label:'Folyóparti rejtek'},{id:'hill-shelter',x:39,z:-7,label:'Domboldali búvóhely'},{id:'old-oak',x:-26,z:-35,label:'Öreg tölgy alja'}];
+for(const spot of hideoutCandidates)buildHideout(spot.x,spot.z,.72);
+const hideoutMarkers=[];let activeHideout=null,isHidden=false;const hideoutConfig=()=>{try{return JSON.parse(localStorage.getItem('smuky-world-admin')||'{}').hideouts||{}}catch{return {}}};
+for(const spot of hideoutCandidates){
+ const marker=new THREE.Group(),stem=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.72,8),new THREE.MeshBasicMaterial({color:0xe32932})),tip=new THREE.Mesh(new THREE.ConeGeometry(.24,.42,8),new THREE.MeshBasicMaterial({color:0xff2635}));
+ stem.position.y=.36;tip.rotation.z=Math.PI;tip.position.y=-.22;marker.add(stem,tip);marker.position.set(spot.x,groundAt(spot.x,spot.z)+2.2,spot.z);marker.userData={...spot};scene.add(marker);hideoutMarkers.push(marker);
+}
+function applyWorldAdminSettings(){const cfg=(()=>{try{return JSON.parse(localStorage.getItem('smuky-world-admin')||'{}')}catch{return {}}})();const visible=cfg.showHideoutMarkers!==false,settings=cfg.hideouts||{};hideoutMarkers.forEach(m=>{const h=settings[m.userData.id]||{},x=h.x??m.userData.x,z=h.z??m.userData.z;m.visible=visible&&h.enabled!==false;m.position.set(x,groundAt(x,z)+2.2,z);});if(cfg.characterId&&SMUKI_CAST.some(c=>c.id===cfg.characterId)&&cfg.characterId!==activeSmukiId){message.textContent='A karakterbeállítás módosult. Frissítsd a pályát az új mintakarakter betöltéséhez.';}}
+applyWorldAdminSettings();addEventListener('storage',e=>{if(e.key==='smuky-world-admin')applyWorldAdminSettings();});
+
 const splashParticles=[],splashGeo=new THREE.SphereGeometry(.055,6,5);
 function emitWaterSplash(x,y,z,power=1){
  for(let i=0;i<7;i++){const material=new THREE.MeshBasicMaterial({color:0xc9f8ff,transparent:true,opacity:.8}),mesh=new THREE.Mesh(splashGeo,material);mesh.position.set(x,y,z);scene.add(mesh);const a=Math.random()*Math.PI*2,speed=(.7+Math.random()*1.5)*power;splashParticles.push({mesh,material,vx:Math.cos(a)*speed,vz:Math.sin(a)*speed,vy:(1.3+Math.random()*2.2)*power,life:.45+Math.random()*.25,max:.7});}
@@ -429,7 +448,7 @@ wildlife.forEach(a=>{
 birds.forEach(b=>{const t=time*.22+b.phase;b.g.position.set(b.origin.x+Math.sin(t)*2.1,b.origin.y+Math.sin(time*.9+b.phase)*1.2,b.origin.z+Math.cos(t)*2.1);b.left.rotation.z=Math.sin(time*10+b.phase)*.65;b.right.rotation.z=-Math.sin(time*10+b.phase)*.65;b.g.rotation.y=Math.atan2(Math.cos(t),-Math.sin(t));});
 butterflies.forEach(b=>{const t=time*.65+b.phase,x=b.origin.x+Math.sin(t)*1.15,z=b.origin.z+Math.cos(t*.8)*.9;b.g.position.set(x,groundAt(x,z)+1.1+Math.sin(time*2+b.phase)*.28,z);b.a.rotation.y=Math.sin(time*13+b.phase)*.5;b.b.rotation.y=-Math.sin(time*13+b.phase)*.5;});
 foliageMotion.forEach(f=>{f.mesh.rotation.z=f.baseZ+Math.sin(time*.72+f.phase)*.035;f.mesh.rotation.x=f.baseX+Math.cos(time*.61+f.phase)*.025;});
-orbs.forEach(({mesh,light},i)=>{mesh.rotation.y+=dt*1.6;mesh.position.y+=Math.sin(time*2+i)*.0018;light.intensity=.55+Math.sin(time*3+i)*.16;if(!collected.has(i)&&avatar.position.distanceTo(mesh.position)<1.35){collected.add(i);scene.remove(mesh);scene.remove(light);score++;scoreEl.textContent='✦ '+score+' / '+orbs.length;message.textContent=score===orbs.length?'Megtaláltad mind a tíz fénygömböt! A Zöldsziget minden titkát felfedezted.':'Szép találat! Még '+(orbs.length-score)+' fénygömb vár rád.';}});renderer.render(scene,camera);}
+orbs.forEach(({mesh,light},i)=>{mesh.rotation.y+=dt*1.6;mesh.position.y+=Math.sin(time*2+i)*.0018;light.intensity=.55+Math.sin(time*3+i)*.16;if(!collected.has(i)&&Math.hypot(mesh.position.x-avatar.position.x,mesh.position.y-(avatar.position.y+1.22),mesh.position.z-avatar.position.z)<1.62){collected.add(i);scene.remove(mesh);scene.remove(light);score++;scoreEl.textContent='✦ '+score+' / '+orbs.length;message.textContent=score===orbs.length?'Megtaláltad mind a tíz fénygömböt! A Zöldsziget minden titkát felfedezted.':'Szép találat! Még '+(orbs.length-score)+' fénygömb vár rád.';}});renderer.render(scene,camera);}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 document.querySelector('#loading').style.display='none';animate();
 </script></body></html>
