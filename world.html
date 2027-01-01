@@ -325,17 +325,14 @@ const caveMouth=new THREE.Mesh(new THREE.CircleGeometry(.78,24),new THREE.MeshSt
 const caveGlow=new THREE.PointLight(0x78edcf,2.2,9);caveGlow.position.set(caveX,caveY+1.6,caveZ+3.1);scene.add(caveGlow);
 // A natural lookout ridge and a small wooden bridge.
 for(let i=0;i<5;i++){const x=18+i*1.35,z=-29+Math.sin(i*.7)*.4;platform(x,z,'box',{halfWidth:.72,halfDepth:.62},.5+i*.16,wood2);}
-const avatar=new THREE.Group();avatar.scale.setScalar(.9);scene.add(avatar);
-const skin=new THREE.MeshStandardMaterial({color:0xf0c7a6,roughness:.82}),shirt=new THREE.MeshStandardMaterial({color:0x35a9a0,roughness:.8}),smoke=new THREE.MeshStandardMaterial({color:0x78e0d4,transparent:true,opacity:.8,roughness:.9});
-const faceParams={faceWidth:.82,faceHeight:.72,eyeSpacing:.38,eyeLevel:.37,noseWidth:.2,noseLength:.13,mouthWidth:.36,mouthLevel:.72,chinLength:.28,browLevel:.27,headDepth:1,chinProjection3D:.3,foreheadProjection3D:.68,jawDepth3D:.43,noseProjection3D:.42};
-const face=createFaceModel(THREE,faceParams,{skin,hair:new THREE.MeshStandardMaterial({color:0x50372b}),eyeWhite:new THREE.MeshStandardMaterial({color:0xfffdf7}),iris:new THREE.MeshStandardMaterial({color:0x4b7180}),pupil:new THREE.MeshStandardMaterial({color:0x20242a}),brow:new THREE.MeshStandardMaterial({color:0x50372b}),mouth:new THREE.MeshStandardMaterial({color:0x9c5a57})});
-face.position.set(0,1.58,0);face.scale.set(1.02,1.02,1.02);avatar.add(face);
-const spirit=createSmokeBody(THREE,{skin,shirt,smoke},{shirtColor:0x35a9a0,smokeColor:0x78e0d4});spirit.position.y=2.03;avatar.add(spirit);
+const avatar=new THREE.Group();scene.add(avatar);
+const activeSmukiId=SMUKI_CAST.some(c=>c.id===worldSettings.characterId)?worldSettings.characterId:'bubi';
+const spirit=createSmuki(THREE,activeSmukiId),characterRig=new THREE.Group();characterRig.position.y=2.03;characterRig.add(spirit);avatar.add(characterRig);avatar.scale.setScalar(.56);spirit.name='smuky-character-root';
 avatar.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
 const spawn={x:0,z:17};avatar.position.set(spawn.x,groundAt(spawn.x,spawn.z),spawn.z);
 const keys=new Set();addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)||e.code==='Space')e.preventDefault();keys.add(k);if(e.code==='Space')keys.add('space');});addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());if(e.code==='Space')keys.delete('space');});
 document.querySelectorAll('[data-key]').forEach(btn=>{const k=btn.dataset.key;btn.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k);btn.setPointerCapture(e.pointerId);});const up=()=>keys.delete(k);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',up);});
-let yaw=0,pitch=.48,zoom=8,drag=null,vy=0,onGround=true,score=0,fallLock=0,moveVX=0,moveVZ=0,dustClock=0,wasSwimming=false,waterSplashClock=0;const collected=new Set(),clock=new THREE.Clock(),stickInput={x:0,y:0};
+let yaw=0,pitch=.48,zoom=8,drag=null,vy=0,onGround=true,score=0,fallLock=0,moveVX=0,moveVZ=0,dustClock=0,wasSwimming=false,waterSplashClock=0,swimKick=0,swimming=false;const collected=new Set(),clock=new THREE.Clock(),stickInput={x:0,y:0};
 const joystick=document.querySelector('#joystick'),stick=document.querySelector('#stick');let stickPointer=null,stickOrigin={x:0,y:0};
 function updateStick(e){const dx=e.clientX-stickOrigin.x,dy=e.clientY-stickOrigin.y,max=46,len=Math.hypot(dx,dy),scale=len>max?max/len:1;stickInput.x=dx*scale/max;stickInput.y=-dy*scale/max;stick.style.transform='translate3d('+dx*scale+'px,'+dy*scale+'px,0)';}
 function releaseStick(e){if(e&&stickPointer!==null&&e.pointerId!==stickPointer)return;stickPointer=null;stickInput.x=0;stickInput.y=0;joystick.style.display='none';stick.style.transform='translate3d(0,0,0)';}
@@ -394,34 +391,32 @@ function blocked(x,z,y=avatar.position.y){
 function stairTopAt(x,z,baseY){let best=null;for(const p of platforms){if(!p.stair)continue;if(Math.abs(x-p.x)>p.halfWidth+.08||Math.abs(z-p.z)>p.halfDepth+.08)continue;if(p.top<=baseY+.48&&(best===null||p.top>best))best=p.top;}return best;}
 function respawn(){avatar.position.set(spawn.x,groundAt(spawn.x,spawn.z),spawn.z);vy=0;onGround=true;yaw=0;fallLock=1.2;message.textContent='Visszataláltál a kezdőrétre. Próbáld meg másik ösvényen!';}
 function move(dt){
- const water=waterInfo(avatar.position.x,avatar.position.z),swimming=!!water;
- const keyForward=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown')),keySide=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),forward=THREE.MathUtils.clamp(keyForward-stickInput.y,-1,1),side=THREE.MathUtils.clamp(keySide+stickInput.x,-1,1),len=Math.hypot(forward,side)||1,speed=(keys.has('shift')?8.3:5.1)*(swimming?.62:1);
+ if(keys.has('e')){keys.delete('e');if(isHidden){isHidden=false;avatar.visible=true;activeHideout=null;message.textContent='Előbújtál a búvóhelyről.';}else{const nearest=hideoutCandidates.map(h=>({...h,d:Math.hypot(avatar.position.x-h.x,avatar.position.z-h.z)})).filter(h=>(hideoutConfig()[h.id]?.enabled!==false)).sort((a,b)=>a.d-b.d)[0];if(nearest&&nearest.d<4.2){isHidden=true;activeHideout=nearest;avatar.visible=false;message.textContent='Elrejtőztél: '+nearest.label+'. Nyomd meg az E gombot az előbújáshoz.';}}}
+ if(isHidden){moveVX=0;moveVZ=0;return;}
+ const movementWater=waterInfo(avatar.position.x,avatar.position.z),movementSwimming=!!movementWater&&movementWater.depth>.28,movementWading=!!movementWater&&!movementSwimming;
+ const keyForward=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup')),keySide=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),forward=THREE.MathUtils.clamp(keyForward-stickInput.y,-1,1),side=THREE.MathUtils.clamp(keySide+stickInput.x,-1,1),len=Math.hypot(forward,side)||1,speed=(keys.has('shift')?8.3:5.1)*(movementSwimming?.62:movementWading?.78:1);
  const targetX=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed/len,targetZ=(Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed/len,blend=1-Math.exp(-dt*10);
- moveVX+=(targetX-moveVX)*blend;moveVZ+=(targetZ-moveVZ)*blend;
+ moveVX+=(targetX-moveVX)*blend;moveVZ+=(targetZ-moveVZ)*blend;if(movementSwimming&&movementWater.kind==='river'){moveVX+=movementWater.flowX*.62*dt;moveVZ+=movementWater.flowZ*.62*dt;}
  const dx=moveVX*dt,dz=moveVZ*dt,travel=Math.max(Math.abs(dx),Math.abs(dz)),steps=Math.max(1,Math.ceil(travel/.2)),stepX=dx/steps,stepZ=dz/steps;
  for(let i=0;i<steps;i++){const tryX=avatar.position.x+stepX;if(!blocked(tryX,avatar.position.z,avatar.position.y))avatar.position.x=tryX;else moveVX=0;const tryZ=avatar.position.z+stepZ;if(!blocked(avatar.position.x,tryZ,avatar.position.y))avatar.position.z=tryZ;else moveVZ=0;}
- const x=avatar.position.x,z=avatar.position.z,ground=groundAt(x,z),actualSpeed=Math.hypot(moveVX,moveVZ),running=!swimming&&keys.has('shift')&&actualSpeed>6.2;const stairTop=stairTopAt(x,z,avatar.position.y);if(!swimming&&stairTop!==null&&stairTop>avatar.position.y-.05){avatar.position.y=stairTop;vy=0;onGround=true;}
- if((keys.has('space')||keys.has(' '))&&onGround){vy=8.5;onGround=false;}
+ const x=avatar.position.x,z=avatar.position.z,ground=groundAt(x,z),water=waterInfo(x,z),inWater=!!water;swimming=inWater&&water.depth>.28;const wading=inWater&&!swimming,actualSpeed=Math.hypot(moveVX,moveVZ),running=!swimming&&keys.has('shift')&&actualSpeed>6.2;const stairTop=stairTopAt(x,z,avatar.position.y);if(!swimming&&stairTop!==null&&stairTop>avatar.position.y-.05){avatar.position.y=stairTop;vy=0;onGround=true;}
+ if(!swimming&&avatar.position.y<ground){avatar.position.y=ground;vy=0;onGround=true;}
+ if((keys.has('space')||keys.has(' '))&&swimming&&swimKick<=0){swimKick=.55;emitWaterSplash(x,water.surface,z,1.05);playWaterSound(.8);}else if((keys.has('space')||keys.has(' '))&&onGround){vy=8.5;onGround=false;}swimKick=Math.max(0,swimKick-dt);
  const previous=avatar.position.y;
- if(swimming){const swimBase=water.surface-1.05;avatar.position.y+=(swimBase-avatar.position.y)*(1-Math.exp(-dt*5));vy=0;onGround=false;}else{vy-=19*dt;const next=previous+vy*dt;const landing=findLandingHeight(x,z,previous,next,vy,platforms,ground);if(landing!==null){avatar.position.y=landing;vy=0;onGround=true;}else{avatar.position.y=next;onGround=false;}}
- if(swimming&&!wasSwimming){emitWaterSplash(x,water.surface,z,1.35);playWaterSound(1);waterSplashClock=.35;}if(swimming&&actualSpeed>.55){waterSplashClock-=dt;if(waterSplashClock<=0){emitWaterSplash(x,water.surface,z,.48);playWaterSound(.35);waterSplashClock=.48;}}else if(!swimming)waterSplashClock=0;wasSwimming=swimming;
- if(actualSpeed>.25){
-  const targetAngle=Math.atan2(moveVX,moveVZ),delta=((targetAngle-avatar.rotation.y+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
-  avatar.rotation.y+=delta*(1-Math.exp(-dt*12));
- }
- spirit.rotation.z+=(Math.max(-.12,Math.min(.12,-side*.045))-spirit.rotation.z)*(1-Math.exp(-dt*8));
- spirit.userData.setMotionState?.({speed:Math.min(1,actualSpeed/8.3),running,airborne:!onGround&&!swimming,swimming});
- spirit.position.y=(swimming?1.35:2.03)+Math.sin(clock.elapsedTime*(running?15:actualSpeed>0.25?10:2.2))*(running?.065:actualSpeed>.25?.035:.018);
- face.position.y=(swimming?1.35:1.58)+Math.sin(clock.elapsedTime*(running?15:actualSpeed>0.25?10:2.2))*(running?.025:.012);
+ if(swimming){const swimBase=water.surface-.48-water.depth*.52+swimKick*1.05;avatar.position.y+=(swimBase-avatar.position.y)*(1-Math.exp(-dt*4.5));vy=0;onGround=false;}else{vy-=19*dt;const next=previous+vy*dt;const landing=findLandingHeight(x,z,previous,next,vy,platforms,ground);if(landing!==null){avatar.position.y=landing;vy=0;onGround=true;}else{avatar.position.y=next;onGround=false;}}
+ if(inWater&&!wasSwimming){emitWaterSplash(x,water.surface,z,1.35);playWaterSound(1);waterSplashClock=.35;}if(inWater&&actualSpeed>.55){waterSplashClock-=dt;if(waterSplashClock<=0){emitWaterSplash(x,water.surface,z,.48);playWaterSound(.35);waterSplashClock=.48;}}else if(!swimming)waterSplashClock=0;wasSwimming=swimming;
+ if(actualSpeed>.25){const targetAngle=Math.atan2(moveVX,moveVZ),delta=((targetAngle-avatar.rotation.y+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;avatar.rotation.y+=delta*(1-Math.exp(-dt*12));}
+ characterRig.rotation.z+=(Math.max(-.12,Math.min(.12,-side*.045+(swimming?-.035:0)))-characterRig.rotation.z)*(1-Math.exp(-dt*6));
  if(running&&onGround&&pathKindAt(x,z)==='sand'){dustClock-=dt;if(dustClock<=0){emitDust();dustClock=.065;}}else dustClock=0;
- if(avatar.position.y< -8&&fallLock<=0)respawn();
+ if(avatar.position.y< -8||Math.hypot(avatar.position.x,avatar.position.z)>65){if(fallLock<=0)respawn();}
  fallLock=Math.max(0,fallLock-dt);
 }
-function updateCamera(){const target=avatar.position.clone().add(new THREE.Vector3(0,1.35,0));const horizontal=Math.cos(pitch)*zoom,offset=new THREE.Vector3(Math.sin(yaw)*horizontal,Math.sin(pitch)*zoom,Math.cos(yaw)*horizontal);camera.position.lerp(target.clone().add(offset),.13);camera.lookAt(target);}
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);move(dt);updateCamera();const time=clock.elapsedTime;updateDust(dt);updateWaterSplashes(dt);spirit.userData.update(time);const rp=riverGeo.attributes.position;for(let i=0;i<rp.count;i++){rp.setY(i,riverBase[i*3+1]+Math.sin(time*1.7+riverBase[i*3]*.23+riverBase[i*3+2]*.17)*.055);}rp.needsUpdate=true;riverGeo.computeVertexNormals();
+const cameraLookTarget=new THREE.Vector3();let cameraTargetReady=false;
+function updateCamera(){const ground=groundAt(avatar.position.x,avatar.position.z),desiredY=swimming?Math.max(ground+.85,avatar.position.y+.7):ground+1.35;const desired=new THREE.Vector3(avatar.position.x,desiredY,avatar.position.z);if(!cameraTargetReady){cameraLookTarget.copy(desired);cameraTargetReady=true;}else cameraLookTarget.lerp(desired,.12);const horizontal=Math.cos(pitch)*zoom,offset=new THREE.Vector3(Math.sin(yaw)*horizontal,Math.sin(pitch)*zoom,Math.cos(yaw)*horizontal);camera.position.lerp(cameraLookTarget.clone().add(offset),.13);camera.lookAt(cameraLookTarget);}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);move(dt);updateCamera();const time=clock.elapsedTime;updateDust(dt);updateWaterSplashes(dt);spirit.userData.update(time,swimming?'surprised':(moveVX*moveVX+moveVZ*moveVZ>12?'happy':'idle'));const rp=riverGeo.attributes.position;for(let i=0;i<rp.count;i++){rp.setY(i,riverBase[i*3+1]+Math.sin(time*1.7+riverBase[i*3]*.23+riverBase[i*3+2]*.17)*.055);}rp.needsUpdate=true;riverGeo.computeVertexNormals();
 riverRipples.forEach(r=>{const pulse=(Math.sin(time*1.45+r.phase)+1)*.5;r.mesh.scale.setScalar(.72+pulse*.85);r.mesh.position.y=r.origin.y+.025+Math.sin(time*1.8+r.phase)*.018;r.material.opacity=.12+pulse*.22;});
 wildlife.forEach(a=>{
- const p=a.group.position,dx=avatar.position.x-p.x,dz=avatar.position.z-p.z,playerDistance=Math.hypot(dx,dz);
+ const p=a.group.position,dx=avatar.position.x-p.x,dz=avatar.position.z-p.z,playerDistance=isHidden?Infinity:Math.hypot(dx,dz);
  a.stateTimer-=dt;a.drinkCooldown=Math.max(0,a.drinkCooldown-dt);
  if(playerDistance<6.2&&a.state!=='flee'){
   a.state='flee';a.stateTimer=2.2;
