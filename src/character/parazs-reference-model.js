@@ -143,7 +143,7 @@ export function createParazs(T){
     else root.rotation.z=0;
     const a=tailGeometry.attributes.position;
     for(let i=0;i<a.count;i++){
-      const x=base[i*3],y=base[i*3+1],z=base[i*3+2];
+      const x=tailBase[i*3],y=tailBase[i*3+1],z=tailBase[i*3+2];
       const influence=Math.max(0,Math.min(1,(-y-.78)/1.22));
       const wave=Math.sin(t*.92+influence*3.1)*.025*influence;
       const pulse=1+Math.sin(t*.78+influence*2.7)*.012*influence;
