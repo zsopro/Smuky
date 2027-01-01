@@ -64,3 +64,8 @@ The local photo pipeline is exposed from the character package as `analyzePhotoF
 ## GLB validation
 
 The character package now validates GLB container magic, version and byte length on both export and import. The import path accepts an injected GLTFLoader and validates the resulting scene geometry. GLB validation is distinct from 3D-print manifold validation; the visual-hull voxel shell is a display/export mesh and is not certified for manufacturing.
+
+
+## Face-profile fusion and capture helpers
+
+The capture package includes an image-rectangle coordinate mapper and a consecutive-frame auto-capture gate. The photo-character studio uses the image mapper so pointer edits are normalized against the displayed canvas, and exposes a conservative bilateral symmetry adjustment that remains user-confirmed. `src/character/multi-view-face.js` validates normalized left/right side-profile landmarks, derives bounded depth measurements, fuses them with front landmarks, and reports whether depth is estimated or measured. These APIs are unit-tested; side-profile fusion remains a separate API and is not silently treated as a completed UI workflow.
