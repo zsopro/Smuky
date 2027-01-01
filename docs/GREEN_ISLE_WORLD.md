@@ -133,6 +133,28 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - Az úszó mozgás, a fröccsenés-részecskék és a hang regressziós ellenőrzést kapott. A sodrás, mélységváltozás és parton kimászás további iteráció tárgya.
 
 
+## Vizuális és többérintéses javítás – új iteráció
+- A fő fogadóházat egységes, zárt alsó falszerkezettel, valódi középső bejárati nyílással és az alsó szint fölé közvetlenül illesztett felső födémmel építjük újra.
+- A felső szint és a két ferde tetősík egyetlen építészeti tömeget alkot; a lépcső kilenc járható fokból áll, amelyek a belső padlóról a felső szintre vezetnek.
+- A Smuky arca a törzs fölé került, a korábbi különálló, túlméretezett második hajkupak eltávolítva; a karakter egyetlen gyökérhez tartozik, egységes méretezéssel.
+- Mobilon a joystick és a kamera külön pointer-azonosítót birtokol. A második érintés fogadása nem függ az első érintés típusától vagy sorrendjétől; felengedéskor csak az adott vezérlő állapota szabadul fel.
+- Regressziós ellenőrzés vizsgálja a ház szerkezeti elemeit, a lépcsőjárást, a karakterfej illesztését és a két egyidejű pointer útvonalát.
+- A böngészős vizuális és tényleges kétujjas elfogadási teszt továbbra is szükséges.
+
+
+## Touch routing and entrance clearance follow-up
+- A kamera/joystick érintésindítás immár a window capture fázisában történik, ezért a HUD feliratai és átlátszó vezérlőrétegei nem nyelik el a kamera második érintését.
+- A kamera és a joystick mozgása globális pointermove eseményből, külön pointerId alapján történik; egyik vezérlő felengedése nem állítja le a másikat.
+- Az ugrásgomb továbbra is kizárólag az ugrásvezérléshez tartozik, a kamera-segédszöveg viszont nem foglal érintési területet.
+- A fogadóház bejárati nyílása 2,5 egység szélesre nőtt a könnyebb belépés érdekében.
+
+
+## Földszinti bejárhatóság – ütközési korrekció
+- Javítva a felső födém ütközésvizsgálata: a földszinten tartózkodó karaktert a felső padló nem blokkolja, ha a karakter teljes magassága a födém alatt marad.
+- A platform továbbra is akadályozza a karaktert, ha a testmagasság ténylegesen metszi a födém síkját; a feljutást a függőleges landing/leesésvizsgálat kezeli.
+- Ez célzottan a földszinti házba belépést akadályozó korábbi platformütközést javítja.
+
+
 ## Collision and multitouch follow-up
 - A földszinten járó karaktert a felső platform alja nem blokkolja, ha a teljes karakter a platform alatt van.
 - A kamera és joystick érintése globális capture fázisban, külön pointerazonosítóval működik.
