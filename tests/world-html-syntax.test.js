@@ -120,7 +120,7 @@ test("mobile touch uses separate pointer IDs for joystick and camera",()=>{
  const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
  assert.ok(html.includes("let cameraPointer=null"));
  assert.ok(html.includes("if(inMoveZone&&stickPointer===null)"));
- assert.ok(html.includes("if(cameraZone&&cameraPointer===null)"));
+ assert.ok(html.includes("if(e.clientX>=innerWidth*.5&&cameraPointer===null)"));
  assert.ok(html.includes("drag={x:e.clientX,y:e.clientY,id:e.pointerId}"));
  assert.ok(html.includes("renderer.domElement.style.touchAction='none'"));
  assert.ok(html.includes("const finishPointer=e=>"));
