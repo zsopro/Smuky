@@ -118,3 +118,17 @@ test("camera and joystick use independent global touch pointers",()=>{
  assert.ok(html.includes("if(cameraPointer===e.pointerId&&drag&&drag.id===e.pointerId)"));
  assert.ok(!html.includes("if(stickPointer!==null)return"));
 });
+
+
+test("inn proportions, character scale, stair traversal and wall collision stay aligned",()=>{
+ const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
+ assert.ok(html.includes("avatar.scale.setScalar(.9)"),"player model is uniformly scaled");
+ assert.ok(html.includes("buildHouse(15,0,1.18,'inn')"),"main inn is enlarged proportionally");
+ assert.ok(html.includes("for(let i=0;i<9;i++)"),"nine stair treads provide a continuous climb to the upper landing");
+ assert.ok(html.includes("mesh:tread,stair:true"),"each visible stair tread is registered as a walkable stair");
+ assert.ok(html.includes("function stairTopAt(x,z,baseY)"),"stair top height is resolved from actual tread footprints");
+ assert.ok(html.includes("if(p.stair)return false"),"stair treads are not treated as blocking platform sides");
+ assert.ok(html.includes("stairTopAt(x,z,avatar.position.y)"),"movement snaps the player onto stair treads");
+ assert.ok(html.includes("y+2.45>w.minY&&y<w.maxY"),"wall collision spans the scaled character height");
+ assert.ok(html.includes("Math.ceil(travel/.2)"),"movement uses substeps to prevent tunnelling through walls");
+});
