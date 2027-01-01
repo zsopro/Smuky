@@ -123,7 +123,7 @@ test("mobile touch uses separate pointer IDs for joystick and camera",()=>{
  assert.ok(html.includes("if(e.clientX>=innerWidth*.5&&cameraPointer===null)"));
  assert.ok(html.includes("drag={x:e.clientX,y:e.clientY,id:e.pointerId}"));
  assert.ok(html.includes("canvas{display:block;touch-action:none}"));
- assert.ok(html.includes("const finishPointer=e=>"));
+ assert.ok(html.includes("function finishPointer(e)"));
  assert.ok(!html.includes("if(stickPointer!==null)return"));
 });
 test("inn roof planes align eaves with the upper wall and meet at the raised ridge",()=>{
