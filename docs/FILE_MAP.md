@@ -83,6 +83,15 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 
 | `world.html` | Folyó/tó vízfelület-felismerés, úszó mozgás, fröccsenések és böngészőbarát csobbanáshang | Vízi interakció prototípus |
 
+
+| `world.html` | Egyszeres karakter-hajgeometria, kisebb játékos, összehangolt fogadóház/tető, teljes karakteres gyűjthető-ütközés és optimalizált folyóanimáció | Hibajavítás és regressziós tesztekkel védett |
+
+
+| `src/character/smuki-cast.js` | Az öt tesztelt Smuki karakter és egyedi füstprofilok | Zöldszigetben kiválasztható |
+| `admin.html` | Fejlesztői világadmin: karakterválasztás, búvóhely-jelölők és vízdebug | Helyi fejlesztői beállítások |
+
+| `admin.html` | Fejlesztői világadmin: tesztkarakter, jelölők, búvóhelyenkénti engedélyezés | localStorage-alapú fejlesztői vezérlés |
+
 | `src/capture/auto-capture-gate.js` | Három egymást követő megfelelő képkocka után engedélyezi az automatikus fotórögzítést | Unit tesztelt; front/bal/jobb nézet |
 | `tests/auto-capture-gate.test.js` | Stabil képkockák, megszakítás és nézetváltás regressziós tesztjei | Új |
 
