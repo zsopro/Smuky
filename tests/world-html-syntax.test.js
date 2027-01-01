@@ -65,18 +65,18 @@ test("Green Isle water supports swimming, splashes and gesture-gated sound",()=>
 });
 
 
-test("Zöldsziget character is built once, house shell is aligned, pickup covers head and river normals are not rebuilt per frame",()=>{
+test("Zöldsziget character, inn, collectible pickup and river animation stay integrated",()=>{
  const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
+ assert.ok(html.includes("createSmuki(THREE,activeSmukiId)"));
  assert.ok(html.includes("avatar.scale.setScalar(.56)"));
- assert.ok(!html.includes("const hairCap="),"face-mesh owns the only hair geometry");
+ assert.ok(!html.includes("const hairCap="));
  assert.ok(html.includes("Math.hypot(mesh.position.x-avatar.position.x,mesh.position.y-(avatar.position.y+1.22),mesh.position.z-avatar.position.z)<1.62"));
- assert.ok(html.includes("const upperBase=base+3.18*scale"));
- assert.ok(html.includes("const sidePierWidth=w/2-(2.35*scale+windowWidth/2)"));
- assert.ok(html.includes("panel.rotation.z=side*.43"));
- assert.ok(html.includes("rp.needsUpdate=true;"));assert.ok(!html.includes("rp.needsUpdate=true;riverGeo.computeVertexNormals()"));
- assert.equal((html.match(/buildHouse\(15,0,1\.05,'inn'\)/g)||[]).length,1);
+ assert.ok(html.includes("const upperBase=upperY,upperH=2.35*scale"));
+ assert.ok(html.includes("const pier=(w-windowWidth)/2"));
+ assert.ok(html.includes("roofLeft.rotation.z=-.52")&&html.includes("roofRight.rotation.z=.52"));
+ assert.ok(html.includes("rp.needsUpdate=true;")&&!html.includes("rp.needsUpdate=true;riverGeo.computeVertexNormals()"));
+ assert.equal((html.match(/buildHouse\(15,0,1\.18,'inn'\)/g)||[]).length,1);
 });
-
 test("Zöldsziget loads a tested Smuki cast member and exposes water interaction and admin hideout controls",()=>{
  const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
  assert.ok(html.includes("createSmuki(THREE,activeSmukiId)"));
@@ -161,15 +161,14 @@ test("main inn has a coherent shell, entrance, upper floor and walkable stair ru
  assert.ok(html.includes("stairTopAt(x,z,avatar.position.y)"),"movement advances the player up the stair run");
  assert.ok(html.includes("roofLeft.rotation.z=-.52")&&html.includes("roofRight.rotation.z=.52"),"the two roof planes meet as a pitched roof");
 });
-test("Smuky face overlaps the torso and uses one hairstyle assembly",()=>{
+test("Smuky uses one tested character root rather than a second procedural face",()=>{
  const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
- assert.ok(html.includes("createSmuki(THREE,activeSmukiId)"),"the tested Smuki model supplies the complete face and hairstyle");
- assert.ok(html.includes("characterRig.position.y=2.03"),"the complete character is positioned as one rig");
- assert.ok(html.includes("avatar.scale.setScalar(.56)"),"the character is uniformly scaled");
- assert.ok(!html.includes("createFaceModel("),"a second procedural face is not layered over the tested Smuki");
+ assert.ok(html.includes("createSmuki(THREE,activeSmukiId)"));
+ assert.ok(html.includes("characterRig.position.y=2.03"));
+ assert.ok(html.includes("avatar.scale.setScalar(.56)"));
+ assert.ok(!html.includes("createFaceModel("));
+ assert.ok(!html.includes("hairCap"));
 });
-
-
 test("camera and joystick touches are captured globally regardless of HUD hit target",()=>{
  const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
  assert.ok(html.includes("window.addEventListener('pointerdown',e=>"),"touch starts are observed in capture phase, including over HUD labels");
