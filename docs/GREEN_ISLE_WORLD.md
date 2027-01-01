@@ -141,6 +141,48 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - Az úszó mozgás, a fröccsenés-részecskék és a hang regressziós ellenőrzést kapott. A sodrás, mélységváltozás és parton kimászás további iteráció tárgya.
 
 
+## Karakter, épület és gyűjthető tárgyak – hibajavítás
+- A világdemóban az arc/haj geometriát kizárólag a `createFaceModel` állítja elő; a külön, második hajsapka megszűnt.
+- A játékos egységesen 0,78-as méretskálát kap, így könnyebben fér be a házakba és az ajtónyílásokon.
+- A fő fogadóház falai közös alapmagasságból épülnek, az emeleti födém és falak azonos alaprajzhoz igazodnak; a tető két egymásba futó nyeregtető-síkból és gerincből áll.
+- A fénygömbök felvétele a teljes, kisebb karaktert körülvevő 3D ütközési tartományt használja, ezért a fejjel történő érintkezés is érvényes.
+- A folyó hálójának normálvektorai nem számolódnak újra minden képkockában; a vízfelület vertex-animációja megmarad, de csökken a CPU-terhelés.
+- Automatizált regressziós ellenőrzés védi az egyszeres hajgenerálást, a játékos méretét, az épületillesztést, a teljes karakteres felvételt és a folyóanimáció optimalizálását.
+
+
+## Nagyobb világ, tesztkarakter és vízi interakciók
+- A pálya alapértelmezett karaktere Bubi, az öt tesztelt Smuki közül; az admin beállításból Bubi, Lili, Ferkó, Zola és Galaxis közül választható.
+- A víz sekély peremzónája gázolható, a mélyebb részen úszás indul. A folyó középvonalának érintője enyhe sodrást ad, tóban nincs folyósodrás.
+- Úszás közben a SPACE rövid kiemelkedést és csobbanást vált ki; a vízbe lépés és a haladás fröccsenései megmaradnak.
+- A Zöldsziget bejárható területe megnőtt, új erdős perem, sziklás gerinc és vízeséses kis medence került bele.
+- Négy piros, lefelé mutató nyíl jelöli a későbbi búvóhely-jelölteket. Az admin oldalon egyetlen kapcsolóval elrejthetők/megjeleníthetők.
+- A beállítások a böngésző helyi tárhelyén maradnak; ez fejlesztői admin, nem hitelesített, éles jogosultságkezelő felület.
+
+
+## Fejlesztői búvóhelyrendszer és világadmin
+- Négy kijelölt helyen fizikai, bejárható búvóház/menedék épül.
+- A játékos az E billentyűvel a közeli, adminban engedélyezett búvóhelyre léphet; ismét E-vel előbújik.
+- Elrejtőzés alatt a karakter láthatatlanná válik és az állatok nem reagálnak a játékos jelenlétére.
+- A fejlesztői admin minden búvóhely használhatóságát külön kapcsolja, és globálisan a piros helyjelölőket is elrejtheti.
+- A beállítások böngészőnkénti localStorage-ban élnek, nem szerveroldali admin jogosultságok.
+- Javítva a vízi úszás animáció állapotának megosztása: az animációs ciklus által olvasott swimming állapot most közös változó.
+
+
+### Stabilizálási javítások: karakter, víz, ház és érintés
+- A Zöldsziget egyetlen `createSmuki` karaktergyökeret használ; a régi procedurális Character Core arc és külön statikus hajsapka nem kerül mellé, így nincs duplázott fej és a haj a karakter fej-csoportjához tartozik.
+- A vízállapotot a ténylegesen megtett mozgás után újra lekérdezzük. Vízből kilépéskor, ha a karakter a talajszint alá került, a talajkontaktus és a függőleges sebesség azonnal helyreáll.
+- A mobil joystick és kameraforgatás külön pointerazonosítót kezel; a két érintés külön pointer capture-rel párhuzamosan használható a bal és jobb alsó képernyőnegyedben.
+- A kétszintes ház felső homlokzati ablakainak oldalsó falpilléreit a tényleges nyílásszélességből számítjuk, a tető eresze és gerince pedig a felső fal tetejéhez igazodik.
+
+
+### Asztali vezérlés, tómegjelenítés és házbejárat finomhangolása
+- A függőleges asztali vezérlés megfordítva: W/FEL a karakter hátrafelé (a kamera szerinti lefelé), S/LE előrefelé (felfelé) mozgatja; a vízszintes irányok változatlanok.
+- A tó és folyó közös vízanyaga áttetsző, kétoldalas, `depthWrite:false` beállítású, hogy a víz alá kerülő karakter ne tűnjön el a vízfelület mélységírása miatt.
+- A kamera célpontja külön, simított vektor; vízben a talajhoz viszonyított magasságot követi, nem a karakter vízi lebegésének teljes kilengését.
+- A Smuki méretaránya 0.72-ről 0.56-ra csökkent.
+- A főház földszinti ajtónyílása 1.9-ről 2.9 egységnyi méretarányos szélességre nőtt a bejutás megkönnyítésére.
+
+
 ## Házarány, lépcsőjárás és falütközés – javítás
 - A fő fogadóház egységes méretezési paramétere nőtt; a karakter teljes modellje egyenletesen, torzítás nélkül kisebb lett.
 - A falütközés a karakter méretezett magasságát figyelembe veszi, és a falpaneleket külön kezeli, így az ajtó- és ablaknyílások nem kapnak automatikusan teljes fal-ütközőt.
