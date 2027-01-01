@@ -131,3 +131,8 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - Belépéskor nagyobb, úszás közben időszakos kisebb vízfröccsenés-részecskék jelennek meg.
 - Rövid szintetizált csobbanáshang szólal meg; az AudioContext csak felhasználói érintés vagy billentyűzetes interakció után jön létre.
 - Az úszó mozgás, a fröccsenés-részecskék és a hang regressziós ellenőrzést kapott. A sodrás, mélységváltozás és parton kimászás további iteráció tárgya.
+
+
+## Collision and multitouch follow-up
+- A földszinten járó karaktert a felső platform alja nem blokkolja, ha a teljes karakter a platform alatt van.
+- A kamera és joystick érintése globális capture fázisban, külön pointerazonosítóval működik.
