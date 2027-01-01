@@ -133,6 +133,14 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - Az úszó mozgás, a fröccsenés-részecskék és a hang regressziós ellenőrzést kapott. A sodrás, mélységváltozás és parton kimászás további iteráció tárgya.
 
 
+## Házarány, lépcsőjárás és falütközés – javítás
+- A fő fogadóház egységes méretezési paramétere nőtt; a karakter teljes modellje egyenletesen, torzítás nélkül kisebb lett.
+- A falütközés a karakter méretezett magasságát figyelembe veszi, és a falpaneleket külön kezeli, így az ajtó- és ablaknyílások nem kapnak automatikusan teljes fal-ütközőt.
+- A lépcsőfokok külön, járható platformként vannak jelölve. A játékos a tényleges lépcsőfok-footprintre lépve annak felső szintjére emelkedik; a lépcső nem blokkoló fal.
+- A vízszintes mozgás továbbra is kis részlépésekben, külön X/Z tengelyen ellenőrzi az ütközést.
+- Automatizált regressziós ellenőrzés vizsgálja a méretarányt, a lépcsőfelismerést és a falütközést. A valódi böngészős bejárási próba külön elfogadási teszt.
+
+
 ## Vizuális és többérintéses javítás – új iteráció
 - A fő fogadóházat egységes, zárt alsó falszerkezettel, valódi középső bejárati nyílással és az alsó szint fölé közvetlenül illesztett felső födémmel építjük újra.
 - A felső szint és a két ferde tetősík egyetlen építészeti tömeget alkot; a lépcső kilenc járható fokból áll, amelyek a belső padlóról a felső szintre vezetnek.
