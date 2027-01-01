@@ -100,3 +100,10 @@ Minden új forrásfájlt fel kell venni ebbe a táblázatba, és dokumentálni k
 | `src/capture/head-pose-guidance.js` | Öt irány cél-tartományai és stabil képkockás rögzítési kapu | Unit tesztelt |
 | `tests/face-motion-tracker.test.js` | Kalibráció, relatív yaw és hibás landmarkok tesztjei | Új |
 | `tests/head-pose-guidance.test.js` | Öt irány, hibás póz és stabilitás tesztjei | Új |
+
+
+| `src/capture/auto-capture.js` | Stabil képkockák alapján egyszer elsülő automatikus rögzítési kapu | Unit tesztelt, kamerafolyamhoz illeszthető |
+| `src/capture/image-coordinates.js` | Mutatókoordináta leképezése a ténylegesen megjelenített kép téglalapjára | Fotóstúdióban használva |
+| `src/character/face-symmetry.js` | Kétoldali arcpontok óvatos szimmetria-korrekciója, hiányzó pont tükrözött becslése | Fotóstúdióban használva |
+| `src/character/multi-view-face.js` | Elölnézeti landmarkok és manuálisan ellenőrzött oldalprofilok mélységparaméter-fúziója | Unit tesztelt, profil-fúziós API |
+| `tests/auto-capture.test.js`, `tests/image-coordinates.test.js`, `tests/face-symmetry.test.js`, `tests/multi-view-face.test.js` | Új capture és többnézetes arcelemző modulok regressziós tesztjei | Új |
