@@ -27,7 +27,8 @@ import {createSmuki,SMUKI_CAST} from './src/character/smuki-cast.js';
 
 const mount=document.querySelector('#game'),message=document.querySelector('#message'),scoreEl=document.querySelector('#score');
 const scene=new THREE.Scene();
-const worldSettings=(()=>{try{return JSON.parse(localStorage.getItem('smuky-world-admin')||'{}')}catch{return {}}})();scene.background=new THREE.Color(0x9bd5dc);scene.fog=new THREE.Fog(0x9bd5dc,62,165);
+const worldSettings=(()=>{try{return JSON.parse(localStorage.getItem('smuky-world-admin')||'{}')}catch{return {}}})();
+const activeSmukiId=SMUKI_CAST.some(c=>c.id===worldSettings.characterId)?worldSettings.characterId:'bubi';scene.background=new THREE.Color(0x9bd5dc);scene.fog=new THREE.Fog(0x9bd5dc,62,165);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,280);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;mount.append(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe8fbff,0x59724f,2.0));const sun=new THREE.DirectionalLight(0xfff0d4,2.5);sun.position.set(-25,38,19);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;scene.add(sun);
@@ -326,7 +327,6 @@ const caveGlow=new THREE.PointLight(0x78edcf,2.2,9);caveGlow.position.set(caveX,
 // A natural lookout ridge and a small wooden bridge.
 for(let i=0;i<5;i++){const x=18+i*1.35,z=-29+Math.sin(i*.7)*.4;platform(x,z,'box',{halfWidth:.72,halfDepth:.62},.5+i*.16,wood2);}
 const avatar=new THREE.Group();scene.add(avatar);
-const activeSmukiId=SMUKI_CAST.some(c=>c.id===worldSettings.characterId)?worldSettings.characterId:'bubi';
 const spirit=createSmuki(THREE,activeSmukiId),characterRig=new THREE.Group();characterRig.position.y=2.03;characterRig.add(spirit);avatar.add(characterRig);avatar.scale.setScalar(.56);spirit.name='smuky-character-root';
 avatar.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
 const spawn={x:0,z:17};avatar.position.set(spawn.x,groundAt(spawn.x,spawn.z),spawn.z);
