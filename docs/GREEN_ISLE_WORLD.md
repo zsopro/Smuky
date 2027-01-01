@@ -125,6 +125,14 @@ Barátságos, mesefilmes, stilizált 3D sziget lekerekített low-poly formákkal
 - A viselkedési állapotokat integrációs regressziós tesztek ellenőrzik.
 
 
+## Élővilág-viselkedés – új iteráció
+- A szarvasok és nyulak önálló, változó célpontú barangolást használnak.
+- Smuky közeledésére menekülő állapotba váltanak, gyorsabb mozgással és intenzívebb lábmozgással.
+- A folyópart közelében időnként vízhez sétálnak, rövid ideig isznak, majd visszatérnek a barangoláshoz.
+- A mozgás minden lépésben a helyi terepmagassághoz igazodik.
+- A viselkedési állapotokat integrációs regressziós tesztek ellenőrzik.
+
+
 ## Úszás és vízhatások – új iteráció
 - A játékos a folyó és tó kijelölt vízfelületén úszó állapotba vált; függőleges helyzetét a vízfelszínhez igazítja, a gravitációs talajfogást erre az időre kikapcsolja.
 - Vízben a normál járási/futási sebesség 62%-ára lassul, a futásanimáció nem aktiválódik.
