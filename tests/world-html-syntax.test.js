@@ -38,7 +38,7 @@ test("world provides vertical orbit camera, touch joystick and only one inn inst
   assert.ok(html.includes("avatar.position.y< -8"));
   assert.ok(!html.includes("clampWorldPosition"));
   for(const feature of ["keyForward-stickInput.y","const rocksHit=rockColliders.some","Math.ceil(travel/.2)","if(!blocked(tryX,avatar.position.z,avatar.position.y))","if(!blocked(avatar.position.x,tryZ,avatar.position.y))"])assert.ok(html.includes(feature),`movement feature missing: ${feature}`);
-  assert.equal((html.match(/buildHouse\\(15,0,1\\.18,'inn'\\)/g) || []).length, 1);
+  assert.equal((html.match(/buildHouse\(15,0,1\.18,'inn'\)/g) || []).length, 1);
 });
 test("building window glazing is opaque and double sided", () => {
   const html=readFileSync(new URL("../world.html",import.meta.url),"utf8");
