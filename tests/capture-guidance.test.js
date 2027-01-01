@@ -42,3 +42,11 @@ test("missing face returns a safe no-face state",()=>{
  assert.equal(result.ready,false);
  assert.equal(result.status,"no-face");
 });
+
+test("side-view guidance distinguishes left and right turn direction",()=>{
+ const cues={...frame.cues,leftEye:{candidate:false,ratio:.005},rightEye:{candidate:true,ratio:.15}};
+ const leftTurn=assessCaptureFrame({...frame,cues},"left");
+ const rightTurn=assessCaptureFrame({...frame,cues},"right");
+ assert.equal(leftTurn.ready,false);
+ assert.equal(rightTurn.ready,true);
+});
