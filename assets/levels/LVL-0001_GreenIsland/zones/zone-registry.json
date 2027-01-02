@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "levelId": "LVL-0001",
+  "zones": [
+    {"id":"ZONE-0001","name":"Central Village","status":"planned","assets":[]},
+    {"id":"ZONE-0002","name":"Forest Trails","status":"planned","assets":[]},
+    {"id":"ZONE-0003","name":"Lake and Waterfall","status":"planned","assets":[]},
+    {"id":"ZONE-0004","name":"Hillside","status":"planned","assets":[]}
+  ]
+}
