@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0.0",
+  "levelId": "LVL-0001",
+  "targets": {
+    "mobileLow": {"targetFps":30,"pixelRatioMax":1.0,"shadows":"low","effects":"low"},
+    "mobileHigh": {"targetFps":60,"pixelRatioMax":1.5,"shadows":"medium","effects":"medium"},
+    "desktop": {"targetFps":60,"pixelRatioMax":2.0,"shadows":"high","effects":"high"}
+  },
+  "adaptiveQuality": {
+    "enabled": true,
+    "minimumFpsBeforeDowngrade": 28,
+    "recoveryFps": 52,
+    "sampleWindowSeconds": 3
+  },
+  "note": "Ezek célprofilok, nem mért teljesítménygaranciák."
+}
