@@ -1,0 +1,17 @@
+{
+  "id": "LVL-0001",
+  "type": "level",
+  "name": "Green Island",
+  "version": "0.1.0",
+  "status": "structure-prepared",
+  "entry": "level.json",
+  "directories": {
+    "environment": "environment/",
+    "zones": "zones/",
+    "gameplay": "gameplay/",
+    "physics": "physics/",
+    "optimization": "optimization/"
+  },
+  "dependencies": [],
+  "notes": "A pályacsomag szerkezete és leíró fájljai előkészítve; a tényleges 3D tartalom és játékmeneti pontok később kerülnek be."
+}
