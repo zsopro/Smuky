@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1.0.0",
+  "registryId": "SMUKY-ASSET-REGISTRY",
+  "assets": [
+    {
+      "id": "SMK-0001",
+      "type": "character",
+      "name": "Smuky Base",
+      "version": "1.0.0",
+      "manifest": "characters/SMK-0001_SmukyBase/manifest.json",
+      "status": "awaiting-model"
+    }
+  ]
+}
