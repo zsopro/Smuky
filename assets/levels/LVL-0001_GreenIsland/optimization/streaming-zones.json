@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1.0.0",
+  "levelId": "LVL-0001",
+  "strategy": "zone-based",
+  "loadRadiusMeters": 90,
+  "unloadRadiusMeters": 120,
+  "zones": [],
+  "note": "A távolságok kezdeti konfigurációs értékek, valós pályaméréssel kell finomítani."
+}
