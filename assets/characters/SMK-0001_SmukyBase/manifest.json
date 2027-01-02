@@ -1,0 +1,14 @@
+{
+  "id": "SMK-0001",
+  "type": "character",
+  "name": "Smuky Base",
+  "version": "1.0.0",
+  "status": "awaiting-model",
+  "files": {
+    "model": "model/SMK-0001.glb",
+    "config": "config/SMK-0001.json",
+    "animationConfig": "animations/animation-config.json"
+  },
+  "preview": "../../../asset-preview.html",
+  "notes": "A GLB modell feltöltésére és a modell ellenőrzésére előkészített karaktercsomag."
+}
