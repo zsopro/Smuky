@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "levelId": "LVL-0001",
+  "hideoutPoints": [],
+  "rules": {
+    "mustBeReachable": true,
+    "mustHaveValidCollider": true,
+    "mustNotBeFullyOccluded": true
+  }
+}
