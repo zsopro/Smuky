@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>Smuky · 3D Asset Preview</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151e34;--line:#304263;--muted:#a8b6d0;--cyan:#68e5d5;--violet:#b69cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 60% -10%,#293967,transparent 55%),var(--bg);color:#f5f7ff;font:14px/1.5 system-ui,sans-serif}
+header{border-bottom:1px solid #ffffff18;background:#0b1020d9}header>div,main{max-width:1250px;margin:auto;padding:14px 20px}a{color:var(--cyan);text-decoration:none}.brand{font-weight:900;letter-spacing:.08em}.layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;margin-top:18px}.panel{background:linear-gradient(145deg,#192541,#111a2d);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}h1{font-size:clamp(25px,4vw,38px);margin:10px 0 4px}.muted{color:var(--muted)}#viewport{height:min(68vh,680px);min-height:390px;position:relative;overflow:hidden;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#35466c,#10182b 75%)}canvas{display:block;width:100%;height:100%}.hint{position:absolute;left:12px;bottom:10px;padding:7px 10px;border-radius:8px;background:#0b1020c9;color:#d4def0;font-size:12px;pointer-events:none}.toolbar,.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.btn{border:1px solid #50668b;background:#263957;color:#fff;padding:9px 12px;border-radius:9px;cursor:pointer;font-weight:650}.btn.primary{background:#23685e;border-color:#63cbbb}.btn:disabled{opacity:.5;cursor:not-allowed}.field{display:grid;gap:5px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}input,select{width:100%;background:#0e1729;color:#fff;border:1px solid #405477;border-radius:8px;padding:9px}.status{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d1729;border:1px solid #293d5d;padding:11px;border-radius:9px;color:#c5d8d1;min-height:64px;font-size:12px}.metric{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff12;padding:7px 0;color:var(--muted)}.metric b{color:#fff;font-variant-numeric:tabular-nums}.note{font-size:12px;color:var(--muted);background:#101a2d;border:1px solid #354969;padding:11px;border-radius:10px;margin-top:12px}.file{font-size:12px}.section-title{font-size:15px;margin:15px 0 5px}@media(max-width:850px){.layout{grid-template-columns:1fr}#viewport{height:55vh;min-height:340px}}@media(max-width:520px){header>div,main{padding-left:12px;padding-right:12px}.panel{padding:10px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header><div><a class="brand" href="./index.html">SMUKY / DEVELOPMENT HUB</a><span class="muted"> · </span><a href="./index.html">Vissza a kezdőlapra</a></div></header>
+<main>
+<h1>3D Asset Preview</h1>
+<p class="muted">GLB modell megtekintése, forgatása, animációinak lejátszása és a hozzá tartozó JSON konfiguráció ellenőrzése.</p>
+<div class="layout">
+<section class="panel">
+<div id="viewport"><div class="hint">Húzd az egeret / ujjadat a forgatáshoz · görgess a nagyításhoz</div></div>
+<div class="toolbar"><button class="btn" id="reset">Kamera visszaállítása</button><button class="btn" id="spin">Automatikus forgatás: ki</button><button class="btn" id="loadRepo">Repository modell betöltése</button></div>
+<div class="note">A néző alapértelmezésben a SMK-0001 modell repository-beli helyét próbálja betölteni. A készülő GLB és JSON fájl helyi kiválasztással is megnyitható, feltöltés nélkül.</div>
+</section>
+<aside class="panel">
+<strong>SMK-0001 · Smuky Base</strong>
+<div class="field"><label for="glbFile">GLB modell kiválasztása</label><input class="file" id="glbFile" type="file" accept=".glb,model/gltf-binary"></div>
+<div class="field"><label for="jsonFile">JSON konfiguráció kiválasztása</label><input class="file" id="jsonFile" type="file" accept=".json,application/json"></div>
+<div class="field"><label for="animation">Animáció</label><select id="animation" disabled><option value="">Nincs betölthető animáció</option></select></div>
+<div class="actions"><button class="btn primary" id="play" disabled>Lejátszás</button><button class="btn" id="stop" disabled>Megállítás</button></div>
+<h2 class="section-title">Modell diagnosztika</h2>
+<div class="metric"><span>Mesh objektumok</span><b id="meshes">–</b></div>
+<div class="metric"><span>Háromszögek</span><b id="triangles">–</b></div>
+<div class="metric"><span>Anyagok</span><b id="materials">–</b></div>
+<div class="metric"><span>Animációk</span><b id="clips">–</b></div>
+<div class="metric"><span>Modellméret</span><b id="bounds">–</b></div>
+<h2 class="section-title">Konfiguráció</h2><div class="status" id="configStatus" role="status">JSON még nincs betöltve.</div>
+<h2 class="section-title">Betöltési állapot</h2><div class="status" id="status" role="status">Modell betöltése…</div>
+</aside>
+</div>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const mount=document.querySelector('#viewport'),statusEl=document.querySelector('#status'),configStatus=document.querySelector('#configStatus');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x111a2d);
+const camera=new THREE.PerspectiveCamera(38,1,.05,500);camera.position.set(0,1.1,5.5);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;mount.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,.3,0);controls.minDistance=.3;controls.maxDistance=40;
+scene.add(new THREE.HemisphereLight(0xe9f3ff,0x35405c,2.0));
+const key=new THREE.DirectionalLight(0xffe6cb,3.0);key.position.set(-4,7,5);scene.add(key);
+const rim=new THREE.DirectionalLight(0x8c8cff,2.0);rim.position.set(4,3,-5);scene.add(rim);
+const grid=new THREE.GridHelper(12,24,0x50658a,0x283a58);grid.position.y=-1.2;scene.add(grid);
+let root=null,mixer=null,activeAction=null,clips=[],spin=false,lastUrl=null;
+const clock=new THREE.Clock(),loader=new GLTFLoader();
+function setStatus(s){statusEl.textContent=s}
+function resize(){const w=mount.clientWidth,h=mount.clientHeight;camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
+new ResizeObserver(resize).observe(mount);resize();
+function disposeRoot(obj){obj.traverse(n=>{n.geometry?.dispose();if(n.material)(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})})}
+function fitModel(obj){const box=new THREE.Box3().setFromObject(obj),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());obj.position.sub(center);const max=Math.max(size.x,size.y,size.z)||1;camera.position.set(max*1.7,max*1.0,max*2.2);controls.target.set(0,0,0);controls.minDistance=max*.5;controls.maxDistance=max*12;controls.update();grid.position.y=-size.y*.52}
+function inspect(obj,animations){let meshes=0,tris=0,materials=new Set();obj.traverse(n=>{if(n.isMesh){meshes++;const p=n.geometry?.index?.count??n.geometry?.attributes?.position?.count??0;tris+=Math.floor(p/3);for(const m of (Array.isArray(n.material)?n.material:[n.material]))if(m)materials.add(m)}});document.querySelector('#meshes').textContent=meshes;document.querySelector('#triangles').textContent=tris.toLocaleString('hu-HU');document.querySelector('#materials').textContent=materials.size;document.querySelector('#clips').textContent=animations.length;const b=new THREE.Box3().setFromObject(obj),s=b.getSize(new THREE.Vector3());document.querySelector('#bounds').textContent=s.toArray().map(v=>v.toFixed(2)).join(' × ')}
+function setAnimations(list){clips=list;const select=document.querySelector('#animation');select.innerHTML='';if(!list.length){select.add(new Option('Nincs betölthető animáció',''));select.disabled=true;document.querySelector('#play').disabled=true;document.querySelector('#stop').disabled=true;return}select.disabled=false;list.forEach((c,i)=>select.add(new Option(c.name||('Animáció '+(i+1)),String(i))));document.querySelector('#play').disabled=false;document.querySelector('#stop').disabled=false}
+function showGLTF(gltf,label){if(root){scene.remove(root);disposeRoot(root)}root=gltf.scene;scene.add(root);mixer=gltf.animations.length?new THREE.AnimationMixer(root):null;activeAction=null;fitModel(root);inspect(root,gltf.animations);setAnimations(gltf.animations);setStatus(label+' sikeresen betöltve.');}
+async function loadUrl(url,label){setStatus(label+' betöltése…');loader.load(url,showGLTF,undefined,e=>setStatus('Betöltési hiba: '+(e?.message||'ismeretlen hiba')))}
+document.querySelector('#glbFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(f);await loadUrl(lastUrl,'Helyi GLB')});
+document.querySelector('#jsonFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const data=JSON.parse(await f.text());configStatus.textContent=JSON.stringify(data,null,2);if(!data.id)throw new Error('Hiányzó id mező');configStatus.textContent='Érvényes JSON · '+data.id+'\n'+JSON.stringify(data,null,2)}catch(err){configStatus.textContent='JSON hiba: '+err.message}});
+document.querySelector('#play').addEventListener('click',()=>{if(!mixer||!clips.length)return;activeAction?.stop();activeAction=mixer.clipAction(clips[Number(document.querySelector('#animation').value)]);activeAction.reset().play()});
+document.querySelector('#stop').addEventListener('click',()=>{activeAction?.stop();activeAction=null});
+document.querySelector('#reset').addEventListener('click',()=>{if(root)fitModel(root)});
+document.querySelector('#spin').addEventListener('click',e=>{spin=!spin;e.currentTarget.textContent='Automatikus forgatás: '+(spin?'be':'ki')});
+document.querySelector('#loadRepo').addEventListener('click',()=>loadUrl('./assets/characters/SMK-0001_SmukyBase/model/SMK-0001.glb','Repository GLB'));
+async function loadConfig(){try{const r=await fetch('./assets/characters/SMK-0001_SmukyBase/config/SMK-0001.json');if(!r.ok)throw new Error('A konfiguráció még nincs feltöltve.');const data=await r.json();configStatus.textContent='JSON betöltve · '+(data.id||'azonosító nélkül')+'\n'+JSON.stringify(data,null,2)}catch(e){configStatus.textContent=e.message}}
+loadConfig();loadUrl('./assets/characters/SMK-0001_SmukyBase/model/SMK-0001.glb','Repository GLB');
+function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05);controls.update();if(mixer)mixer.update(dt);if(spin&&root)root.rotation.y+=dt*.35;renderer.render(scene,camera)}frame();
+</script>
+</body></html>
