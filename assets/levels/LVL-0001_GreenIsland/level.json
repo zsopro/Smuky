@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "LVL-0001",
+  "name": "Green Island",
+  "version": "0.1.0",
+  "status": "structure-prepared",
+  "coordinateSystem": {
+    "up": "Y",
+    "forward": "-Z",
+    "unit": "meter"
+  },
+  "world": {
+    "bounds": null,
+    "environmentAssets": [],
+    "lightingProfile": "daylight-soft",
+    "skyProfile": "green-island-day"
+  },
+  "zones": "zones/zone-registry.json",
+  "gameplay": {
+    "spawnPoints": "gameplay/spawn-points.json",
+    "hideoutPoints": "gameplay/hideout-points.json",
+    "interactions": "gameplay/interactions.json"
+  },
+  "physics": "physics/collision-groups.json",
+  "optimization": {
+    "streaming": "optimization/streaming-zones.json",
+    "profiles": "optimization/performance-profiles.json"
+  }
+}
