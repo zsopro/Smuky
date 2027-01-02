@@ -1,0 +1,41 @@
+TAP version 13
+# \# issues 0 0
+# Subtest: glTF validator: 0 errors
+ok 1 - glTF validator: 0 errors
+  ---
+  duration_ms: 471.979791
+  type: 'test'
+  ...
+# Subtest: config references exist
+ok 2 - config references exist
+  ---
+  duration_ms: 0.468044
+  type: 'test'
+  ...
+# Subtest: components, bones, clips match config
+ok 3 - components, bones, clips match config
+  ---
+  duration_ms: 104.566477
+  type: 'test'
+  ...
+# Subtest: all clips play, skinned vertices stay finite and bounded
+ok 4 - all clips play, skinned vertices stay finite and bounded
+  ---
+  duration_ms: 130.194387
+  type: 'test'
+  ...
+# Subtest: LOD triangle counts decrease
+ok 5 - LOD triangle counts decrease
+  ---
+  duration_ms: 0.234329
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 845.99442

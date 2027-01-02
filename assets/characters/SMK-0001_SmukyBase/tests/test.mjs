@@ -1,0 +1,15 @@
+import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';import {test} from 'node:test';
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import validator from 'gltf-validator';
+const D=new URL('../',import.meta.url).pathname;const J=p=>JSON.parse(fs.readFileSync(path.join(D,p),'utf8'));
+const buf=fs.readFileSync(D+'model/SMK-0001.glb');const cfg=J('config/SMK-0001.json'),an=J('animations/animation-config.json');
+const load=()=>new Promise((ok,no)=>new GLTFLoader().parse(buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength),'',ok,no));
+test('glTF validator: 0 errors',async()=>{const r=await validator.validateBytes(new Uint8Array(buf),{maxIssues:20});console.log('# issues',r.issues.numErrors,r.issues.numWarnings);assert.equal(r.issues.numErrors,0,JSON.stringify(r.issues.messages.slice(0,5)));});
+test('config references exist',()=>{for(const k of ['model','animationConfig','smokeMaterial'])assert.ok(fs.existsSync(path.join(D,'config',cfg[k])),k);});
+test('components, bones, clips match config',async()=>{const g=await load();const names=[];g.scene.traverse(o=>names.push(o.name));
+ for(const l of [0,1,2])for(const c of cfg.components)assert.ok(names.some(n=>n.startsWith(`SMK-0001_${c}_LOD${l}`)),c+l);
+ for(const b of cfg.rig.bones)assert.ok(names.includes(b.name),b.name);
+ assert.deepEqual(g.animations.map(a=>a.name).sort(),Object.keys(an.states).sort());});
+test('all clips play, skinned vertices stay finite and bounded',async()=>{const g=await load();const m=new THREE.AnimationMixer(g.scene),v=new THREE.Vector3();
+ for(const clip of g.animations){m.stopAllAction();m.clipAction(clip).play();for(const f of [0,.25,.5,.75,.99]){m.setTime(clip.duration*f);g.scene.updateMatrixWorld(true);
+  g.scene.traverse(o=>{if(o.isSkinnedMesh){o.skeleton.update();for(let i=0;i<o.geometry.attributes.position.count;i+=97){o.getVertexPosition(i,v).applyMatrix4(o.matrixWorld);assert.ok(Number.isFinite(v.length())&&v.length()<4,clip.name+' '+o.name);}}});}}});
+test('LOD triangle counts decrease',()=>{const t=cfg.lod.levels.map(l=>l.triangles);assert.ok(t[0]>t[1]&&t[1]>t[2]);});

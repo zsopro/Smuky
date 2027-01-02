@@ -1,0 +1,27 @@
+{
+  "idRanges": [
+    "SMK",
+    "ENV",
+    "BLD",
+    "OBJ",
+    "VFX",
+    "ANI",
+    "LVL",
+    "STY"
+  ],
+  "assets": [
+    {
+      "id": "SMK-0001",
+      "type": "character",
+      "name": "Smuky Base",
+      "version": "1.0.0",
+      "path": "characters/SMK-0001_SmukyBase/manifest.json"
+    },
+    {
+      "id": "STY-0001",
+      "type": "style",
+      "name": "Füstfény",
+      "version": "1.0.0"
+    }
+  ]
+}
