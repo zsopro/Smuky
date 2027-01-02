@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>Smuky · Karakterlabor</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151e34;--line:#2b3a5b;--muted:#a6b3ce;--cyan:#5de1d0;--orange:#ffad45;--green:#43d99b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0%,#26325b 0,transparent 42%),var(--bg);color:#f4f6ff;font:15px/1.5 Inter,system-ui,sans-serif}
+header{max-width:1220px;margin:auto;padding:22px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff12}.brand{font-weight:850;font-size:23px;letter-spacing:.04em}.brand span{color:var(--cyan)}header small{color:var(--muted)}
+main{max-width:1220px;margin:30px auto;padding:0 24px}.intro{max-width:820px;margin-bottom:24px}.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:800}h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:8px 0 12px}p{color:var(--muted)}
+.panel{background:linear-gradient(145deg,#17213b,#11182b);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 18px 50px #0003}.panel h2{font-size:18px;margin:0 0 10px}.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);gap:18px}
+.camera-box{position:relative;background:#050914;border-radius:14px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}.camera-box video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.camera-box canvas{display:none}.camera-box canvas.on{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.camera-box #landmarkOverlay.on{z-index:2;pointer-events:none}.camera-placeholder{padding:25px;text-align:center;color:var(--muted)}.camera-placeholder b{display:block;color:white;margin-bottom:6px}
+.guide{position:absolute;inset:0;pointer-events:none;display:none}.guide.on{display:block}.guide svg{width:100%;height:100%}.face-oval{fill:none;stroke:var(--orange);stroke-width:2.5;stroke-dasharray:8 7}.guide-line{stroke:#ffad4580;stroke-width:1.5;stroke-dasharray:5 6}.guide-label{fill:#fff;font-size:13px;font-weight:700;paint-order:stroke;stroke:#0b1020;stroke-width:3px}.vision-badge{position:absolute;left:12px;right:12px;bottom:12px;padding:9px 11px;border-radius:10px;background:#101827dd;border:1px solid #8a642e;color:#ffd39a;font-size:12px;backdrop-filter:blur(8px)}.vision-badge.good{border-color:#247d60;color:#9af0ca}
+.controls{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.btn{border:1px solid #405174;background:#202d49;color:white;border-radius:11px;padding:11px 14px;font-weight:750;cursor:pointer}.btn.primary{background:linear-gradient(100deg,var(--cyan),#a1f3df);color:#07141a;border:0}.btn:disabled{opacity:.38;cursor:not-allowed}.btn.subtle{background:transparent}
+.step-title{font-size:18px;font-weight:800;margin:16px 0 4px}.instruction{color:#c3cee4;margin:0 0 12px}.status{margin-top:12px;padding:11px 13px;border-radius:10px;background:#0b1225;color:#bac7df;font-size:13px}.status.good{color:#8cebd9}.status.warn{color:#ffd39a}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}.part{padding:8px 10px;border-radius:9px;border:1px solid #885e2c;background:#392a1b;color:#ffd39a;font-size:12px}.part.green{border-color:#247d60;background:#12392f;color:#9af0ca}.step-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}.step-pill{font-size:11px;padding:6px 9px;border-radius:99px;background:#3a2b1c;color:#ffd39a;border:1px solid #885e2c}.step-pill.green{background:#12392f;border-color:#247d60;color:#9af0ca}
+.notice{margin-top:13px;border-left:3px solid var(--orange);padding:10px 12px;background:#2b2419;color:#e8d8b8;font-size:12px;border-radius:0 8px 8px 0}
+#landmarkSection,#results{display:none;margin-top:20px}.landmark-wrap{position:relative;max-width:540px;margin:14px auto 0;touch-action:none}.landmark-wrap img{display:block;width:100%;height:auto;border-radius:12px}.landmark-dot{position:absolute;width:15px;height:15px;border:2px solid white;border-radius:50%;background:#ffad45;transform:translate(-50%,-50%);padding:0;box-shadow:0 0 0 2px #1118;cursor:grab;touch-action:none}.landmark-dot:active{cursor:grabbing}.landmark-legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px}.legend-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--orange)}
+#candidateGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}.candidate{background:#0b1225;border:1px solid var(--line);border-radius:13px;padding:8px;text-align:center;min-width:0}.candidate canvas{width:100%;height:190px;display:block}.candidate strong{font-size:12px}.candidate button{margin-top:7px;width:100%;font-size:12px;padding:8px}
+footer{max-width:1220px;margin:26px auto;padding:0 24px 32px;color:#7f8eae;font-size:12px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}#candidateGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.candidate canvas{height:170px}}
+@media(max-width:440px){main{padding:0 14px}.panel{padding:14px}header{padding:16px 14px}.parts{grid-template-columns:1fr 1fr}.candidate canvas{height:140px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header><div class="brand">SMU<span>KY</span> <small> / CHARACTER LAB</small></div><small>GUIDED CAPTURE · C02.3</small></header>
+<main>
+<section class="intro"><div class="eyebrow">Személyes karakterlabor</div><h1>Mutasd meg az arcod.<br>Megalkotjuk a karaktered.</h1><p>A kamera lépésről lépésre végigvezet a szükséges nézeteken. A 3D arcpontok automatikusan a karakter geometriájának megfelelő helyére kerülnek; szükség esetén finomhangolhatod őket.</p><div class="controls"><a class="btn primary" href="./world.html">Belépés a Zöldszigetre ↗</a></div></section>
+<div class="layout">
+<section class="panel">
+<h2>1. Vezetett kamerás felvétel</h2>
+<div class="camera-box">
+<video id="video" autoplay muted playsinline></video><canvas id="captureCanvas"></canvas><canvas id="landmarkOverlay" aria-hidden="true"></canvas>
+<div class="camera-placeholder" id="placeholder"><div style="font-size:36px">◎</div><b>A kamera még nem aktív</b>Nyomd meg a kamera indítása gombot, majd engedélyezd a hozzáférést.</div>
+<div class="guide" id="guide"><svg viewBox="0 0 640 480" preserveAspectRatio="none" aria-hidden="true"><path class="face-oval" d="M320 58 C245 58 196 111 188 193 C179 276 213 356 263 407 C282 427 300 439 320 441 C340 439 358 427 377 407 C427 356 461 276 452 193 C444 111 395 58 320 58 Z"/><path class="guide-line" d="M170 220 H470 M320 55 V425"/><text class="guide-label" x="320" y="35" text-anchor="middle">Igazítsd az arcod a keretbe</text></svg></div><div class="vision-badge" id="visionBadge" role="status">Élő képelemzés: várakozás a kamerára.</div>
+</div>
+<div class="step-title" id="stepTitle">Készen állsz?</div><p class="instruction" id="instruction">A kamera indítása után a szelfikamera élő képén mutatjuk, hogyan fordítsd a fejed.</p>
+<div class="controls"><button class="btn primary" id="startCamera">Kamera indítása</button><button class="btn" id="switchCamera" disabled>Kamera váltása</button><button class="btn" id="capture" disabled>Felvétel kézzel</button><button class="btn subtle" id="restart" disabled>Újrakezdés</button></div>
+<div class="status" id="cameraStatus" role="status">A kamera csak a gomb megnyomásakor kér engedélyt.</div>
+<div class="step-list" id="stepList"></div><div class="parts" id="parts"></div>
+<div class="notice"><b>Arcpontkövetés:</b> a kamera fölött megjelenő türkiz pontok a helyben futó 3D arckövető által becsült mérési pontok. A rendszer ezekből számítja a fej fordulását és billentését; négy stabil képkocka után automatikusan rögzít. Ha a követő nem tölthető be, a kézi felvétel továbbra is elérhető. A karakterhez használt 16 szerkeszthető pontot a fotón továbbra is ellenőrizheted.</div>
+</section>
+<section class="panel">
+<h2>2. Felvételi útmutató</h2>
+<p>A rendszer öt nézetet kér. A képernyőn mindig az aktuális mozdulat jelenik meg. Mind az öt nézet automatikusan elkészülhet, ha a 3D arckövető a megfelelő fejirányt négy egymást követő képkockán stabilnak méri. A fejpozíció szögei folyamatosan láthatók.</p>
+<div class="status" id="progressStatus">0 / 5 nézet elkészült.</div>
+<div class="status" id="privacyStatus">Adatvédelem: a kamera képe és a fotók helyben, a böngészőben maradnak.</div>
+<div id="landmarkSection">
+<h2 style="margin-top:22px">3. Arcpontok pontosítása</h2>
+<p>A 3D arckövető automatikusan a felismert anatómiai helyekhez illeszti a narancssárga jelöléseket. Ellenőrizd őket, és csak akkor húzd arrébb, ha valóban szükséges.</p>
+<div class="landmark-legend"><span><i class="legend-dot"></i> Mozgatható mérési pont</span><span>16 pont · kézi korrekció</span></div>
+<div class="landmark-wrap" id="landmarkWrap"><img id="frontPhoto" alt="Szemből készült helyi fotó"><div id="landmarkDots"></div></div>
+<button class="btn primary" id="generate" style="width:100%;margin-top:14px">Négy karakterváltozat generálása</button>
+<div class="status" id="landmarkStatus">A pontokat ellenőrizd a generálás előtt.</div>
+</div>
+</section>
+</div>
+<section class="panel" id="results"><h2>4. Válaszd ki a karaktered</h2><p>A négy jelölt ugyanabból a mért arcból indul, saját simított arci geometriával és a Smuky füstös alsótestével. A fotó nem kerül textúraként a modellre. A kártyákon forgatható 3D előnézet látható.</p><div id="candidateGrid"></div><div class="status" id="selectedStatus">Még nincs kiválasztott karakter.</div></section>
+</main>
+<footer>SMUKY CHARACTER LAB · A kameraképet nem küldjük szerverre. A kamera használatához HTTPS vagy localhost szükséges. A Three.js a 3D előnézethez CDN-ről töltődik be.</footer>
+<script type="module">
+import { getCaptureFrameDimensions } from './src/capture/frame-dimensions.js';
+import { getContainRect } from './src/capture/contain-rect.js';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { generateFaceVariants } from './src/character/face-variants.js';
+import { createFaceModel } from './src/character/face-mesh.js';
+import { createSmokeBody } from './src/character/smoke-body.js';
+import { suggestFaceLandmarks } from './src/image/landmark-suggestions.js';
+import { analyzeCapture } from './src/image/quality-analysis.js';
+import { createLocalFaceLandmarker } from './src/capture/mediapipe-face-landmarker.js';
+import { createFaceMotionTracker } from './src/capture/face-motion-tracker.js';
+import { mapFaceMeshToEditableLandmarks } from './src/capture/mediapipe-landmark-mapping.js';
+import { fuseMultiViewFaceMeshes } from './src/capture/multi-view-face-fusion.js';
+import { assessHeadPose, updatePoseStability } from './src/capture/head-pose-guidance.js';
+import { createCaptureSession, recordCapture, getCaptureProgress, CAPTURE_STEPS } from './src/capture/capture-session.js';
+
+const $ = selector => document.querySelector(selector);
+const video=$('#video'), canvas=$('#captureCanvas'), placeholder=$('#placeholder'), guide=$('#guide');
+canvas.classList.add('preview');
+const analysisCanvas=document.createElement('canvas');
+let previewFrameId=0;
+const startButton=$('#startCamera'), switchButton=$('#switchCamera'), captureButton=$('#capture'), restartButton=$('#restart');
+const cameraStatus=$('#cameraStatus'), stepTitle=$('#stepTitle'), instruction=$('#instruction'), stepList=$('#stepList'), parts=$('#parts');
+let stream=null, facingMode='user', session=createCaptureSession(), frontImage=null, activeStreamTrack=null;
+const landmarkOverlay=$('#landmarkOverlay');let faceLandmarker=null,poseTracker=createFaceMotionTracker(),poseStability={count:0,stepId:'front'},lastVideoTimestamp=-1,poseReady=false;
+let activeStepIndex=0, selectedVariant=null, renderers=[], visionTimer=null, autoCapturePending=false, lastFaceLandmarks=null, lastFaceMatrix=null, frontMeshPoints=null;
+
+function renderProgress(){
+ const progress=getCaptureProgress(session);
+ $('#progressStatus').textContent=progress.completed+' / '+progress.total+' nézet elkészült.';
+ stepList.innerHTML='';
+ for(const step of progress.steps){const el=document.createElement('span');el.className='step-pill'+(step.complete?' green':'');el.textContent=(step.complete?'✓ ':'● ')+step.title;stepList.append(el);}
+ const active=CAPTURE_STEPS[Math.min(activeStepIndex,CAPTURE_STEPS.length-1)];
+ if(active){
+  stepTitle.textContent=progress.ready?'Minden szükséges nézet elkészült':active.title;
+  instruction.textContent=progress.ready?'Most ellenőrizd az előlapi fotó arcpontjait, majd készítsd el a négy karakterváltozatot.':active.instruction;
+  parts.innerHTML='';
+  active.parts.forEach(name=>{const el=document.createElement('div');const done=Boolean(session.captures[active.id]);el.className='part'+(done?' green':'');el.textContent=(done?'✓ ':'● ')+name;parts.append(el);});
+ }
+ captureButton.disabled=!stream||progress.ready;
+ captureButton.textContent=progress.ready?'Felvételek elkészültek':'Felvétel készítése';
+ if(progress.ready){cameraStatus.textContent='Minden nézet rögzítve. A kamera leállítható; folytasd az arcpontokkal.';cameraStatus.className='status good';}
+}
+function setStep(index){activeStepIndex=Math.min(index,CAPTURE_STEPS.length-1);renderProgress();}
+async function stopCamera(){if(visionTimer){clearInterval(visionTimer);visionTimer=null;}if(faceLandmarker){faceLandmarker.close();faceLandmarker=null;}poseReady=false;landmarkOverlay.classList.remove('on');const overlayContext=landmarkOverlay.getContext('2d');overlayContext.clearRect(0,0,landmarkOverlay.width,landmarkOverlay.height);if(previewFrameId){cancelAnimationFrame(previewFrameId);previewFrameId=0;}if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}video.pause();video.srcObject=null;canvas.classList.remove('on');guide.classList.remove('on');placeholder.style.display='block';switchButton.disabled=true;captureButton.disabled=true;}
+async function startCamera(){
+ try{
+  await stopCamera();
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facingMode},width:{ideal:1280},height:{ideal:960}}});
+  video.srcObject=stream;await video.play();canvas.classList.add('on');placeholder.style.display='none';guide.classList.add('on');
+  switchButton.disabled=false;restartButton.disabled=false;captureButton.disabled=false;
+  cameraStatus.textContent='A kamera aktív. Betöltöm a helyi arcpontkövetőt…';cameraStatus.className='status';
+  try{faceLandmarker=await createLocalFaceLandmarker();poseTracker=createFaceMotionTracker();poseStability={count:0,stepId:CAPTURE_STEPS[activeStepIndex]?.id||'front'};lastVideoTimestamp=-1;poseReady=true;landmarkOverlay.width=canvas.width;landmarkOverlay.height=canvas.height;landmarkOverlay.classList.add('on');cameraStatus.textContent='Arcpontkövetés aktív. Nézz egyenesen a kamerába a semleges fejhelyzet kalibrálásához.';cameraStatus.className='status good';}
+  catch(modelError){faceLandmarker=null;poseReady=false;cameraStatus.textContent='Az arcpontkövető nem tölthető be. A kamera működik, de az automatikus rögzítés biztonsági okból kikapcsolt; a felvételeket kézzel készítheted.';cameraStatus.className='status warn';}
+  const track=stream.getVideoTracks()[0];activeStreamTrack=track;$('#visionBadge').textContent='Élő helyi képelemzés indul…';
+  const drawPreview=()=>{if(!stream)return;if(video.readyState>=2&&video.videoWidth&&video.videoHeight){drawVisibleVideoFrame(canvas);if(landmarkOverlay.width!==canvas.width)landmarkOverlay.width=canvas.width;if(landmarkOverlay.height!==canvas.height)landmarkOverlay.height=canvas.height;fitGuideToPreview();}previewFrameId=requestAnimationFrame(drawPreview);};drawPreview();
+  visionTimer=setInterval(analyzeLiveFrame,80);
+ }catch(error){
+  const messages={NotAllowedError:'A kameraengedélyt megtagadtad. Engedélyezd a böngésző beállításaiban, majd próbáld újra.',NotFoundError:'Nem található kamera ezen az eszközön.',NotReadableError:'A kamera foglalt vagy nem érhető el.'};
+  cameraStatus.textContent=messages[error.name]||('A kamera nem indítható: '+error.message);cameraStatus.className='status warn';
+ }
+}
+/**
+ * Preview is object-fit:contain. Capture the complete intrinsic frame so the
+ * saved photo and visible image share identical source bounds and aspect ratio.
+ */
+function drawVisibleVideoFrame(target, maxWidth=0){
+ const sourceWidth=video.videoWidth,sourceHeight=video.videoHeight;
+ if(!sourceWidth||!sourceHeight)throw new Error('A kamera képkockája még nem érhető el.');
+ const {width,height}=getCaptureFrameDimensions(sourceWidth,sourceHeight,maxWidth);
+ if(target.width!==width)target.width=width;
+ if(target.height!==height)target.height=height;
+ const ctx=target.getContext('2d',{willReadFrequently:true});
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,width,height);
+ if(facingMode==='user'){ctx.translate(width,0);ctx.scale(-1,1);}
+ ctx.drawImage(video,0,0,sourceWidth,sourceHeight,0,0,width,height);ctx.restore();
+ return target;
+}
+function fitGuideToPreview(){
+ const box=$('.camera-box'),rect=box.getBoundingClientRect();
+ if(!canvas.width||!canvas.height||!rect.width||!rect.height)return;
+ const bounds=getContainRect(rect.width,rect.height,canvas.width,canvas.height);
+ guide.style.left=bounds.left+'px';guide.style.top=bounds.top+'px';
+ guide.style.width=bounds.width+'px';guide.style.height=bounds.height+'px';
+}
+function drawTrackedLandmarks(points){
+ if(!landmarkOverlay.width||!landmarkOverlay.height)return;
+ const ctx=landmarkOverlay.getContext('2d');ctx.clearRect(0,0,landmarkOverlay.width,landmarkOverlay.height);
+ const ids=[10,151,9,33,133,362,263,1,61,291,152,234,454];
+ ctx.fillStyle='#5de1d0';ctx.strokeStyle='#07141a';ctx.lineWidth=2;
+ for(const id of ids){const p=points[id];if(!p)continue;ctx.beginPath();ctx.arc(p.x*landmarkOverlay.width,p.y*landmarkOverlay.height,Math.max(3,landmarkOverlay.width/240),0,Math.PI*2);ctx.fill();ctx.stroke();}
+}
+function analyzeLiveFrame(){
+ if(!stream||video.readyState<2||!video.videoWidth||!video.videoHeight)return;
+ try{
+  if(!canvas.width||!canvas.height)return;
+  const badge=$('#visionBadge'),step=CAPTURE_STEPS[activeStepIndex];
+  if(!faceLandmarker){badge.textContent='Arcpontkövető nem elérhető. Használd a kézi felvételt.';badge.className='vision-badge';return;}
+  const timestamp=Math.max(lastVideoTimestamp+1,Math.round(performance.now()));lastVideoTimestamp=timestamp;
+  const result=faceLandmarker.detectForVideo(canvas,timestamp);
+  const points=result.faceLandmarks?.[0];
+  if(!points){drawTrackedLandmarks([]);poseStability={count:0,stepId:step?.id||'front'};badge.textContent='Nem látok arcot. Igazítsd az arcod a kamerába.';badge.className='vision-badge';return;}
+  drawTrackedLandmarks(points);lastFaceLandmarks=points.map(p=>({x:p.x,y:p.y,z:p.z,...(Number.isFinite(p.visibility)?{visibility:p.visibility}:{})}));lastFaceMatrix=result.facialTransformationMatrixes?.[0]?.data||result.facialTransformationMatrixes?.[0]||null;
+  let pose=poseTracker.update(result);
+  if(!pose.valid&&pose.reason==='calibration-required'){
+   poseTracker.calibrate(result);pose=poseTracker.update(result);
+   if(!pose.valid){badge.textContent='Fejpozíció kalibrálása… nézz egyenesen a kamerába.';badge.className='vision-badge';return;}
+  }
+  if(!pose.valid){poseStability={count:0,stepId:step?.id||'front'};badge.textContent='Tartsd az arcod a keretben.';badge.className='vision-badge';return;}
+  const assessment=assessHeadPose(pose,step?.id||'front');
+  badge.className='vision-badge'+(assessment.ready?' good':'');
+  badge.textContent=assessment.message+' · Yaw '+pose.yaw.toFixed(0)+'° · Pitch '+pose.pitch.toFixed(0)+'° · Roll '+pose.roll.toFixed(0)+'°';
+  poseStability=updatePoseStability(poseStability,assessment,step?.id||'front');
+  if(assessment.ready&&!poseStability.capture){badge.textContent+=' · Automatikus fotó '+(4-poseStability.count)+' stabil képkocka múlva';}
+  else if(assessment.ready&&poseStability.capture&&!autoCapturePending){
+   badge.textContent+=' · Stabil pozíció – fotó készül…';autoCapturePending=true;
+   requestAnimationFrame(()=>{captureCurrent(true);autoCapturePending=false;});
+  }
+ }catch(error){$('#visionBadge').textContent='A fejpozíció elemzése most nem értékelhető. Próbáld újra vagy készíts kézi felvételt.';poseStability={count:0,stepId:CAPTURE_STEPS[activeStepIndex]?.id||'front'};}
+}
+function captureCurrent(fromAuto=false){
+ if(autoCapturePending&&!fromAuto)return;
+ if(!stream||video.readyState<2||!canvas.width||!canvas.height)return;
+ const step=CAPTURE_STEPS[activeStepIndex];
+ const w=video.videoWidth,h=video.videoHeight;if(!w||!h)return;
+ drawVisibleVideoFrame(canvas);
+ // Evaluate a reduced local copy before accepting either manual or automatic capture.
+ const qualityContext=analysisCanvas.getContext('2d',{willReadFrequently:true});
+ // Assess the face itself, not the often-sharp industrial/background scene.
+ const faceIds=[10,152,234,454],facePoints=faceIds.map(id=>lastFaceLandmarks?.[id]).filter(Boolean);
+ let sx=0,sy=0,sw=canvas.width,sh=canvas.height;
+ if(facePoints.length===4){
+  const xs=facePoints.map(p=>p.x*canvas.width),ys=facePoints.map(p=>p.y*canvas.height);
+  const left=Math.max(0,Math.min(...xs)-Math.max(...xs)*.04),right=Math.min(canvas.width,Math.max(...xs)+Math.max(...xs)*.04);
+  const top=Math.max(0,Math.min(...ys)-canvas.height*.035),bottom=Math.min(canvas.height,Math.max(...ys)+canvas.height*.035);
+  sx=left;sy=top;sw=Math.max(1,right-left);sh=Math.max(1,bottom-top);
+ }
+ const scale=Math.min(1,320/Math.max(sw,sh));analysisCanvas.width=Math.max(32,Math.round(sw*scale));analysisCanvas.height=Math.max(32,Math.round(sh*scale));
+ qualityContext.drawImage(canvas,sx,sy,sw,sh,0,0,analysisCanvas.width,analysisCanvas.height);
+ const quality=analyzeCapture(qualityContext.getImageData(0,0,analysisCanvas.width,analysisCanvas.height));
+ if(!quality.passed){const badge=$('#visionBadge');badge.className='vision-badge';badge.textContent='Kép nem megfelelő ('+quality.score+'/100): '+quality.feedback.join(' ');cameraStatus.textContent='Ezt a képet nem mentettem el. '+quality.feedback.join(' ');cameraStatus.className='status warn';return;}
+ const url=canvas.toDataURL('image/jpeg',.92);
+ session=recordCapture(session,step.id,url,true,lastFaceLandmarks&&lastFaceMatrix?{landmarks:lastFaceLandmarks,matrix:lastFaceMatrix}:null);
+ poseStability={count:0,stepId:CAPTURE_STEPS[activeStepIndex+1]?.id||step.id};
+ if(step.id==='front'){frontImage=url;frontMeshPoints=lastFaceLandmarks?lastFaceLandmarks.map(p=>({...p})):null;}
+ activeStepIndex=Math.min(activeStepIndex+1,CAPTURE_STEPS.length-1);renderProgress();
+ if(getCaptureProgress(session).ready){
+  $('#landmarkSection').style.display='block';
+  $('#frontPhoto').src=frontImage;
+  stopCamera();
+  $('#landmarkStatus').textContent='Az öt nézet elkészült. Most igazítsd a 16 mérési pontot az előlapi fotóhoz.';
+  $('#landmarkSection').scrollIntoView({behavior:'smooth',block:'start'});
+ }else{
+  cameraStatus.textContent='Felvétel automatikusan rögzítve. Következő: '+CAPTURE_STEPS[activeStepIndex].title+'.';
+  cameraStatus.className='status good';
+ }
+}
+startButton.addEventListener('click',startCamera);
+switchButton.addEventListener('click',async()=>{facingMode=facingMode==='user'?'environment':'user';await startCamera();});
+captureButton.addEventListener('click',()=>captureCurrent(false));
+restartButton.addEventListener('click',async()=>{session=createCaptureSession();activeStepIndex=0;frontImage=null;frontMeshPoints=null;lastFaceLandmarks=null;lastFaceMatrix=null;poseTracker=createFaceMotionTracker();poseStability={count:0,stepId:'front'};autoCapturePending=false;selectedVariant=null;disposeCandidates();$('#landmarkSection').style.display='none';$('#results').style.display='none';for(const key of landmarkKeys)landmarks[key]={x:template[key][0],y:template[key][1]};renderProgress();cameraStatus.textContent='A felvételi folyamat újraindult.';cameraStatus.className='status good';if(stream){captureButton.disabled=false;restartButton.disabled=false;}else{await startCamera();}});
+window.addEventListener('pagehide',stopCamera);
+
+const landmarkKeys=['faceTop','chin','leftCheek','rightCheek','leftEyeOuter','leftEyeInner','rightEyeInner','rightEyeOuter','leftBrow','rightBrow','noseTip','noseLeft','noseRight','mouthLeft','mouthRight','mouthCenter'];
+const template={
+ faceTop:[.5,.12],chin:[.5,.88],leftCheek:[.22,.52],rightCheek:[.78,.52],
+ leftEyeOuter:[.32,.39],leftEyeInner:[.45,.4],rightEyeInner:[.55,.4],rightEyeOuter:[.68,.39],
+ leftBrow:[.385,.32],rightBrow:[.615,.32],noseTip:[.5,.59],noseLeft:[.46,.56],noseRight:[.54,.56],
+ mouthLeft:[.41,.7],mouthRight:[.59,.7],mouthCenter:[.5,.7]
+};
+const landmarks=Object.fromEntries(landmarkKeys.map(key=>[key,{x:template[key][0],y:template[key][1]}]));
+function buildLandmarkDots(){
+ const host=$('#landmarkDots');host.innerHTML='';
+ landmarkKeys.forEach((key,index)=>{
+  const dot=document.createElement('button');dot.type='button';dot.className='landmark-dot';dot.title=key;dot.setAttribute('aria-label','Arcpont: '+key);dot.dataset.key=key;
+  const place=()=>{dot.style.left=(landmarks[key].x*100)+'%';dot.style.top=(landmarks[key].y*100)+'%';};place();
+  let dragging=false;
+  dot.addEventListener('pointerdown',event=>{dragging=true;dot.setPointerCapture(event.pointerId);event.preventDefault();});
+  dot.addEventListener('pointermove',event=>{if(!dragging)return;const rect=$('#frontPhoto').getBoundingClientRect();landmarks[key].x=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));landmarks[key].y=Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height));place();});
+  dot.addEventListener('pointerup',()=>dragging=false);dot.addEventListener('pointercancel',()=>dragging=false);host.append(dot);
+ });
+}
+function initializeLandmarksFromPhoto(){
+ const photo=$('#frontPhoto');
+ if(!photo.naturalWidth||!photo.naturalHeight)return;
+ const source=document.createElement('canvas');source.width=photo.naturalWidth;source.height=photo.naturalHeight;
+ const context=source.getContext('2d',{willReadFrequently:true});context.drawImage(photo,0,0);
+ try{
+  const proposal=frontMeshPoints?{available:true,landmarks:mapFaceMeshToEditableLandmarks(frontMeshPoints),reason:'A kamera 3D arcpontkövetője közvetlenül elhelyezte a 16 szerkeszthető geometriai pontot.'}:suggestFaceLandmarks(context.getImageData(0,0,source.width,source.height));
+  if(proposal.available){
+   for(const key of landmarkKeys)landmarks[key]={...proposal.landmarks[key]};
+   $('#landmarkStatus').textContent=proposal.reason+' A pontok automatikusan a felismert szemekhez, orrhoz, szájhoz és arckontúrhoz kerültek; csak szükség esetén igazíts rajtuk.';
+   $('#landmarkStatus').className='status good';
+  }else{
+   $('#landmarkStatus').textContent=proposal.reason+' A pontok csak sablonként jelennek meg; igazítsd őket kézzel.';
+   $('#landmarkStatus').className='status warn';
+  }
+ }catch(error){
+  $('#landmarkStatus').textContent='Az automatikus kezdőpont-javaslat nem sikerült. A pontok kézzel továbbra is mozgathatók.';
+  $('#landmarkStatus').className='status warn';
+ }
+ buildLandmarkDots();
+}
+$('#frontPhoto').addEventListener('load',initializeLandmarksFromPhoto);
+
+function makeMaterials(){
+ return {
+  skin:new THREE.MeshStandardMaterial({color:0xf0c7a6,roughness:.82}),
+  hair:new THREE.MeshStandardMaterial({color:0x493326,roughness:.9}),
+  eyeWhite:new THREE.MeshStandardMaterial({color:0xfffdf7,roughness:.5}),
+  iris:new THREE.MeshStandardMaterial({color:0x4b7180,roughness:.4}),
+  pupil:new THREE.MeshStandardMaterial({color:0x20242a,roughness:.3}),
+  brow:new THREE.MeshStandardMaterial({color:0x493326,roughness:.9}),
+  mouth:new THREE.MeshStandardMaterial({color:0x9b5555,roughness:.8})
+ };
+}
+function disposeCandidates(){renderers.forEach(item=>{item.controls.dispose();item.renderer.dispose();});renderers=[];$('#candidateGrid').innerHTML='';}
+function renderCandidates(variants){
+ disposeCandidates();const host=$('#candidateGrid');
+ variants.forEach((variant,index)=>{
+  const card=document.createElement('div');card.className='candidate';const c=document.createElement('canvas');const name=document.createElement('strong');name.textContent='Változat '+(index+1);const choose=document.createElement('button');choose.className='btn';choose.textContent='Ezt választom';card.append(c,name,choose);host.append(card);
+  const renderer=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0x0b1225,1);
+  const scene=new THREE.Scene();scene.add(new THREE.HemisphereLight(0xffffff,0x596078,2));const light=new THREE.DirectionalLight(0xffffff,2.4);light.position.set(3,4,5);scene.add(light);
+  const camera=new THREE.PerspectiveCamera(32,1,.1,30);camera.position.set(0,.15,5.2);
+  const group=new THREE.Group();const palette=[{skin:0xf0c7a6,hair:0x493326,shirt:0x4f9eae,smoke:0x75d8d1},{skin:0xe9b995,hair:0x6a3d2c,shirt:0x6c83c7,smoke:0x9b8bea},{skin:0xf3d0ad,hair:0x342c2b,shirt:0x4c9a75,smoke:0x85d7a8},{skin:0xd9a17f,hair:0x7a4a35,shirt:0xc27b57,smoke:0xe7a77e}][index];
+  const mats=makeMaterials();mats.skin.color.setHex(palette.skin);mats.hair.color.setHex(palette.hair);mats.brow.color.setHex(palette.hair);
+  const face=createFaceModel(THREE,variant.parameters,mats);face.position.y=.12;face.scale.set(.92,.92,.92);group.add(face);
+  const body=createSmokeBody(THREE,{skin:mats.skin},{shirtColor:palette.shirt,smokeColor:palette.smoke});body.position.y=.12;group.add(body);scene.add(group);
+  group.userData.smukyBody=body;
+  const controls=new OrbitControls(camera,c);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=3.8;controls.maxDistance=7;controls.target.set(0,-.35,0);
+  const resize=()=>{const rect=card.getBoundingClientRect();renderer.setSize(Math.max(120,rect.width-16),190,false);camera.aspect=(Math.max(120,rect.width-16))/190;camera.updateProjectionMatrix();renderer.render(scene,camera);};resize();
+  const animate=()=>{if(!card.isConnected)return;requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);};animate();
+  choose.addEventListener('click',()=>{selectedVariant=variant.id;$('#selectedStatus').textContent='Kiválasztott karakter: '+variant.id+'. A következő fejlesztés a finomhangolás és a teljes megjelenés szerkesztése.';document.querySelectorAll('.candidate').forEach(el=>el.style.borderColor='var(--line)');card.style.borderColor='var(--green)';});
+  renderers.push({renderer,controls});
+ });
+ $('#results').style.display='block';$('#results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('#generate').addEventListener('click',()=>{
+ try{
+  const baseVariants=generateFaceVariants(landmarks,1);
+  const meshViews=Object.keys(session.faceMeshes||{}).length?fuseMultiViewFaceMeshes(session.faceMeshes):null;
+  const variants=meshViews?baseVariants.map(variant=>({...variant,parameters:{...variant.parameters,multiViewSurface:meshViews.points}})):baseVariants;
+  if(meshViews)$('#landmarkStatus').textContent='A '+meshViews.views.length+' felvételi nézet 3D arcpontjai összeillesztve; a térbeli mélységadat a fejfelület kialakításában is részt vesz.';
+  renderCandidates(variants);
+  $('#landmarkStatus').textContent='Négy geometriai karakterjelölt elkészült. A fotó nem textúra: az arcot a módosítható geometriai paraméterek építik fel.';
+  $('#landmarkStatus').className='status good';
+ }catch(error){$('#landmarkStatus').textContent='Nem sikerült a generálás: '+error.message;$('#landmarkStatus').className='status warn';}
+});
+renderProgress();
+</script>
+</body></html>
