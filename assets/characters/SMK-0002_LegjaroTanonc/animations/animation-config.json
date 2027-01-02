@@ -1,0 +1,119 @@
+{
+  "assetId": "SMK-0002",
+  "default": "idle",
+  "defaultBlend": 0.25,
+  "states": {
+    "idle": {
+      "clip": "idle",
+      "loop": true,
+      "duration": 3.2,
+      "blend": 0.25,
+      "priority": 0,
+      "next": null
+    },
+    "move": {
+      "clip": "move",
+      "loop": true,
+      "duration": 1.6,
+      "blend": 0.25,
+      "priority": 0,
+      "next": null
+    },
+    "turn": {
+      "clip": "turn",
+      "loop": false,
+      "duration": 1.4,
+      "blend": 0.25,
+      "priority": 1,
+      "next": "idle"
+    },
+    "look": {
+      "clip": "look",
+      "loop": false,
+      "duration": 3.0,
+      "blend": 0.25,
+      "priority": 1,
+      "next": "idle"
+    },
+    "happy": {
+      "clip": "happy",
+      "loop": false,
+      "duration": 1.6,
+      "blend": 0.25,
+      "priority": 1,
+      "next": "idle"
+    },
+    "sad": {
+      "clip": "sad",
+      "loop": true,
+      "duration": 3.2,
+      "blend": 0.25,
+      "priority": 1,
+      "next": null
+    },
+    "surprised": {
+      "clip": "surprised",
+      "loop": false,
+      "duration": 1.4,
+      "blend": 0.25,
+      "priority": 1,
+      "next": "idle"
+    },
+    "wave": {
+      "clip": "wave",
+      "loop": false,
+      "duration": 2.0,
+      "blend": 0.25,
+      "priority": 1,
+      "next": "idle"
+    },
+    "jump": {
+      "clip": "jump",
+      "loop": false,
+      "duration": 1.5,
+      "blend": 0.25,
+      "priority": 2,
+      "next": "idle"
+    },
+    "hide": {
+      "clip": "hide",
+      "loop": false,
+      "duration": 2.4,
+      "blend": 0.25,
+      "priority": 2,
+      "next": "idle"
+    },
+    "glide": {
+      "clip": "glide",
+      "loop": true,
+      "duration": 2.4,
+      "blend": 0.25,
+      "priority": 0,
+      "next": null
+    },
+    "dash": {
+      "clip": "dash",
+      "loop": true,
+      "duration": 0.9,
+      "blend": 0.25,
+      "priority": 0,
+      "next": null
+    },
+    "float": {
+      "clip": "float",
+      "loop": true,
+      "duration": 4.0,
+      "blend": 0.25,
+      "priority": 0,
+      "next": null
+    },
+    "cast": {
+      "clip": "cast",
+      "loop": false,
+      "duration": 2.2,
+      "blend": 0.25,
+      "priority": 1,
+      "next": "idle"
+    }
+  }
+}

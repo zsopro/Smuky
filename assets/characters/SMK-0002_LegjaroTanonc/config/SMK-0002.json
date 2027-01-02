@@ -1,0 +1,316 @@
+{
+  "id": "SMK-0002",
+  "type": "character",
+  "name": "Légjáró tanonc",
+  "version": "1.0.0",
+  "style": {
+    "id": "STY-0001",
+    "name": "Füstfény"
+  },
+  "model": "../model/SMK-0002.glb",
+  "smokeVariants": {
+    "mist": "../model/variants/smoke-mist.glb",
+    "spiral": "../model/variants/smoke-spiral.glb",
+    "vortex": "../model/variants/smoke-vortex.glb",
+    "flame": "../model/variants/smoke-flame.glb",
+    "particles": "../model/variants/smoke-particles.glb"
+  },
+  "defaultSmoke": "spiral",
+  "animationConfig": "../animations/animation-config.json",
+  "smokeMaterial": "../materials/smoke-material.js",
+  "components": [
+    "MagicEffect",
+    "Head",
+    "Face",
+    "Eyes",
+    "Eyebrows",
+    "Nose",
+    "Mouth",
+    "Hair",
+    "HairAccessories",
+    "UpperBody",
+    "Clothing",
+    "ChestAccessory",
+    "SmokeBody"
+  ],
+  "appearance": {
+    "colors": {
+      "skin": "#F6BC97",
+      "hair": "#CDBBEA",
+      "hairHighlight": "#E6DCF8",
+      "eye": "#08666E",
+      "clothing": "#154650",
+      "trim": "#F7B92D",
+      "gem": "#4FF3FD",
+      "smoke": "#A892F5",
+      "smokeGlow": "#D1F6FD"
+    },
+    "parameters": {
+      "faceShape": 0,
+      "eyeWidth": 0,
+      "eyeHeight": 0,
+      "eyeSpacing": 0,
+      "eyeTilt": 0,
+      "eyebrowShape": 0,
+      "browAsymmetry": 0,
+      "noseSize": 0,
+      "mouthWidth": 0,
+      "mouthCurvature": 0,
+      "cheekShape": 0
+    },
+    "parameterRange": [
+      -1,
+      1
+    ]
+  },
+  "animations": [
+    "idle",
+    "move",
+    "turn",
+    "look",
+    "happy",
+    "sad",
+    "surprised",
+    "wave",
+    "jump",
+    "hide",
+    "glide",
+    "dash",
+    "float",
+    "cast"
+  ],
+  "expressions": [
+    "blink",
+    "happy",
+    "surprised",
+    "curious",
+    "energetic",
+    "sad",
+    "determined",
+    "thinking",
+    "wink"
+  ],
+  "rig": {
+    "bones": [
+      {
+        "name": "root",
+        "parent": null,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "hips",
+        "parent": "root",
+        "position": [
+          0.0,
+          0.93,
+          0.0
+        ]
+      },
+      {
+        "name": "chest",
+        "parent": "hips",
+        "position": [
+          0.0,
+          1.08,
+          0.0
+        ]
+      },
+      {
+        "name": "head",
+        "parent": "chest",
+        "position": [
+          0.0,
+          1.27,
+          0.0
+        ]
+      },
+      {
+        "name": "shoulderL",
+        "parent": "chest",
+        "position": [
+          0.17,
+          1.17,
+          0.0
+        ]
+      },
+      {
+        "name": "elbowL",
+        "parent": "shoulderL",
+        "position": [
+          0.31,
+          0.99,
+          0.03
+        ]
+      },
+      {
+        "name": "wristL",
+        "parent": "elbowL",
+        "position": [
+          0.44,
+          0.88,
+          0.1
+        ]
+      },
+      {
+        "name": "shoulderR",
+        "parent": "chest",
+        "position": [
+          -0.17,
+          1.17,
+          0.0
+        ]
+      },
+      {
+        "name": "elbowR",
+        "parent": "shoulderR",
+        "position": [
+          -0.31,
+          0.99,
+          0.03
+        ]
+      },
+      {
+        "name": "wristR",
+        "parent": "elbowR",
+        "position": [
+          -0.44,
+          0.88,
+          0.1
+        ]
+      },
+      {
+        "name": "tail1",
+        "parent": "hips",
+        "position": [
+          0.0,
+          1.02,
+          0.0
+        ]
+      },
+      {
+        "name": "tail2",
+        "parent": "tail1",
+        "position": [
+          0.0032204664723032095,
+          0.8326225072886299,
+          -0.01674174927113703
+        ]
+      },
+      {
+        "name": "tail3",
+        "parent": "tail2",
+        "position": [
+          0.07688303206997088,
+          0.6282365014577259,
+          -0.09051708454810496
+        ]
+      },
+      {
+        "name": "tail4",
+        "parent": "tail3",
+        "position": [
+          0.1657206413994169,
+          0.44045989795918356,
+          -0.09490268221574338
+        ]
+      },
+      {
+        "name": "tail5",
+        "parent": "tail4",
+        "position": [
+          0.004319067055393484,
+          0.3011272303206997,
+          0.002071370262390692
+        ]
+      },
+      {
+        "name": "tail6",
+        "parent": "tail5",
+        "position": [
+          -0.16360422740524785,
+          0.1916089650145772,
+          -0.008121355685131247
+        ]
+      },
+      {
+        "name": "tail7",
+        "parent": "tail6",
+        "position": [
+          -0.07780011661807563,
+          0.07342833819241973,
+          -0.07806460641399421
+        ]
+      },
+      {
+        "name": "tail8",
+        "parent": "tail7",
+        "position": [
+          0.11392499999999997,
+          0.06471499999999998,
+          -0.07808000000000001
+        ]
+      },
+      {
+        "name": "orb",
+        "parent": "wristL",
+        "position": [
+          0.535,
+          0.965,
+          0.17
+        ]
+      }
+    ]
+  },
+  "smoke": {
+    "color": "#A892F5",
+    "glow": "#D1F6FD",
+    "waveAmplitude": 0.018,
+    "waveSpeed": 1.6,
+    "trail": 0.16,
+    "recovery": 4.0
+  },
+  "lod": {
+    "levels": [
+      {
+        "name": "LOD0",
+        "suffix": "_LOD0",
+        "minDistance": 0,
+        "smokeDetail": 1,
+        "triangles": 72650,
+        "drawCalls": 22
+      },
+      {
+        "name": "LOD1",
+        "suffix": "_LOD1",
+        "minDistance": 5,
+        "smokeDetail": 0.6,
+        "triangles": 33841,
+        "drawCalls": 22
+      },
+      {
+        "name": "LOD2",
+        "suffix": "_LOD2",
+        "minDistance": 12,
+        "smokeDetail": 0,
+        "triangles": 18001,
+        "drawCalls": 22
+      }
+    ]
+  },
+  "optimization": {
+    "textures": 0,
+    "vertexColors": true,
+    "sharedSkeleton": true
+  },
+  "compatibility": {
+    "format": "glTF 2.0",
+    "three": "0.169.0",
+    "up": "+Y",
+    "forward": "+Z",
+    "unit": "meter"
+  }
+}

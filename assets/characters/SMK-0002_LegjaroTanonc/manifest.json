@@ -1,0 +1,131 @@
+{
+  "id": "SMK-0002",
+  "version": "1.0.0",
+  "files": [
+    {
+      "path": "animations/animation-config.json",
+      "bytes": 2186,
+      "sha256": "62115a85e4237f4049363aeb716887a9751b2af36c488512e7b04133a183ae77"
+    },
+    {
+      "path": "config/SMK-0002.json",
+      "bytes": 5929,
+      "sha256": "72f254b33365f0cd3faff8428fc1832850b6d6362c219ffe974d9853f48ba027"
+    },
+    {
+      "path": "documentation/README.md",
+      "bytes": 1209,
+      "sha256": "25ad8590df7b359d57cfee39e418c488b9e6e2043fdc6d694f0da8d3e796f7ff"
+    },
+    {
+      "path": "documentation/gen.py",
+      "bytes": 34580,
+      "sha256": "9c35505af253c8b15f78d5e6b8c536861dda975a97daf52950fe7a75fbf814c5"
+    },
+    {
+      "path": "documentation/render.py",
+      "bytes": 5629,
+      "sha256": "029d952000e79bcaefb2c73afaeee9874cfb6289e278627013caabaa582e9b3c"
+    },
+    {
+      "path": "documentation/test-results.txt",
+      "bytes": 1154,
+      "sha256": "56c094698ca8252cba8f94323523b158140f1047787b731400138b8ad5b921bd"
+    },
+    {
+      "path": "materials/smoke-material.js",
+      "bytes": 1778,
+      "sha256": "b179ac44f0583801ddf6ae2ea0cfb7f3fe12c153978e66f02dadce5b21fd2ab0"
+    },
+    {
+      "path": "model/SMK-0002.glb",
+      "bytes": 12553744,
+      "sha256": "256d35f517e1da3ad5a1e540c0af55eea2d47bfe2c02c4a4590cf44832cdf50f"
+    },
+    {
+      "path": "model/variants/smoke-flame.glb",
+      "bytes": 527380,
+      "sha256": "d76c642c4234087b7aac7f0d726fbb1acca85de8c599b5309bda5485b56123d4"
+    },
+    {
+      "path": "model/variants/smoke-mist.glb",
+      "bytes": 911624,
+      "sha256": "f1dcc93c73c7a0c86ac5b17fd64ae46c0b3c392b74c25d36fd0b7a086579ba6c"
+    },
+    {
+      "path": "model/variants/smoke-particles.glb",
+      "bytes": 502660,
+      "sha256": "5edffd51b6403bbf1cc6dfe23a69166d2d1deac963f48d5067f0092a337aee22"
+    },
+    {
+      "path": "model/variants/smoke-spiral.glb",
+      "bytes": 469432,
+      "sha256": "d3043260c6655b74d558e33d710fe15cac74b8358993ee7a2511bc92410dc002"
+    },
+    {
+      "path": "model/variants/smoke-vortex.glb",
+      "bytes": 573880,
+      "sha256": "929edc99e76e90a1511a03b44d38abd1a6371541d3e3b3ed782018aa9aa47e88"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 971,
+      "sha256": "b0d207d6ac1780b3e7ea17de343041bb41a65599caf2d965a6ae6a4d1a156ccd"
+    },
+    {
+      "path": "package.json",
+      "bytes": 276,
+      "sha256": "b1c1c5b84a6db6f7086f58a4cb555570243b2b5bf0733c502dcae202b24d97e6"
+    },
+    {
+      "path": "previews/animations.png",
+      "bytes": 1034503,
+      "sha256": "1ce3c56e893c35c0131ea2b41d2a18bcdb37f87cda4c6afc7dd56830455a6cc4"
+    },
+    {
+      "path": "previews/back.png",
+      "bytes": 301716,
+      "sha256": "6960c45e0d3a91532ce9ad5026e6da2dad8b004ac31f7bcba0a4389f90151a16"
+    },
+    {
+      "path": "previews/expressions.png",
+      "bytes": 453132,
+      "sha256": "bc6ff95d1b3e2081a4a61debbc3c359267ef716c80870d44c609914268a6a37d"
+    },
+    {
+      "path": "previews/front.png",
+      "bytes": 333509,
+      "sha256": "fe3a934d3fadb232b204f032cee7233afc1a9378739ed97fcde93f390b31c050"
+    },
+    {
+      "path": "previews/side.png",
+      "bytes": 280478,
+      "sha256": "e4f5ac3f366fceeff02d1b546f6fa7956823bdd3a0a94029ba96387402df7de7"
+    },
+    {
+      "path": "previews/smoke-variants.png",
+      "bytes": 441575,
+      "sha256": "c7a8716d3a18dba9baaf6e48920c69a436de7a1c15c28ec2ab26fed8bb418f6f"
+    },
+    {
+      "path": "previews/three-quarter.png",
+      "bytes": 328232,
+      "sha256": "fcc04756a559b83e7f6c683fc10eeda554c89ab488478bc712b5b2685c809cc2"
+    },
+    {
+      "path": "previews/turnaround.png",
+      "bytes": 1192776,
+      "sha256": "3bb5f11ab51c9a1cd80dadb6e3d2a77212a067606f2e1828af886e24de3b45fe"
+    },
+    {
+      "path": "tests/test.mjs",
+      "bytes": 2852,
+      "sha256": "5001a0000ed133a932432b84e9472cf5d8f542b45300a92131ccc232aa38057a"
+    },
+    {
+      "path": "textures/README.txt",
+      "bytes": 61,
+      "sha256": "5cebceb23b37ea245c1cf76b3f3f648e32a979090527a6fe8f9f3bfb036aaea7"
+    }
+  ]
+}

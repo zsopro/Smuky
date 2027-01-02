@@ -22,6 +22,13 @@
       "type": "style",
       "name": "Füstfény",
       "version": "1.0.0"
+    },
+    {
+      "id": "SMK-0002",
+      "type": "character",
+      "name": "Légjáró tanonc",
+      "version": "1.0.0",
+      "path": "characters/SMK-0002_LegjaroTanonc/manifest.json"
     }
   ]
 }
