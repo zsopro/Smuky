@@ -9,6 +9,14 @@
       "version": "1.0.0",
       "manifest": "characters/SMK-0001_SmukyBase/manifest.json",
       "status": "awaiting-model"
+    },
+    {
+      "id": "LVL-0001",
+      "type": "level",
+      "name": "Green Island",
+      "version": "0.1.0",
+      "manifest": "levels/LVL-0001_GreenIsland/manifest.json",
+      "status": "structure-prepared"
     }
   ]
 }
