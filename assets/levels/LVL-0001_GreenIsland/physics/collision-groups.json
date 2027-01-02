@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0.0",
+  "levelId": "LVL-0001",
+  "groups": [
+    {"id":"COL-0001","name":"world-static","description":"Talaj, sziklák és statikus épületelemek"},
+    {"id":"COL-0002","name":"player-character","description":"A játékos karaktere"},
+    {"id":"COL-0003","name":"interactive-object","description":"Mozgatható és interaktív objektumok"},
+    {"id":"COL-0004","name":"water-volume","description":"Vízterületek és vízhez kapcsolódó érzékelők"}
+  ],
+  "note": "A konkrét collider geometriák a pályaelemek elkészültekor kerülnek ide vagy a modellekhez kapcsolódó fizikai assetekbe."
+}
