@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0.0",
+  "assetId": "SMK-0001",
+  "clips": [
+    {"id":"ANI-0001","name":"Idle","state":"idle","loop":true},
+    {"id":"ANI-0002","name":"Move","state":"move","loop":true},
+    {"id":"ANI-0003","name":"Turn","state":"turn","loop":false},
+    {"id":"ANI-0004","name":"Look","state":"look","loop":false},
+    {"id":"ANI-0005","name":"Happy","state":"happy","loop":false},
+    {"id":"ANI-0006","name":"Sad","state":"sad","loop":false},
+    {"id":"ANI-0007","name":"Surprised","state":"surprised","loop":false},
+    {"id":"ANI-0008","name":"Wave","state":"wave","loop":false},
+    {"id":"ANI-0009","name":"Jump","state":"jump","loop":false},
+    {"id":"ANI-0010","name":"Hide","state":"hide","loop":false}
+  ],
+  "note": "A clipnevek elvárások; a GLB tényleges animációneveivel egyeztetni kell."
+}
